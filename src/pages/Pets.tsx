@@ -1,0 +1,576 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
+import { Navbar } from "@/components/layout/Navbar";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { PawIcon } from "@/components/icons/PawIcon";
+import { toast } from "sonner";
+import { Plus, Heart, Edit2, Trash2, ChevronRight, Smile, Frown, Meh, AlertCircle, Zap, Moon } from "lucide-react";
+import { format } from "date-fns";
+
+interface Pet {
+  id: string;
+  name: string;
+  species: string;
+  breed: string | null;
+  age_years: number | null;
+  age_months: number | null;
+  gender: string;
+  photo_url: string | null;
+  personality_traits: string[] | null;
+  notes: string | null;
+  created_at: string;
+}
+
+const speciesOptions = [
+  { value: "dog", label: "🐕 Dog" },
+  { value: "cat", label: "🐱 Cat" },
+  { value: "bird", label: "🐦 Bird" },
+  { value: "fish", label: "🐠 Fish" },
+  { value: "rabbit", label: "🐰 Rabbit" },
+  { value: "hamster", label: "🐹 Hamster" },
+  { value: "other", label: "🐾 Other" },
+];
+
+const personalityTraits = [
+  "Playful", "Calm", "Friendly", "Shy", "Energetic", "Lazy",
+  "Curious", "Protective", "Anxious", "Affectionate", "Independent"
+];
+
+const moodOptions = [
+  { value: "happy", label: "Happy", icon: Smile, color: "text-mint", bg: "bg-mint-light" },
+  { value: "energetic", label: "Energetic", icon: Zap, color: "text-primary", bg: "bg-coral-light" },
+  { value: "calm", label: "Calm", icon: Meh, color: "text-secondary-foreground", bg: "bg-secondary" },
+  { value: "lazy", label: "Lazy", icon: Moon, color: "text-lavender", bg: "bg-lavender-light" },
+  { value: "anxious", label: "Anxious", icon: AlertCircle, color: "text-sky", bg: "bg-sky-light" },
+  { value: "sick", label: "Sick", icon: Frown, color: "text-destructive", bg: "bg-destructive/10" },
+];
+
+export default function Pets() {
+  const { user, loading } = useAuth();
+  const navigate = useNavigate();
+  const [pets, setPets] = useState<Pet[]>([]);
+  const [dataLoading, setDataLoading] = useState(true);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [moodDialogOpen, setMoodDialogOpen] = useState(false);
+  const [selectedPet, setSelectedPet] = useState<Pet | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  // Form state
+  const [name, setName] = useState("");
+  const [species, setSpecies] = useState("dog");
+  const [breed, setBreed] = useState("");
+  const [ageYears, setAgeYears] = useState("");
+  const [ageMonths, setAgeMonths] = useState("");
+  const [gender, setGender] = useState("unknown");
+  const [photoUrl, setPhotoUrl] = useState("");
+  const [traits, setTraits] = useState<string[]>([]);
+  const [notes, setNotes] = useState("");
+
+  // Mood form
+  const [selectedMood, setSelectedMood] = useState("");
+  const [activityNotes, setActivityNotes] = useState("");
+
+  useEffect(() => {
+    if (!loading && !user) {
+      navigate("/auth");
+    }
+  }, [user, loading, navigate]);
+
+  useEffect(() => {
+    if (user) {
+      fetchPets();
+    }
+  }, [user]);
+
+  const fetchPets = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("pets")
+        .select("*")
+        .order("created_at", { ascending: false });
+
+      if (error) throw error;
+      if (data) setPets(data);
+    } catch (error) {
+      console.error("Error fetching pets:", error);
+      toast.error("Failed to load pets");
+    } finally {
+      setDataLoading(false);
+    }
+  };
+
+  const resetForm = () => {
+    setName("");
+    setSpecies("dog");
+    setBreed("");
+    setAgeYears("");
+    setAgeMonths("");
+    setGender("unknown");
+    setPhotoUrl("");
+    setTraits([]);
+    setNotes("");
+    setSelectedPet(null);
+  };
+
+  const openEditDialog = (pet: Pet) => {
+    setSelectedPet(pet);
+    setName(pet.name);
+    setSpecies(pet.species);
+    setBreed(pet.breed || "");
+    setAgeYears(pet.age_years?.toString() || "");
+    setAgeMonths(pet.age_months?.toString() || "");
+    setGender(pet.gender);
+    setPhotoUrl(pet.photo_url || "");
+    setTraits(pet.personality_traits || []);
+    setNotes(pet.notes || "");
+    setDialogOpen(true);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!name.trim()) {
+      toast.error("Please enter a name for your pet");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const petData = {
+        user_id: user!.id,
+        name: name.trim(),
+        species: species as "dog" | "cat" | "bird" | "fish" | "rabbit" | "hamster" | "other",
+        breed: breed.trim() || null,
+        age_years: ageYears ? parseInt(ageYears) : null,
+        age_months: ageMonths ? parseInt(ageMonths) : null,
+        gender: gender as "male" | "female" | "unknown",
+        photo_url: photoUrl.trim() || null,
+        personality_traits: traits.length > 0 ? traits : null,
+        notes: notes.trim() || null,
+      };
+
+      if (selectedPet) {
+        const { error } = await supabase
+          .from("pets")
+          .update(petData)
+          .eq("id", selectedPet.id);
+
+        if (error) throw error;
+        toast.success(`${name} has been updated!`);
+      } else {
+        const { error } = await supabase
+          .from("pets")
+          .insert([petData]);
+
+        if (error) throw error;
+        toast.success(`Welcome to the family, ${name}! 🐾`);
+      }
+
+      setDialogOpen(false);
+      resetForm();
+      fetchPets();
+    } catch (error) {
+      console.error("Error saving pet:", error);
+      toast.error("Failed to save pet");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDelete = async (pet: Pet) => {
+    if (!confirm(`Are you sure you want to remove ${pet.name}? This will also delete all their health records and logs.`)) {
+      return;
+    }
+
+    try {
+      const { error } = await supabase
+        .from("pets")
+        .delete()
+        .eq("id", pet.id);
+
+      if (error) throw error;
+      toast.success(`${pet.name} has been removed`);
+      fetchPets();
+    } catch (error) {
+      console.error("Error deleting pet:", error);
+      toast.error("Failed to remove pet");
+    }
+  };
+
+  const openMoodDialog = (pet: Pet) => {
+    setSelectedPet(pet);
+    setSelectedMood("");
+    setActivityNotes("");
+    setMoodDialogOpen(true);
+  };
+
+  const handleLogMood = async () => {
+    if (!selectedMood || !selectedPet) {
+      toast.error("Please select a mood");
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const { error } = await supabase
+        .from("mood_logs")
+        .insert([{
+          pet_id: selectedPet.id,
+          mood: selectedMood as "happy" | "lazy" | "anxious" | "sick" | "energetic" | "calm",
+          activity_notes: activityNotes.trim() || null,
+          log_date: format(new Date(), "yyyy-MM-dd"),
+        }]);
+
+      if (error) throw error;
+      toast.success(`Logged ${selectedPet.name}'s mood!`);
+      setMoodDialogOpen(false);
+      setSelectedPet(null);
+    } catch (error) {
+      console.error("Error logging mood:", error);
+      toast.error("Failed to log mood");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const toggleTrait = (trait: string) => {
+    setTraits(prev => 
+      prev.includes(trait) 
+        ? prev.filter(t => t !== trait)
+        : [...prev, trait]
+    );
+  };
+
+  if (loading || !user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center">
+          <PawIcon className="text-primary animate-paw-bounce mx-auto mb-4" size={48} />
+          <p className="text-muted-foreground">Loading your pets...</p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <Navbar />
+
+      <main className="container py-8">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-bold font-quicksand mb-2">My Pets</h1>
+            <p className="text-muted-foreground">
+              Manage profiles for all your furry friends
+            </p>
+          </div>
+          <Dialog open={dialogOpen} onOpenChange={(open) => {
+            setDialogOpen(open);
+            if (!open) resetForm();
+          }}>
+            <DialogTrigger asChild>
+              <Button variant="hero">
+                <Plus size={18} />
+                Add Pet
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle className="font-quicksand">
+                  {selectedPet ? `Edit ${selectedPet.name}` : "Add New Pet"}
+                </DialogTitle>
+              </DialogHeader>
+              <form onSubmit={handleSubmit} className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="col-span-2">
+                    <Label htmlFor="name">Pet Name *</Label>
+                    <Input
+                      id="name"
+                      placeholder="Buddy"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                    />
+                  </div>
+                  
+                  <div>
+                    <Label htmlFor="species">Species *</Label>
+                    <Select value={species} onValueChange={setSpecies}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {speciesOptions.map((opt) => (
+                          <SelectItem key={opt.value} value={opt.value}>
+                            {opt.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div>
+                    <Label htmlFor="gender">Gender</Label>
+                    <Select value={gender} onValueChange={setGender}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="male">Male</SelectItem>
+                        <SelectItem value="female">Female</SelectItem>
+                        <SelectItem value="unknown">Unknown</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <div className="col-span-2">
+                    <Label htmlFor="breed">Breed</Label>
+                    <Input
+                      id="breed"
+                      placeholder="Golden Retriever"
+                      value={breed}
+                      onChange={(e) => setBreed(e.target.value)}
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="ageYears">Age (Years)</Label>
+                    <Input
+                      id="ageYears"
+                      type="number"
+                      min="0"
+                      placeholder="2"
+                      value={ageYears}
+                      onChange={(e) => setAgeYears(e.target.value)}
+                    />
+                  </div>
+
+                  <div>
+                    <Label htmlFor="ageMonths">Age (Months)</Label>
+                    <Input
+                      id="ageMonths"
+                      type="number"
+                      min="0"
+                      max="11"
+                      placeholder="6"
+                      value={ageMonths}
+                      onChange={(e) => setAgeMonths(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="col-span-2">
+                    <Label htmlFor="photoUrl">Photo URL</Label>
+                    <Input
+                      id="photoUrl"
+                      placeholder="https://example.com/photo.jpg"
+                      value={photoUrl}
+                      onChange={(e) => setPhotoUrl(e.target.value)}
+                    />
+                  </div>
+
+                  <div className="col-span-2">
+                    <Label>Personality Traits</Label>
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      {personalityTraits.map((trait) => (
+                        <button
+                          key={trait}
+                          type="button"
+                          onClick={() => toggleTrait(trait)}
+                          className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors ${
+                            traits.includes(trait)
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-muted text-muted-foreground hover:bg-muted/80"
+                          }`}
+                        >
+                          {trait}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="col-span-2">
+                    <Label htmlFor="notes">Notes</Label>
+                    <Textarea
+                      id="notes"
+                      placeholder="Any special notes about your pet..."
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
+                      rows={3}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex gap-3 pt-4">
+                  <Button type="button" variant="outline" className="flex-1" onClick={() => setDialogOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button type="submit" variant="hero" className="flex-1" disabled={saving}>
+                    {saving ? "Saving..." : selectedPet ? "Update Pet" : "Add Pet"}
+                  </Button>
+                </div>
+              </form>
+            </DialogContent>
+          </Dialog>
+        </div>
+
+        {dataLoading ? (
+          <div className="flex items-center justify-center py-24">
+            <PawIcon className="text-primary animate-paw-bounce" size={48} />
+          </div>
+        ) : pets.length === 0 ? (
+          <Card className="max-w-md mx-auto text-center py-12">
+            <CardContent>
+              <PawIcon className="text-muted-foreground/50 mx-auto mb-4" size={64} />
+              <h3 className="text-xl font-bold font-quicksand mb-2">No pets yet!</h3>
+              <p className="text-muted-foreground mb-6">
+                Add your first furry friend to get started with PawPal
+              </p>
+              <Button variant="hero" onClick={() => setDialogOpen(true)}>
+                <Plus size={18} />
+                Add Your First Pet
+              </Button>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {pets.map((pet) => (
+              <Card key={pet.id} className="group hover:shadow-glow transition-all duration-300">
+                <CardHeader className="pb-3">
+                  <div className="flex items-start gap-4">
+                    <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-coral-light to-mint-light flex items-center justify-center overflow-hidden flex-shrink-0">
+                      {pet.photo_url ? (
+                        <img
+                          src={pet.photo_url}
+                          alt={pet.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <PawIcon className="text-primary" size={32} />
+                      )}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <CardTitle className="text-xl">{pet.name}</CardTitle>
+                      <CardDescription className="capitalize">
+                        {pet.breed || pet.species}
+                        {pet.age_years && ` • ${pet.age_years}y${pet.age_months ? ` ${pet.age_months}m` : ""}`}
+                      </CardDescription>
+                      {pet.personality_traits && pet.personality_traits.length > 0 && (
+                        <div className="flex flex-wrap gap-1 mt-2">
+                          {pet.personality_traits.slice(0, 3).map((trait) => (
+                            <span
+                              key={trait}
+                              className="px-2 py-0.5 rounded-full bg-muted text-xs text-muted-foreground"
+                            >
+                              {trait}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  <div className="flex gap-2 mb-4">
+                    <Button
+                      variant="soft"
+                      size="sm"
+                      className="flex-1"
+                      onClick={() => openMoodDialog(pet)}
+                    >
+                      <Smile size={16} />
+                      Log Mood
+                    </Button>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => navigate(`/health?pet=${pet.id}`)}
+                    >
+                      <Heart size={16} />
+                      Health
+                    </Button>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="flex-1"
+                      onClick={() => openEditDialog(pet)}
+                    >
+                      <Edit2 size={16} />
+                      Edit
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-destructive hover:text-destructive"
+                      onClick={() => handleDelete(pet)}
+                    >
+                      <Trash2 size={16} />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+        )}
+
+        {/* Mood Dialog */}
+        <Dialog open={moodDialogOpen} onOpenChange={setMoodDialogOpen}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle className="font-quicksand">
+                How is {selectedPet?.name} feeling today?
+              </DialogTitle>
+            </DialogHeader>
+            <div className="space-y-4">
+              <div className="grid grid-cols-3 gap-3">
+                {moodOptions.map((mood) => {
+                  const MoodIcon = mood.icon;
+                  return (
+                    <button
+                      key={mood.value}
+                      type="button"
+                      onClick={() => setSelectedMood(mood.value)}
+                      className={`p-4 rounded-xl flex flex-col items-center gap-2 transition-all ${
+                        selectedMood === mood.value
+                          ? `${mood.bg} ring-2 ring-primary`
+                          : "bg-muted hover:bg-muted/80"
+                      }`}
+                    >
+                      <MoodIcon className={mood.color} size={24} />
+                      <span className="text-sm font-medium">{mood.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div>
+                <Label htmlFor="activityNotes">Activity Notes (optional)</Label>
+                <Textarea
+                  id="activityNotes"
+                  placeholder="What did they do today?"
+                  value={activityNotes}
+                  onChange={(e) => setActivityNotes(e.target.value)}
+                  rows={2}
+                />
+              </div>
+              <div className="flex gap-3">
+                <Button variant="outline" className="flex-1" onClick={() => setMoodDialogOpen(false)}>
+                  Cancel
+                </Button>
+                <Button variant="hero" className="flex-1" onClick={handleLogMood} disabled={saving}>
+                  {saving ? "Saving..." : "Log Mood"}
+                </Button>
+              </div>
+            </div>
+          </DialogContent>
+        </Dialog>
+      </main>
+    </div>
+  );
+}
