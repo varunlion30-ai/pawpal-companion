@@ -9,6 +9,10 @@ import Auth from "./pages/Auth";
 import Dashboard from "./pages/Dashboard";
 import Pets from "./pages/Pets";
 import Health from "./pages/Health";
+import Reminders from "./pages/Reminders";
+import Assistant from "./pages/Assistant";
+import Emergency from "./pages/Emergency";
+import Adoption from "./pages/Adoption";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -27,10 +31,10 @@ const App = () => (
             <Route path="/pets" element={<Pets />} />
             <Route path="/pets/:id" element={<Pets />} />
             <Route path="/health" element={<Health />} />
-            <Route path="/reminders" element={<Dashboard />} />
-            <Route path="/assistant" element={<Dashboard />} />
-            <Route path="/emergency" element={<Dashboard />} />
-            <Route path="/adoption" element={<Dashboard />} />
+            <Route path="/reminders" element={<Reminders />} />
+            <Route path="/assistant" element={<Assistant />} />
+            <Route path="/emergency" element={<Emergency />} />
+            <Route path="/adoption" element={<Adoption />} />
             <Route path="/profile" element={<Dashboard />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
