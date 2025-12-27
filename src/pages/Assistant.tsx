@@ -187,9 +187,12 @@ export default function Assistant() {
                     <Bot className="text-primary" size={40} />
                   </div>
                   <h3 className="text-lg font-semibold mb-2">Hi there! I'm PawPal 🐾</h3>
-                  <p className="text-muted-foreground text-sm mb-6 max-w-md">
+                  <p className="text-muted-foreground text-sm mb-2 max-w-md">
                     Your friendly AI pet assistant. Ask me about diet, behavior, health tips, or
                     anything else related to your furry friends!
+                  </p>
+                  <p className="text-xs text-muted-foreground/70 mb-6">
+                    Made with ❤️ by Varun
                   </p>
 
                   {/* Suggested Questions */}

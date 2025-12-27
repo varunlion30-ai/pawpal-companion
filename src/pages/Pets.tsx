@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,7 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { PawIcon } from "@/components/icons/PawIcon";
 import { toast } from "sonner";
-import { Plus, Heart, Edit2, Trash2, ChevronRight, Smile, Frown, Meh, AlertCircle, Zap, Moon } from "lucide-react";
+import { Plus, Heart, Edit2, Trash2, ChevronRight, Smile, Frown, Meh, AlertCircle, Zap, Moon, Upload, ImageIcon, X } from "lucide-react";
 import { format } from "date-fns";
 
 interface Pet {
@@ -77,6 +77,10 @@ export default function Pets() {
   // Mood form
   const [selectedMood, setSelectedMood] = useState("");
   const [activityNotes, setActivityNotes] = useState("");
+  
+  // Photo upload
+  const [uploading, setUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -365,13 +369,82 @@ export default function Pets() {
                   </div>
 
                   <div className="col-span-2">
-                    <Label htmlFor="photoUrl">Photo URL</Label>
-                    <Input
-                      id="photoUrl"
-                      placeholder="https://example.com/photo.jpg"
-                      value={photoUrl}
-                      onChange={(e) => setPhotoUrl(e.target.value)}
-                    />
+                    <Label>Pet Photo</Label>
+                    <div className="mt-2 space-y-3">
+                      {/* Photo preview */}
+                      {photoUrl && (
+                        <div className="relative w-24 h-24 rounded-xl overflow-hidden bg-muted">
+                          <img src={photoUrl} alt="Pet preview" className="w-full h-full object-cover" />
+                          <button
+                            type="button"
+                            onClick={() => setPhotoUrl("")}
+                            className="absolute top-1 right-1 w-6 h-6 rounded-full bg-destructive text-destructive-foreground flex items-center justify-center"
+                          >
+                            <X size={14} />
+                          </button>
+                        </div>
+                      )}
+                      
+                      {/* Upload button */}
+                      <div className="flex gap-2">
+                        <input
+                          type="file"
+                          ref={fileInputRef}
+                          accept="image/*"
+                          className="hidden"
+                          onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file || !user) return;
+                            
+                            setUploading(true);
+                            try {
+                              const fileExt = file.name.split('.').pop();
+                              const fileName = `${user.id}/${Date.now()}.${fileExt}`;
+                              
+                              const { error: uploadError } = await supabase.storage
+                                .from('pet-photos')
+                                .upload(fileName, file);
+                              
+                              if (uploadError) throw uploadError;
+                              
+                              const { data: { publicUrl } } = supabase.storage
+                                .from('pet-photos')
+                                .getPublicUrl(fileName);
+                              
+                              setPhotoUrl(publicUrl);
+                              toast.success("Photo uploaded!");
+                            } catch (error: any) {
+                              console.error("Upload error:", error);
+                              toast.error("Failed to upload photo");
+                            } finally {
+                              setUploading(false);
+                            }
+                          }}
+                        />
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => fileInputRef.current?.click()}
+                          disabled={uploading}
+                        >
+                          {uploading ? (
+                            <>Uploading...</>
+                          ) : (
+                            <>
+                              <Upload size={16} />
+                              Upload Photo
+                            </>
+                          )}
+                        </Button>
+                        <span className="text-xs text-muted-foreground self-center">or</span>
+                        <Input
+                          placeholder="Enter image URL"
+                          value={photoUrl}
+                          onChange={(e) => setPhotoUrl(e.target.value)}
+                          className="flex-1"
+                        />
+                      </div>
+                    </div>
                   </div>
 
                   <div className="col-span-2">
