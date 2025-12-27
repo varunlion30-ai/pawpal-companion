@@ -14,6 +14,50 @@ export type Database = {
   }
   public: {
     Tables: {
+      activity_logs: {
+        Row: {
+          activity_type: string
+          created_at: string
+          duration_minutes: number | null
+          id: string
+          intensity: string | null
+          log_date: string
+          notes: string | null
+          pet_id: string
+          toy_name: string | null
+        }
+        Insert: {
+          activity_type: string
+          created_at?: string
+          duration_minutes?: number | null
+          id?: string
+          intensity?: string | null
+          log_date?: string
+          notes?: string | null
+          pet_id: string
+          toy_name?: string | null
+        }
+        Update: {
+          activity_type?: string
+          created_at?: string
+          duration_minutes?: number | null
+          id?: string
+          intensity?: string | null
+          log_date?: string
+          notes?: string | null
+          pet_id?: string
+          toy_name?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activity_logs_pet_id_fkey"
+            columns: ["pet_id"]
+            isOneToOne: false
+            referencedRelation: "pets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       adoption_pets: {
         Row: {
           age_years: number | null
@@ -177,6 +221,53 @@ export type Database = {
           },
         ]
       }
+      nutrition_logs: {
+        Row: {
+          calories: number | null
+          created_at: string
+          id: string
+          item_name: string
+          log_date: string
+          log_time: string | null
+          log_type: string
+          notes: string | null
+          pet_id: string
+          quantity: string | null
+        }
+        Insert: {
+          calories?: number | null
+          created_at?: string
+          id?: string
+          item_name: string
+          log_date?: string
+          log_time?: string | null
+          log_type: string
+          notes?: string | null
+          pet_id: string
+          quantity?: string | null
+        }
+        Update: {
+          calories?: number | null
+          created_at?: string
+          id?: string
+          item_name?: string
+          log_date?: string
+          log_time?: string | null
+          log_type?: string
+          notes?: string | null
+          pet_id?: string
+          quantity?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "nutrition_logs_pet_id_fkey"
+            columns: ["pet_id"]
+            isOneToOne: false
+            referencedRelation: "pets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       pets: {
         Row: {
           age_months: number | null
@@ -328,6 +419,83 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      vet_locations: {
+        Row: {
+          address: string | null
+          created_at: string
+          id: string
+          is_emergency: boolean | null
+          latitude: number | null
+          longitude: number | null
+          name: string
+          phone: string | null
+          rating: number | null
+        }
+        Insert: {
+          address?: string | null
+          created_at?: string
+          id?: string
+          is_emergency?: boolean | null
+          latitude?: number | null
+          longitude?: number | null
+          name: string
+          phone?: string | null
+          rating?: number | null
+        }
+        Update: {
+          address?: string | null
+          created_at?: string
+          id?: string
+          is_emergency?: boolean | null
+          latitude?: number | null
+          longitude?: number | null
+          name?: string
+          phone?: string | null
+          rating?: number | null
+        }
+        Relationships: []
+      }
+      weight_logs: {
+        Row: {
+          bmi: number | null
+          created_at: string
+          height_cm: number | null
+          id: string
+          log_date: string
+          notes: string | null
+          pet_id: string
+          weight_kg: number
+        }
+        Insert: {
+          bmi?: number | null
+          created_at?: string
+          height_cm?: number | null
+          id?: string
+          log_date?: string
+          notes?: string | null
+          pet_id: string
+          weight_kg: number
+        }
+        Update: {
+          bmi?: number | null
+          created_at?: string
+          height_cm?: number | null
+          id?: string
+          log_date?: string
+          notes?: string | null
+          pet_id?: string
+          weight_kg?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "weight_logs_pet_id_fkey"
+            columns: ["pet_id"]
+            isOneToOne: false
+            referencedRelation: "pets"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
