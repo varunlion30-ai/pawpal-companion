@@ -15,12 +15,12 @@ interface Message {
 }
 
 const suggestedQuestions = [
-  "What should I feed my puppy?",
-  "How often should I walk my dog?",
-  "My cat is scratching furniture, help!",
-  "Best grooming tips for long-haired dogs",
-  "How to calm an anxious pet?",
-  "What treats are safe for dogs?",
+  "What should I feed my puppy? 🐶",
+  "How do I train my cat? 🐱",
+  "My dog seems anxious, any tips?",
+  "Best daily routine for a pet owner?",
+  "How to stay motivated today? ✨",
+  "Fun activities with my pet!",
 ];
 
 export default function Assistant() {
@@ -186,13 +186,13 @@ export default function Assistant() {
                   <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-4">
                     <Bot className="text-primary" size={40} />
                   </div>
-                  <h3 className="text-lg font-semibold mb-2">Hi there! I'm PawPal 🐾</h3>
+                  <h3 className="text-lg font-semibold mb-2">Hey there! I'm PawPal AI 🐾✨</h3>
                   <p className="text-muted-foreground text-sm mb-2 max-w-md">
-                    Your friendly AI pet assistant. Ask me about diet, behavior, health tips, or
-                    anything else related to your furry friends!
+                    Your friendly AI bestie for all things pets and life! Ask me about pet care, 
+                    motivation, daily routines, or just chat! 🐶💙
                   </p>
                   <p className="text-xs text-muted-foreground/70 mb-6">
-                    Made with ❤️ by Varun
+                    Created by the PawPal Team
                   </p>
 
                   {/* Suggested Questions */}
