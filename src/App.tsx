@@ -13,6 +13,7 @@ import Reminders from "./pages/Reminders";
 import Assistant from "./pages/Assistant";
 import Emergency from "./pages/Emergency";
 import Adoption from "./pages/Adoption";
+import Profile from "./pages/Profile";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -35,7 +36,7 @@ const App = () => (
             <Route path="/assistant" element={<Assistant />} />
             <Route path="/emergency" element={<Emergency />} />
             <Route path="/adoption" element={<Adoption />} />
-            <Route path="/profile" element={<Dashboard />} />
+            <Route path="/profile" element={<Profile />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </BrowserRouter>
