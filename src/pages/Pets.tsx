@@ -39,6 +39,37 @@ const speciesOptions = [
   { value: "other", label: "🐾 Other" },
 ];
 
+// Breed options by species
+const breedOptions: Record<string, string[]> = {
+  dog: [
+    "Labrador Retriever", "German Shepherd", "Golden Retriever", "Bulldog", "Poodle",
+    "Beagle", "Rottweiler", "Yorkshire Terrier", "Boxer", "Dachshund", "Pomeranian",
+    "Shih Tzu", "Husky", "Chihuahua", "Great Dane", "Border Collie", "Australian Shepherd",
+    "Doberman", "Cavalier King Charles", "Maltese", "Cocker Spaniel", "Corgi", "Mixed Breed",
+  ],
+  cat: [
+    "Persian", "Maine Coon", "Siamese", "Ragdoll", "Bengal", "British Shorthair",
+    "Abyssinian", "Scottish Fold", "Sphynx", "Russian Blue", "Norwegian Forest",
+    "Birman", "Oriental", "Devon Rex", "Himalayan", "Domestic Shorthair", "Mixed Breed",
+  ],
+  bird: [
+    "Parakeet", "Cockatiel", "Canary", "Lovebird", "Finch", "Parrot",
+    "Cockatoo", "Macaw", "African Grey", "Conure", "Budgie",
+  ],
+  fish: [
+    "Goldfish", "Betta", "Guppy", "Tetra", "Angelfish", "Molly",
+    "Koi", "Cichlid", "Discus", "Platy", "Clownfish",
+  ],
+  rabbit: [
+    "Holland Lop", "Mini Rex", "Netherland Dwarf", "Lionhead", "Flemish Giant",
+    "Mini Lop", "Dutch", "Rex", "English Lop", "Angora",
+  ],
+  hamster: [
+    "Syrian", "Dwarf Campbell", "Winter White", "Roborovski", "Chinese",
+  ],
+  other: [],
+};
+
 const personalityTraits = [
   "Playful", "Calm", "Friendly", "Shy", "Energetic", "Lazy",
   "Curious", "Protective", "Anxious", "Affectionate", "Independent"
@@ -67,6 +98,7 @@ export default function Pets() {
   const [name, setName] = useState("");
   const [species, setSpecies] = useState("dog");
   const [breed, setBreed] = useState("");
+  const [customBreed, setCustomBreed] = useState("");
   const [ageYears, setAgeYears] = useState("");
   const [ageMonths, setAgeMonths] = useState("");
   const [gender, setGender] = useState("unknown");
@@ -115,6 +147,7 @@ export default function Pets() {
     setName("");
     setSpecies("dog");
     setBreed("");
+    setCustomBreed("");
     setAgeYears("");
     setAgeMonths("");
     setGender("unknown");
@@ -128,7 +161,18 @@ export default function Pets() {
     setSelectedPet(pet);
     setName(pet.name);
     setSpecies(pet.species);
-    setBreed(pet.breed || "");
+    // Check if breed is in the predefined list
+    const speciesBreeds = breedOptions[pet.species] || [];
+    if (pet.breed && speciesBreeds.includes(pet.breed)) {
+      setBreed(pet.breed);
+      setCustomBreed("");
+    } else if (pet.breed) {
+      setBreed("other");
+      setCustomBreed(pet.breed);
+    } else {
+      setBreed("");
+      setCustomBreed("");
+    }
     setAgeYears(pet.age_years?.toString() || "");
     setAgeMonths(pet.age_months?.toString() || "");
     setGender(pet.gender);
@@ -147,11 +191,12 @@ export default function Pets() {
 
     setSaving(true);
     try {
+      const finalBreed = breed === "other" ? customBreed.trim() : breed.trim();
       const petData = {
         user_id: user!.id,
         name: name.trim(),
         species: species as "dog" | "cat" | "bird" | "fish" | "rabbit" | "hamster" | "other",
-        breed: breed.trim() || null,
+        breed: finalBreed || null,
         age_years: ageYears ? parseInt(ageYears) : null,
         age_months: ageMonths ? parseInt(ageMonths) : null,
         gender: gender as "male" | "female" | "unknown",
@@ -335,12 +380,41 @@ export default function Pets() {
 
                   <div className="col-span-2">
                     <Label htmlFor="breed">Breed</Label>
-                    <Input
-                      id="breed"
-                      placeholder="Golden Retriever"
-                      value={breed}
-                      onChange={(e) => setBreed(e.target.value)}
-                    />
+                    {breedOptions[species]?.length > 0 ? (
+                      <div className="space-y-2">
+                        <Select 
+                          value={breed} 
+                          onValueChange={(val) => {
+                            setBreed(val);
+                            if (val !== "other") setCustomBreed("");
+                          }}
+                        >
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select breed" />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {breedOptions[species].map((b) => (
+                              <SelectItem key={b} value={b}>{b}</SelectItem>
+                            ))}
+                            <SelectItem value="other">Other (type below)</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        {breed === "other" && (
+                          <Input
+                            placeholder="Enter breed name"
+                            value={customBreed}
+                            onChange={(e) => setCustomBreed(e.target.value)}
+                          />
+                        )}
+                      </div>
+                    ) : (
+                      <Input
+                        id="breed"
+                        placeholder="Enter breed"
+                        value={breed}
+                        onChange={(e) => setBreed(e.target.value)}
+                      />
+                    )}
                   </div>
 
                   <div>

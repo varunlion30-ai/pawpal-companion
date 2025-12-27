@@ -449,6 +449,29 @@ export default function Emergency() {
               Nearby Services
             </h2>
 
+            {/* Map Placeholder */}
+            <Card className="mb-4 overflow-hidden">
+              <div className="relative h-48 bg-gradient-to-br from-mint-light to-sky-light flex items-center justify-center">
+                <div className="absolute inset-0 opacity-20">
+                  <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+                    <defs>
+                      <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
+                        <path d="M 10 0 L 0 0 0 10" fill="none" stroke="currentColor" strokeWidth="0.5"/>
+                      </pattern>
+                    </defs>
+                    <rect width="100" height="100" fill="url(#grid)" />
+                  </svg>
+                </div>
+                <div className="text-center z-10">
+                  <MapPin className="mx-auto mb-2 text-primary" size={40} />
+                  <p className="font-semibold text-foreground">Map Coming Soon! 🗺️</p>
+                  <p className="text-sm text-muted-foreground">
+                    Add a Mapbox API key to enable the interactive map
+                  </p>
+                </div>
+              </div>
+            </Card>
+
             <div className="space-y-3">
               {nearbyServices.map((service) => {
                 const config = contactTypeConfig[service.type] || contactTypeConfig.other;
@@ -488,7 +511,7 @@ export default function Emergency() {
             </div>
 
             <p className="text-xs text-muted-foreground text-center mt-4">
-              * Sample data for demonstration. Actual nearby services feature coming soon.
+              📍 Location-based services require map integration
             </p>
           </div>
         </div>

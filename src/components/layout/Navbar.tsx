@@ -23,6 +23,7 @@ import {
   Menu,
   X,
   Shield,
+  Apple,
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
@@ -32,6 +33,7 @@ const navItems = [
   { label: "Dashboard", href: "/dashboard", icon: Home },
   { label: "My Pets", href: "/pets", icon: Heart },
   { label: "Health", href: "/health", icon: Activity },
+  { label: "Nutrition", href: "/nutrition", icon: Apple },
   { label: "Reminders", href: "/reminders", icon: Calendar },
   { label: "AI Assistant", href: "/assistant", icon: MessageCircle },
   { label: "Emergency", href: "/emergency", icon: Phone },
