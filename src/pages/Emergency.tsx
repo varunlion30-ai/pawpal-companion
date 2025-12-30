@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { Navbar } from "@/components/layout/Navbar";
+import { MapboxMap } from "@/components/MapboxMap";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -104,6 +105,7 @@ export default function Emergency() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [contacts, setContacts] = useState<EmergencyContact[]>([]);
+  const [vetLocations, setVetLocations] = useState<{ id: string; name: string; address: string | null; phone: string | null; latitude: number | null; longitude: number | null; is_emergency: boolean; rating: number | null; }[]>([]);
   const [dataLoading, setDataLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingContact, setEditingContact] = useState<EmergencyContact | null>(null);
@@ -126,8 +128,21 @@ export default function Emergency() {
   useEffect(() => {
     if (user) {
       fetchContacts();
+      fetchVetLocations();
     }
   }, [user]);
+
+  const fetchVetLocations = async () => {
+    try {
+      const { data } = await supabase
+        .from("vet_locations")
+        .select("*")
+        .order("is_emergency", { ascending: false });
+      if (data) setVetLocations(data);
+    } catch (error) {
+      console.error("Error fetching vet locations:", error);
+    }
+  };
 
   const fetchContacts = async () => {
     try {
@@ -449,27 +464,9 @@ export default function Emergency() {
               Nearby Services
             </h2>
 
-            {/* Map Placeholder */}
+            {/* Interactive Map */}
             <Card className="mb-4 overflow-hidden">
-              <div className="relative h-48 bg-gradient-to-br from-mint-light to-sky-light flex items-center justify-center">
-                <div className="absolute inset-0 opacity-20">
-                  <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
-                    <defs>
-                      <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
-                        <path d="M 10 0 L 0 0 0 10" fill="none" stroke="currentColor" strokeWidth="0.5"/>
-                      </pattern>
-                    </defs>
-                    <rect width="100" height="100" fill="url(#grid)" />
-                  </svg>
-                </div>
-                <div className="text-center z-10">
-                  <MapPin className="mx-auto mb-2 text-primary" size={40} />
-                  <p className="font-semibold text-foreground">Map Coming Soon! 🗺️</p>
-                  <p className="text-sm text-muted-foreground">
-                    Add a Mapbox API key to enable the interactive map
-                  </p>
-                </div>
-              </div>
+              <MapboxMap vetLocations={vetLocations} className="h-64" />
             </Card>
 
             <div className="space-y-3">
