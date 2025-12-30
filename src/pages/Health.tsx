@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
 import { Navbar } from "@/components/layout/Navbar";
+import { WeightTracker } from "@/components/WeightTracker";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +19,7 @@ import { format } from "date-fns";
 interface Pet {
   id: string;
   name: string;
+  species: string;
 }
 
 interface HealthRecord {
@@ -82,10 +84,10 @@ export default function Health() {
     try {
       const { data: petsData } = await supabase
         .from("pets")
-        .select("id, name")
+        .select("id, name, species")
         .order("name");
 
-      if (petsData) setPets(petsData);
+      if (petsData) setPets(petsData as Pet[]);
 
       const { data: recordsData } = await supabase
         .from("health_records")
@@ -352,11 +354,18 @@ export default function Health() {
               </Button>
             </CardContent>
           </Card>
-        ) : dataLoading ? (
-          <div className="flex items-center justify-center py-24">
-            <PawIcon className="text-primary animate-paw-bounce" size={48} />
-          </div>
-        ) : filteredRecords.length === 0 ? (
+        ) : (
+          <>
+            {/* Weight Tracker Section */}
+            <div className="mb-8">
+              <WeightTracker pets={pets} />
+            </div>
+
+            {dataLoading ? (
+              <div className="flex items-center justify-center py-24">
+                <PawIcon className="text-primary animate-paw-bounce" size={48} />
+              </div>
+            ) : filteredRecords.length === 0 ? (
           <Card className="max-w-md mx-auto text-center py-12">
             <CardContent>
               <Activity className="text-muted-foreground/50 mx-auto mb-4" size={64} />
@@ -422,7 +431,9 @@ export default function Health() {
                 </Card>
               );
             })}
-          </div>
+            </div>
+            )}
+          </>
         )}
       </main>
     </div>
