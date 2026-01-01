@@ -21,6 +21,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { PawIcon } from "@/components/icons/PawIcon";
+import { BreedInfoCard } from "@/components/BreedInfoCard";
 import {
   Users,
   Search,
@@ -337,6 +338,9 @@ export default function Adoption() {
                     <Badge variant="outline" className="capitalize">{selectedPet.gender}</Badge>
                   )}
                 </div>
+
+                {/* Breed Info */}
+                <BreedInfoCard species={selectedPet.species} breed={selectedPet.breed} />
 
                 {selectedPet.description && (
                   <p className="text-sm text-muted-foreground">{selectedPet.description}</p>
