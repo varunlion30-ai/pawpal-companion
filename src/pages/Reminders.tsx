@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -24,6 +24,8 @@ import {
 } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { PawIcon } from "@/components/icons/PawIcon";
+import { NotificationBanner, NotificationStatus } from "@/components/NotificationBanner";
+import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { useToast } from "@/hooks/use-toast";
 import {
   Calendar,
@@ -38,6 +40,7 @@ import {
   Trash2,
   Edit,
   Check,
+  Bell,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -89,11 +92,13 @@ export default function Reminders() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { checkAndNotify, permission } = usePushNotifications();
   const [pets, setPets] = useState<Pet[]>([]);
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [dataLoading, setDataLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingReminder, setEditingReminder] = useState<Reminder | null>(null);
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
   // Form state
   const [formData, setFormData] = useState({
@@ -117,6 +122,25 @@ export default function Reminders() {
       fetchData();
     }
   }, [user]);
+
+  // Set up reminder checking interval
+  useEffect(() => {
+    if (permission === 'granted' && reminders.length > 0) {
+      // Check every minute
+      intervalRef.current = setInterval(() => {
+        checkAndNotify(reminders);
+      }, 60000);
+
+      // Also check immediately
+      checkAndNotify(reminders);
+    }
+
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+      }
+    };
+  }, [permission, reminders, checkAndNotify]);
 
   const fetchData = async () => {
     try {
@@ -260,6 +284,9 @@ export default function Reminders() {
       <Navbar />
 
       <main className="container py-8">
+        {/* Notification Banner */}
+        <NotificationBanner />
+
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-bold font-quicksand flex items-center gap-2">
@@ -269,6 +296,9 @@ export default function Reminders() {
             <p className="text-muted-foreground text-sm">
               Set up feeding times, walks, medications, and more
             </p>
+            <div className="mt-2">
+              <NotificationStatus />
+            </div>
           </div>
 
           <Dialog open={dialogOpen} onOpenChange={(open) => { setDialogOpen(open); if (!open) resetForm(); }}>
