@@ -1,13 +1,14 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PawIcon, PawPrintPattern } from "@/components/icons/PawIcon";
 import { toast } from "sonner";
-import { Eye, EyeOff, Mail, Lock, User, ArrowRight } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, User, ArrowRight, ArrowLeft } from "lucide-react";
 import { z } from "zod";
 
 const authSchema = z.object({
@@ -16,9 +17,17 @@ const authSchema = z.object({
   fullName: z.string().optional(),
 });
 
+const resetSchema = z.object({
+  email: z.string().email("Please enter a valid email"),
+});
+
+type AuthMode = "login" | "signup" | "forgot";
+
 export default function Auth() {
   const [searchParams] = useSearchParams();
-  const [isLogin, setIsLogin] = useState(searchParams.get("mode") !== "signup");
+  const [mode, setMode] = useState<AuthMode>(
+    searchParams.get("mode") === "signup" ? "signup" : "login"
+  );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
@@ -37,7 +46,11 @@ export default function Auth() {
 
   const validateForm = () => {
     try {
-      authSchema.parse({ email, password, fullName: isLogin ? undefined : fullName });
+      if (mode === "forgot") {
+        resetSchema.parse({ email });
+      } else {
+        authSchema.parse({ email, password, fullName: mode === "login" ? undefined : fullName });
+      }
       setErrors({});
       return true;
     } catch (error) {
@@ -62,7 +75,16 @@ export default function Auth() {
     setLoading(true);
 
     try {
-      if (isLogin) {
+      if (mode === "forgot") {
+        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/auth?mode=reset`,
+        });
+        
+        if (error) throw error;
+        
+        toast.success("Password reset email sent! Check your inbox.");
+        setMode("login");
+      } else if (mode === "login") {
         const { error } = await signIn(email, password);
         if (error) {
           if (error.message.includes("Invalid login")) {
@@ -87,10 +109,26 @@ export default function Auth() {
           navigate("/dashboard");
         }
       }
-    } catch (error) {
-      toast.error("An unexpected error occurred");
+    } catch (error: any) {
+      toast.error(error.message || "An unexpected error occurred");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const getTitle = () => {
+    switch (mode) {
+      case "signup": return "Join PawPal";
+      case "forgot": return "Reset Password";
+      default: return "Welcome Back!";
+    }
+  };
+
+  const getDescription = () => {
+    switch (mode) {
+      case "signup": return "Create an account to start caring for your pets";
+      case "forgot": return "Enter your email and we'll send you a reset link";
+      default: return "Sign in to manage your furry friends";
     }
   };
 
@@ -114,19 +152,13 @@ export default function Auth() {
               <div className="absolute -inset-2 bg-primary/20 rounded-3xl blur-xl -z-10" />
             </div>
           </div>
-          <CardTitle className="text-2xl font-quicksand">
-            {isLogin ? "Welcome Back!" : "Join PawPal"}
-          </CardTitle>
-          <CardDescription>
-            {isLogin
-              ? "Sign in to manage your furry friends"
-              : "Create an account to start caring for your pets"}
-          </CardDescription>
+          <CardTitle className="text-2xl font-quicksand">{getTitle()}</CardTitle>
+          <CardDescription>{getDescription()}</CardDescription>
         </CardHeader>
         
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            {!isLogin && (
+            {mode === "signup" && (
               <div className="space-y-2">
                 <Label htmlFor="fullName">Full Name</Label>
                 <div className="relative">
@@ -163,30 +195,44 @@ export default function Auth() {
               )}
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  placeholder="••••••••"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="pl-10 pr-10"
-                />
+            {mode !== "forgot" && (
+              <div className="space-y-2">
+                <Label htmlFor="password">Password</Label>
+                <div className="relative">
+                  <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    placeholder="••••••••"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="pl-10 pr-10"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+                {errors.password && (
+                  <p className="text-xs text-destructive">{errors.password}</p>
+                )}
+              </div>
+            )}
+
+            {mode === "login" && (
+              <div className="text-right">
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  onClick={() => setMode("forgot")}
+                  className="text-sm text-primary hover:underline"
                 >
-                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  Forgot password?
                 </button>
               </div>
-              {errors.password && (
-                <p className="text-xs text-destructive">{errors.password}</p>
-              )}
-            </div>
+            )}
 
             <Button
               type="submit"
@@ -198,28 +244,39 @@ export default function Auth() {
               {loading ? (
                 <span className="flex items-center gap-2">
                   <span className="animate-spin">🐾</span>
-                  {isLogin ? "Signing in..." : "Creating account..."}
+                  {mode === "forgot" ? "Sending..." : mode === "login" ? "Signing in..." : "Creating account..."}
                 </span>
               ) : (
                 <span className="flex items-center gap-2">
-                  {isLogin ? "Sign In" : "Create Account"}
+                  {mode === "forgot" ? "Send Reset Link" : mode === "login" ? "Sign In" : "Create Account"}
                   <ArrowRight size={18} />
                 </span>
               )}
             </Button>
           </form>
 
-          <div className="mt-6 text-center">
-            <p className="text-sm text-muted-foreground">
-              {isLogin ? "Don't have an account?" : "Already have an account?"}{" "}
+          <div className="mt-6 text-center space-y-2">
+            {mode === "forgot" ? (
               <button
                 type="button"
-                onClick={() => setIsLogin(!isLogin)}
-                className="text-primary font-semibold hover:underline"
+                onClick={() => setMode("login")}
+                className="text-sm text-primary font-semibold hover:underline flex items-center justify-center gap-1 mx-auto"
               >
-                {isLogin ? "Sign up" : "Sign in"}
+                <ArrowLeft size={14} />
+                Back to sign in
               </button>
-            </p>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {mode === "login" ? "Don't have an account?" : "Already have an account?"}{" "}
+                <button
+                  type="button"
+                  onClick={() => setMode(mode === "login" ? "signup" : "login")}
+                  className="text-primary font-semibold hover:underline"
+                >
+                  {mode === "login" ? "Sign up" : "Sign in"}
+                </button>
+              </p>
+            )}
           </div>
         </CardContent>
       </Card>

@@ -7,14 +7,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { PawIcon } from "@/components/icons/PawIcon";
 import { toast } from "sonner";
+import { ProfilePhotoUpload } from "@/components/ProfilePhotoUpload";
+import { ChangePasswordDialog } from "@/components/ChangePasswordDialog";
+import { ChangeEmailDialog } from "@/components/ChangeEmailDialog";
 import {
   User,
   Mail,
   MapPin,
-  Camera,
   Save,
   Shield,
   Bell,
@@ -190,33 +191,13 @@ export default function Profile() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              {/* Avatar */}
-              <div className="flex items-center gap-6">
-                <div className="relative group">
-                  <Avatar className="h-24 w-24 border-4 border-primary/20">
-                    <AvatarImage src={profileData.avatar_url || undefined} />
-                    <AvatarFallback className="bg-primary/10 text-primary text-2xl font-semibold">
-                      {profileData.full_name?.[0]?.toUpperCase() || user.email?.[0].toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
-                  <div className="absolute inset-0 flex items-center justify-center bg-black/50 rounded-full opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer">
-                    <Camera className="text-white" size={24} />
-                  </div>
-                </div>
-                <div className="space-y-2">
-                  <Label>Profile Photo</Label>
-                  <Input
-                    placeholder="Enter image URL"
-                    value={profileData.avatar_url || ""}
-                    onChange={(e) =>
-                      setProfileData({ ...profileData, avatar_url: e.target.value })
-                    }
-                  />
-                  <p className="text-xs text-muted-foreground">
-                    Enter a URL for your profile picture
-                  </p>
-                </div>
-              </div>
+              {/* Avatar Upload */}
+              <ProfilePhotoUpload
+                currentUrl={profileData.avatar_url}
+                fallbackText={profileData.full_name?.[0]?.toUpperCase() || user.email?.[0].toUpperCase() || "U"}
+                userId={user.id}
+                onUploadComplete={(url) => setProfileData({ ...profileData, avatar_url: url })}
+              />
 
               {/* Name */}
               <div className="space-y-2">
@@ -234,22 +215,22 @@ export default function Profile() {
                 />
               </div>
 
-              {/* Email (read-only) */}
+              {/* Email */}
               <div className="space-y-2">
                 <Label htmlFor="email" className="flex items-center gap-2">
                   <Mail size={14} />
                   Email Address
                 </Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={user.email || ""}
-                  disabled
-                  className="bg-muted"
-                />
-                <p className="text-xs text-muted-foreground">
-                  Email cannot be changed
-                </p>
+                <div className="flex gap-2">
+                  <Input
+                    id="email"
+                    type="email"
+                    value={user.email || ""}
+                    disabled
+                    className="bg-muted flex-1"
+                  />
+                  <ChangeEmailDialog currentEmail={user.email || ""} />
+                </div>
               </div>
 
               {/* Location */}
@@ -312,7 +293,7 @@ export default function Profile() {
                 />
               </div>
               <p className="text-xs text-muted-foreground pt-2">
-                Note: Push notifications are coming soon!
+                Note: Push notifications are available on the Reminders page!
               </p>
             </CardContent>
           </Card>
@@ -333,16 +314,11 @@ export default function Profile() {
                 <div>
                   <p className="font-medium">Password</p>
                   <p className="text-sm text-muted-foreground">
-                    Last changed: Never
+                    Update your password to keep your account secure
                   </p>
                 </div>
-                <Button variant="outline" disabled>
-                  Change Password
-                </Button>
+                <ChangePasswordDialog />
               </div>
-              <p className="text-xs text-muted-foreground">
-                Password change functionality coming soon
-              </p>
             </CardContent>
           </Card>
 

@@ -1,13 +1,36 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+import { useAIConversation } from "@/hooks/useAIConversation";
 import { Navbar } from "@/components/layout/Navbar";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { PawIcon } from "@/components/icons/PawIcon";
-import { MessageCircle, Send, Bot, User, AlertTriangle, Sparkles } from "lucide-react";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import {
+  MessageCircle,
+  Send,
+  Bot,
+  User,
+  AlertTriangle,
+  Sparkles,
+  Plus,
+  Trash2,
+  MessageSquare,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 interface Message {
   role: "user" | "assistant";
@@ -26,7 +49,18 @@ const suggestedQuestions = [
 export default function Assistant() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
-  const [messages, setMessages] = useState<Message[]>([]);
+  const {
+    conversations,
+    currentConversationId,
+    setCurrentConversationId,
+    messages,
+    setMessages,
+    createConversation,
+    saveMessage,
+    deleteConversation,
+    startNewConversation,
+  } = useAIConversation(user?.id);
+
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -42,7 +76,7 @@ export default function Assistant() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  const streamChat = async (userMessages: Message[]) => {
+  const streamChat = async (userMessages: Message[], conversationId: string) => {
     const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/pet-assistant`;
 
     const resp = await fetch(CHAT_URL, {
@@ -104,6 +138,11 @@ export default function Assistant() {
         }
       }
     }
+
+    // Save assistant message to database
+    if (assistantContent) {
+      await saveMessage(conversationId, "assistant", assistantContent);
+    }
   };
 
   const handleSend = async (messageText?: string) => {
@@ -116,7 +155,18 @@ export default function Assistant() {
     setIsLoading(true);
 
     try {
-      await streamChat([...messages, userMessage]);
+      let convId = currentConversationId;
+      
+      // Create new conversation if none exists
+      if (!convId) {
+        convId = await createConversation(text);
+        if (!convId) throw new Error("Failed to create conversation");
+      }
+
+      // Save user message
+      await saveMessage(convId, "user", text);
+
+      await streamChat([...messages, userMessage], convId);
     } catch (error) {
       console.error("Chat error:", error);
       setMessages((prev) => [
@@ -138,6 +188,10 @@ export default function Assistant() {
     }
   };
 
+  const handleDeleteConversation = async (convId: string) => {
+    await deleteConversation(convId);
+  };
+
   if (loading || !user) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -153,139 +207,222 @@ export default function Assistant() {
     <div className="min-h-screen bg-background flex flex-col">
       <Navbar />
 
-      <main className="flex-1 container py-6 flex flex-col max-h-[calc(100vh-4rem)]">
-        <div className="mb-4">
-          <h1 className="text-2xl font-bold font-quicksand flex items-center gap-2">
-            <MessageCircle className="text-primary" size={28} />
-            AI Pet Assistant
-          </h1>
-          <p className="text-muted-foreground text-sm">
-            Ask me anything about pet care, diet, behavior, and more!
-          </p>
-        </div>
-
-        {/* Disclaimer */}
-        <Card className="mb-4 border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-900">
-          <CardContent className="p-3 flex items-start gap-3">
-            <AlertTriangle className="text-amber-600 shrink-0 mt-0.5" size={18} />
-            <p className="text-xs text-amber-800 dark:text-amber-200">
-              <strong>Disclaimer:</strong> I'm an AI assistant, not a veterinarian. For medical
-              emergencies or serious health concerns, please consult a licensed veterinarian
-              immediately.
-            </p>
-          </CardContent>
-        </Card>
-
-        {/* Chat Area */}
-        <Card className="flex-1 flex flex-col min-h-0 overflow-hidden">
-          <CardContent className="flex-1 flex flex-col p-4 overflow-hidden">
-            {/* Messages */}
-            <div className="flex-1 overflow-y-auto space-y-4 pr-2">
-              {messages.length === 0 ? (
-                <div className="h-full flex flex-col items-center justify-center text-center py-8">
-                  <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-                    <Bot className="text-primary" size={40} />
-                  </div>
-                  <h3 className="text-lg font-semibold mb-2">Hey there! I'm PawPal AI 🐾✨</h3>
-                  <p className="text-muted-foreground text-sm mb-2 max-w-md">
-                    Your friendly AI bestie for all things pets and life! Ask me about pet care, 
-                    motivation, daily routines, or just chat! 🐶💙
-                  </p>
-                  <p className="text-xs text-muted-foreground/70 mb-6">
-                    Created by the PawPal Team
-                  </p>
-
-                  {/* Suggested Questions */}
-                  <div className="w-full max-w-lg">
-                    <p className="text-xs text-muted-foreground mb-3 flex items-center justify-center gap-1">
-                      <Sparkles size={12} />
-                      Try asking:
-                    </p>
-                    <div className="flex flex-wrap gap-2 justify-center">
-                      {suggestedQuestions.map((question, i) => (
-                        <Button
-                          key={i}
-                          variant="outline"
-                          size="sm"
-                          className="text-xs"
-                          onClick={() => handleSend(question)}
-                        >
-                          {question}
-                        </Button>
-                      ))}
-                    </div>
-                  </div>
-                </div>
+      <main className="flex-1 container py-6 flex gap-4 max-h-[calc(100vh-4rem)]">
+        {/* Sidebar - Conversation History */}
+        <Card className="w-64 shrink-0 hidden md:flex flex-col">
+          <div className="p-3 border-b">
+            <Button
+              onClick={startNewConversation}
+              className="w-full"
+              variant="outline"
+              size="sm"
+            >
+              <Plus size={16} />
+              New Chat
+            </Button>
+          </div>
+          <ScrollArea className="flex-1">
+            <div className="p-2 space-y-1">
+              {conversations.length === 0 ? (
+                <p className="text-xs text-muted-foreground text-center py-4">
+                  No conversations yet
+                </p>
               ) : (
-                messages.map((message, i) => (
+                conversations.map((conv) => (
                   <div
-                    key={i}
+                    key={conv.id}
                     className={cn(
-                      "flex gap-3 animate-fade-in-up",
-                      message.role === "user" ? "justify-end" : "justify-start"
+                      "group flex items-center gap-2 p-2 rounded-lg cursor-pointer hover:bg-muted transition-colors",
+                      currentConversationId === conv.id && "bg-muted"
                     )}
+                    onClick={() => setCurrentConversationId(conv.id)}
                   >
-                    {message.role === "assistant" && (
-                      <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                        <Bot className="text-primary" size={16} />
-                      </div>
-                    )}
-                    <div
-                      className={cn(
-                        "max-w-[80%] rounded-2xl px-4 py-3",
-                        message.role === "user"
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-muted"
-                      )}
-                    >
-                      <p className="text-sm whitespace-pre-wrap">{message.content}</p>
-                    </div>
-                    {message.role === "user" && (
-                      <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center shrink-0">
-                        <User className="text-secondary-foreground" size={16} />
-                      </div>
-                    )}
+                    <MessageSquare size={14} className="shrink-0 text-muted-foreground" />
+                    <span className="text-sm truncate flex-1">
+                      {conv.title || "New Chat"}
+                    </span>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <Trash2 size={12} />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent onClick={(e) => e.stopPropagation()}>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Delete conversation?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            This will permanently delete this conversation and all its messages.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                            onClick={() => handleDeleteConversation(conv.id)}
+                          >
+                            Delete
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
                   </div>
                 ))
               )}
-              {isLoading && messages[messages.length - 1]?.role !== "assistant" && (
-                <div className="flex gap-3 justify-start animate-fade-in-up">
-                  <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
-                    <Bot className="text-primary" size={16} />
-                  </div>
-                  <div className="bg-muted rounded-2xl px-4 py-3">
-                    <div className="flex gap-1">
-                      <span className="w-2 h-2 bg-muted-foreground/50 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
-                      <span className="w-2 h-2 bg-muted-foreground/50 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
-                      <span className="w-2 h-2 bg-muted-foreground/50 rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+            </div>
+          </ScrollArea>
+        </Card>
+
+        {/* Main Chat Area */}
+        <div className="flex-1 flex flex-col min-w-0">
+          <div className="mb-4 flex items-center justify-between">
+            <div>
+              <h1 className="text-2xl font-bold font-quicksand flex items-center gap-2">
+                <MessageCircle className="text-primary" size={28} />
+                AI Pet Assistant
+              </h1>
+              <p className="text-muted-foreground text-sm">
+                Ask me anything about pet care, diet, behavior, and more!
+              </p>
+            </div>
+            <Button
+              onClick={startNewConversation}
+              variant="outline"
+              size="sm"
+              className="md:hidden"
+            >
+              <Plus size={16} />
+              New
+            </Button>
+          </div>
+
+          {/* Disclaimer */}
+          <Card className="mb-4 border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-900">
+            <CardContent className="p-3 flex items-start gap-3">
+              <AlertTriangle className="text-amber-600 shrink-0 mt-0.5" size={18} />
+              <p className="text-xs text-amber-800 dark:text-amber-200">
+                <strong>Disclaimer:</strong> I'm an AI assistant, not a veterinarian. For medical
+                emergencies or serious health concerns, please consult a licensed veterinarian
+                immediately.
+              </p>
+            </CardContent>
+          </Card>
+
+          {/* Chat Area */}
+          <Card className="flex-1 flex flex-col min-h-0 overflow-hidden">
+            <CardContent className="flex-1 flex flex-col p-4 overflow-hidden">
+              {/* Messages */}
+              <div className="flex-1 overflow-y-auto space-y-4 pr-2">
+                {messages.length === 0 ? (
+                  <div className="h-full flex flex-col items-center justify-center text-center py-8">
+                    <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-4">
+                      <Bot className="text-primary" size={40} />
+                    </div>
+                    <h3 className="text-lg font-semibold mb-2">Hey there! I'm PawPal AI 🐾✨</h3>
+                    <p className="text-muted-foreground text-sm mb-2 max-w-md">
+                      Your friendly AI bestie for all things pets and life! Ask me about pet care, 
+                      motivation, daily routines, or just chat! 🐶💙
+                    </p>
+                    <p className="text-xs text-muted-foreground/70 mb-6">
+                      Your conversations are saved automatically
+                    </p>
+
+                    {/* Suggested Questions */}
+                    <div className="w-full max-w-lg">
+                      <p className="text-xs text-muted-foreground mb-3 flex items-center justify-center gap-1">
+                        <Sparkles size={12} />
+                        Try asking:
+                      </p>
+                      <div className="flex flex-wrap gap-2 justify-center">
+                        {suggestedQuestions.map((question, i) => (
+                          <Button
+                            key={i}
+                            variant="outline"
+                            size="sm"
+                            className="text-xs"
+                            onClick={() => handleSend(question)}
+                          >
+                            {question}
+                          </Button>
+                        ))}
+                      </div>
                     </div>
                   </div>
-                </div>
-              )}
-              <div ref={messagesEndRef} />
-            </div>
+                ) : (
+                  messages.map((message, i) => (
+                    <div
+                      key={i}
+                      className={cn(
+                        "flex gap-3 animate-fade-in-up",
+                        message.role === "user" ? "justify-end" : "justify-start"
+                      )}
+                    >
+                      {message.role === "assistant" && (
+                        <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                          <Bot className="text-primary" size={16} />
+                        </div>
+                      )}
+                      <div
+                        className={cn(
+                          "max-w-[80%] rounded-2xl px-4 py-3",
+                          message.role === "user"
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-muted"
+                        )}
+                      >
+                        <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                      </div>
+                      {message.role === "user" && (
+                        <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center shrink-0">
+                          <User className="text-secondary-foreground" size={16} />
+                        </div>
+                      )}
+                    </div>
+                  ))
+                )}
+                {isLoading && messages[messages.length - 1]?.role !== "assistant" && (
+                  <div className="flex gap-3 justify-start animate-fade-in-up">
+                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+                      <Bot className="text-primary" size={16} />
+                    </div>
+                    <div className="bg-muted rounded-2xl px-4 py-3">
+                      <div className="flex gap-1">
+                        <span className="w-2 h-2 bg-muted-foreground/50 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+                        <span className="w-2 h-2 bg-muted-foreground/50 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+                        <span className="w-2 h-2 bg-muted-foreground/50 rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+                      </div>
+                    </div>
+                  </div>
+                )}
+                <div ref={messagesEndRef} />
+              </div>
 
-            {/* Input Area */}
-            <div className="mt-4 flex gap-2">
-              <Textarea
-                ref={textareaRef}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder="Ask about pet care, diet, behavior..."
-                className="min-h-[48px] max-h-[120px] resize-none"
-                disabled={isLoading}
-              />
-              <Button
-                onClick={() => handleSend()}
-                disabled={!input.trim() || isLoading}
-                className="h-12 w-12 shrink-0"
-              >
-                <Send size={18} />
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+              {/* Input Area */}
+              <div className="mt-4 flex gap-2">
+                <Textarea
+                  ref={textareaRef}
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder="Ask about pet care, diet, behavior..."
+                  className="min-h-[48px] max-h-[120px] resize-none"
+                  disabled={isLoading}
+                />
+                <Button
+                  onClick={() => handleSend()}
+                  disabled={!input.trim() || isLoading}
+                  className="h-12 w-12 shrink-0"
+                >
+                  <Send size={18} />
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </main>
     </div>
   );

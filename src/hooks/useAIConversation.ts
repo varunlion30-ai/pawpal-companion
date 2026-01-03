@@ -1,0 +1,134 @@
+import { useState, useEffect } from "react";
+import { supabase } from "@/integrations/supabase/client";
+
+interface Message {
+  role: "user" | "assistant";
+  content: string;
+}
+
+interface Conversation {
+  id: string;
+  title: string | null;
+  created_at: string;
+}
+
+export function useAIConversation(userId: string | undefined) {
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [currentConversationId, setCurrentConversationId] = useState<string | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  // Load conversations list
+  useEffect(() => {
+    if (!userId) return;
+    
+    const loadConversations = async () => {
+      const { data, error } = await supabase
+        .from("ai_conversations")
+        .select("id, title, created_at")
+        .eq("user_id", userId)
+        .order("updated_at", { ascending: false });
+
+      if (!error && data) {
+        setConversations(data);
+        // Auto-select the most recent conversation
+        if (data.length > 0 && !currentConversationId) {
+          setCurrentConversationId(data[0].id);
+        }
+      }
+      setLoading(false);
+    };
+
+    loadConversations();
+  }, [userId]);
+
+  // Load messages for current conversation
+  useEffect(() => {
+    if (!currentConversationId) {
+      setMessages([]);
+      return;
+    }
+
+    const loadMessages = async () => {
+      const { data, error } = await supabase
+        .from("ai_messages")
+        .select("role, content")
+        .eq("conversation_id", currentConversationId)
+        .order("created_at", { ascending: true });
+
+      if (!error && data) {
+        setMessages(data as Message[]);
+      }
+    };
+
+    loadMessages();
+  }, [currentConversationId]);
+
+  const createConversation = async (firstMessage: string): Promise<string | null> => {
+    if (!userId) return null;
+
+    const title = firstMessage.slice(0, 50) + (firstMessage.length > 50 ? "..." : "");
+    
+    const { data, error } = await supabase
+      .from("ai_conversations")
+      .insert({ user_id: userId, title })
+      .select("id")
+      .single();
+
+    if (error || !data) {
+      console.error("Error creating conversation:", error);
+      return null;
+    }
+
+    setConversations((prev) => [{ id: data.id, title, created_at: new Date().toISOString() }, ...prev]);
+    setCurrentConversationId(data.id);
+    return data.id;
+  };
+
+  const saveMessage = async (conversationId: string, role: "user" | "assistant", content: string) => {
+    await supabase.from("ai_messages").insert({
+      conversation_id: conversationId,
+      role,
+      content,
+    });
+
+    // Update conversation timestamp
+    await supabase
+      .from("ai_conversations")
+      .update({ updated_at: new Date().toISOString() })
+      .eq("id", conversationId);
+  };
+
+  const deleteConversation = async (conversationId: string) => {
+    const { error } = await supabase
+      .from("ai_conversations")
+      .delete()
+      .eq("id", conversationId);
+
+    if (!error) {
+      setConversations((prev) => prev.filter((c) => c.id !== conversationId));
+      if (currentConversationId === conversationId) {
+        setCurrentConversationId(null);
+        setMessages([]);
+      }
+    }
+  };
+
+  const startNewConversation = () => {
+    setCurrentConversationId(null);
+    setMessages([]);
+  };
+
+  return {
+    conversations,
+    currentConversationId,
+    setCurrentConversationId,
+    messages,
+    setMessages,
+    loading,
+    createConversation,
+    saveMessage,
+    deleteConversation,
+    startNewConversation,
+  };
+}
