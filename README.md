@@ -33,14 +33,16 @@ Quick start
 3. Environment
 Create a .env file (do NOT commit it). Example (.env.example):
 
+VITE_MAPBOX_PUBLIC_TOKEN=pk.your_mapbox_token
 SUPABASE_URL=https://your-project.supabase.co
 SUPABASE_ANON_KEY=public-anon-key
 SUPABASE_SERVICE_ROLE_KEY=service-role-key
-MAPBOX_PUBLIC_TOKEN=pk.your_mapbox_token
 LOVABLE_API_KEY=sk.your_lovable_key
 VITE_SOME_OTHER_KEY=...
 
-Prefix variables with VITE_ if they need to be exposed to the client as configured in vite.config.ts.
+Notes:
+- Use VITE_ prefix for variables that must be exposed to the client (e.g., VITE_MAPBOX_PUBLIC_TOKEN).
+- Keep secrets (service role keys, private API keys) out of client-exposed variables and store them only in server/edge environment variables or GitHub/host provider secrets.
 
 4. Run (dev)
    npm run dev
