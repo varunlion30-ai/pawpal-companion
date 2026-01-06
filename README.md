@@ -1,73 +1,72 @@
-# Welcome to your Lovable project
+# PawPal Companion
 
-## Project info
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![CI](https://github.com/varunlion30-ai/pawpal-companion/actions/workflows/ci.yml/badge.svg)](https://github.com/varunlion30-ai/pawpal-companion/actions)
 
-**URL**: https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID
+PawPal Companion is a full‑stack pet companion web app scaffolded with TypeScript, Vite, Tailwind CSS, and Supabase. It includes an AI Pet Assistant, reminders & health tracking, nearby services (Mapbox), adoption flows, profile/auth, and admin pages.
 
-## How can I edit this code?
+Features
+- AI Pet Assistant (Lovable AI edge function)
+- Reminders & notifications
+- Health: weight tracking & BMI
+- Emergency / Nearby Services (Mapbox integration)
+- Adoption listings with breed info
+- Profile settings, photo upload, and auth flows
+- Admin routing and scaffolding
+- Supabase for auth, storage, and data
 
-There are several ways of editing your application.
+Tech stack
+- Frontend: TypeScript, Vite, React, Tailwind CSS, shadcn-style components
+- Backend & services: Supabase (auth, storage, DB), edge function(s) for AI gateway
+- Map & location: Mapbox (placeholder integration)
+- Package manager: npm (bun.lock present)
 
-**Use Lovable**
+Quick start
+1. Clone
+   git clone https://github.com/varunlion30-ai/pawpal-companion.git
+   cd pawpal-companion
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and start prompting.
+2. Install
+   npm install
+   (or use bun install / pnpm install if preferred)
 
-Changes made via Lovable will be committed automatically to this repo.
+3. Environment
+Create a .env file (do NOT commit it). Example (.env.example):
 
-**Use your preferred IDE**
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_ANON_KEY=public-anon-key
+SUPABASE_SERVICE_ROLE_KEY=service-role-key
+MAPBOX_PUBLIC_TOKEN=pk.your_mapbox_token
+LOVABLE_API_KEY=sk.your_lovable_key
+VITE_SOME_OTHER_KEY=...
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+Prefix variables with VITE_ if they need to be exposed to the client as configured in vite.config.ts.
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+4. Run (dev)
+   npm run dev
+   Open the URL printed by Vite (usually http://localhost:5173)
 
-Follow these steps:
+Scripts
+- npm run dev — start dev server
+- npm run build — build for production
+- npm run preview — preview the production build
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+Deployment
+- Deploy static frontend and ensure any edge functions are deployed to your provider.
+- Set required environment variables in your deployment environment (Supabase, Mapbox, AI keys).
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+Security & maintenance
+- Do NOT commit .env or secrets. If secrets were committed, remove them from the repo history and rotate keys.
+- Run dependency audits: npm audit / GitHub Dependabot / Snyk.
+- Review Supabase RLS and storage rules for uploads.
 
-# Step 3: Install the necessary dependencies.
-npm i
+Contributing
+- Open issues or PRs to discuss changes.
+- Follow code style and run linting before submitting PRs.
+- Add tests for new features where applicable.
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
-```
+License
+This project is licensed under the MIT License — see the LICENSE file for details.
 
-**Edit a file directly in GitHub**
-
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
-
-**Use GitHub Codespaces**
-
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
-
-## What technologies are used for this project?
-
-This project is built with:
-
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
-
-## How can I deploy this project?
-
-Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
-
-## Can I connect a custom domain to my Lovable project?
-
-Yes, you can!
-
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
-
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
+Contact
+Owner: varunlion30-ai (https://github.com/varunlion30-ai)
