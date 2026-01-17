@@ -12,6 +12,9 @@ import { toast } from "sonner";
 import { ProfilePhotoUpload } from "@/components/ProfilePhotoUpload";
 import { ChangePasswordDialog } from "@/components/ChangePasswordDialog";
 import { ChangeEmailDialog } from "@/components/ChangeEmailDialog";
+import { TwoFactorSetup } from "@/components/TwoFactorSetup";
+import { ThemeToggle } from "@/components/ThemeToggle";
+import { DeleteAccountDialog } from "@/components/DeleteAccountDialog";
 import {
   User,
   Mail,
@@ -21,6 +24,7 @@ import {
   Bell,
   Trash2,
   LogOut,
+  Palette,
 } from "lucide-react";
 import {
   AlertDialog,
@@ -55,6 +59,23 @@ export default function Profile() {
   // Notification preferences (placeholder for future implementation)
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [reminderNotifications, setReminderNotifications] = useState(true);
+  const [mfaEnabled, setMfaEnabled] = useState(false);
+
+  const checkMfaStatus = async () => {
+    try {
+      const { data } = await supabase.auth.mfa.listFactors();
+      const hasVerifiedTotp = data?.totp?.some(f => f.status === "verified") || false;
+      setMfaEnabled(hasVerifiedTotp);
+    } catch (error) {
+      console.error("Error checking MFA status:", error);
+    }
+  };
+
+  useEffect(() => {
+    if (user) {
+      checkMfaStatus();
+    }
+  }, [user]);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -298,6 +319,22 @@ export default function Profile() {
             </CardContent>
           </Card>
 
+          {/* Appearance */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Palette className="text-peach" size={20} />
+                Appearance
+              </CardTitle>
+              <CardDescription>
+                Customize how the app looks
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ThemeToggle />
+            </CardContent>
+          </Card>
+
           {/* Security */}
           <Card>
             <CardHeader>
@@ -318,6 +355,15 @@ export default function Profile() {
                   </p>
                 </div>
                 <ChangePasswordDialog />
+              </div>
+              <div className="flex items-center justify-between p-4 rounded-xl bg-muted/50">
+                <div>
+                  <p className="font-medium">Two-Factor Authentication</p>
+                  <p className="text-sm text-muted-foreground">
+                    Add an extra layer of security with 2FA
+                  </p>
+                </div>
+                <TwoFactorSetup isEnabled={mfaEnabled} onStatusChange={checkMfaStatus} />
               </div>
             </CardContent>
           </Card>
@@ -354,33 +400,7 @@ export default function Profile() {
                     Permanently delete your account and all data
                   </p>
                 </div>
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="destructive">
-                      <Trash2 size={16} />
-                      Delete Account
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        This action cannot be undone. This will permanently delete your
-                        account, all your pets, health records, reminders, and all
-                        associated data.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
-                      <AlertDialogAction
-                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                        onClick={() => toast.info("Account deletion is not yet implemented")}
-                      >
-                        Delete Account
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
+                <DeleteAccountDialog />
               </div>
             </CardContent>
           </Card>
