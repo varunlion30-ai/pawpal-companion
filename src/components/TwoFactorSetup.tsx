@@ -12,7 +12,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Shield, ShieldCheck, Copy, Loader2 } from "lucide-react";
+import { Shield, ShieldCheck, Copy, Loader2, Key, Download, RefreshCw } from "lucide-react";
 
 interface TwoFactorSetupProps {
   isEnabled: boolean;
@@ -21,12 +21,23 @@ interface TwoFactorSetupProps {
 
 export function TwoFactorSetup({ isEnabled, onStatusChange }: TwoFactorSetupProps) {
   const [open, setOpen] = useState(false);
-  const [step, setStep] = useState<"start" | "verify" | "disable">("start");
+  const [step, setStep] = useState<"start" | "verify" | "backup" | "regenerate-auth" | "regenerate-codes">("start");
   const [loading, setLoading] = useState(false);
   const [qrCode, setQrCode] = useState<string>("");
   const [secret, setSecret] = useState<string>("");
   const [factorId, setFactorId] = useState<string>("");
   const [verifyCode, setVerifyCode] = useState("");
+  const [backupCodes, setBackupCodes] = useState<string[]>([]);
+  const [reauthPassword, setReauthPassword] = useState("");
+
+  const generateBackupCodes = (): string[] => {
+    const codes: string[] = [];
+    for (let i = 0; i < 8; i++) {
+      const code = Math.random().toString(36).substring(2, 8).toUpperCase();
+      codes.push(code);
+    }
+    return codes;
+  };
 
   const handleEnroll = async () => {
     setLoading(true);
@@ -73,10 +84,16 @@ export function TwoFactorSetup({ isEnabled, onStatusChange }: TwoFactorSetupProp
 
       if (verifyError) throw verifyError;
 
+      // Generate and store backup codes
+      const codes = generateBackupCodes();
+      setBackupCodes(codes);
+      
+      await supabase.auth.updateUser({
+        data: { backup_codes: codes.map(c => ({ code: c, used: false })) }
+      });
+
       toast.success("Two-factor authentication enabled!");
-      setOpen(false);
-      onStatusChange();
-      resetState();
+      setStep("backup");
     } catch (error: any) {
       console.error("Error verifying MFA:", error);
       toast.error(error.message || "Invalid verification code");
@@ -99,6 +116,11 @@ export function TwoFactorSetup({ isEnabled, onStatusChange }: TwoFactorSetupProp
         if (error) throw error;
       }
 
+      // Clear backup codes
+      await supabase.auth.updateUser({
+        data: { backup_codes: null }
+      });
+
       toast.success("Two-factor authentication disabled");
       setOpen(false);
       onStatusChange();
@@ -111,17 +133,80 @@ export function TwoFactorSetup({ isEnabled, onStatusChange }: TwoFactorSetupProp
     }
   };
 
+  const handleReauthenticate = async () => {
+    if (!reauthPassword) {
+      toast.error("Please enter your password");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user?.email) throw new Error("User not found");
+
+      // Re-authenticate by signing in again
+      const { error } = await supabase.auth.signInWithPassword({
+        email: user.email,
+        password: reauthPassword,
+      });
+
+      if (error) throw error;
+
+      // Generate new backup codes
+      const codes = generateBackupCodes();
+      setBackupCodes(codes);
+      
+      await supabase.auth.updateUser({
+        data: { backup_codes: codes.map(c => ({ code: c, used: false })) }
+      });
+
+      toast.success("Backup codes regenerated!");
+      setStep("regenerate-codes");
+      setReauthPassword("");
+    } catch (error: any) {
+      console.error("Error regenerating backup codes:", error);
+      toast.error(error.message || "Invalid password");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const resetState = () => {
     setStep("start");
     setQrCode("");
     setSecret("");
     setFactorId("");
     setVerifyCode("");
+    setBackupCodes([]);
+    setReauthPassword("");
   };
 
   const copySecret = () => {
     navigator.clipboard.writeText(secret);
     toast.success("Secret copied to clipboard");
+  };
+
+  const copyBackupCodes = () => {
+    navigator.clipboard.writeText(backupCodes.join("\n"));
+    toast.success("Backup codes copied!");
+  };
+
+  const downloadBackupCodes = () => {
+    const content = `PawPal 2FA Backup Codes\n${"=".repeat(30)}\n\nKeep these codes safe. Each can only be used once.\n\n${backupCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}\n\nGenerated: ${new Date().toLocaleDateString()}`;
+    const blob = new Blob([content], { type: "text/plain" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "pawpal-backup-codes.txt";
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("Backup codes downloaded!");
+  };
+
+  const handleBackupComplete = () => {
+    setOpen(false);
+    onStatusChange();
+    resetState();
   };
 
   return (
@@ -148,16 +233,24 @@ export function TwoFactorSetup({ isEnabled, onStatusChange }: TwoFactorSetupProp
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <Shield className="text-primary" size={20} />
-            {isEnabled ? "Manage Two-Factor Authentication" : "Set Up Two-Factor Authentication"}
+            {step === "regenerate-auth" || step === "regenerate-codes" 
+              ? "Regenerate Backup Codes" 
+              : isEnabled 
+                ? "Manage Two-Factor Authentication" 
+                : "Set Up Two-Factor Authentication"}
           </DialogTitle>
           <DialogDescription>
-            {isEnabled
-              ? "Manage your two-factor authentication settings"
-              : "Add an extra layer of security to your account"}
+            {step === "regenerate-auth" 
+              ? "Verify your identity to generate new backup codes"
+              : step === "regenerate-codes"
+                ? "Save your new backup codes"
+                : isEnabled
+                  ? "Manage your two-factor authentication settings"
+                  : "Add an extra layer of security to your account"}
           </DialogDescription>
         </DialogHeader>
 
-        {isEnabled ? (
+        {isEnabled && step === "start" ? (
           <div className="space-y-4">
             <div className="p-4 rounded-xl bg-mint-light/50 dark:bg-mint/20">
               <div className="flex items-center gap-2 text-secondary-foreground">
@@ -168,6 +261,16 @@ export function TwoFactorSetup({ isEnabled, onStatusChange }: TwoFactorSetupProp
                 Your account is protected with two-factor authentication.
               </p>
             </div>
+
+            <Button
+              variant="outline"
+              onClick={() => setStep("regenerate-auth")}
+              className="w-full"
+            >
+              <RefreshCw size={16} />
+              Regenerate Backup Codes
+            </Button>
+
             <Button
               variant="destructive"
               onClick={handleDisable}
@@ -196,7 +299,7 @@ export function TwoFactorSetup({ isEnabled, onStatusChange }: TwoFactorSetupProp
               Set Up 2FA
             </Button>
           </div>
-        ) : (
+        ) : step === "verify" ? (
           <div className="space-y-4">
             <div className="text-center">
               <p className="text-sm text-muted-foreground mb-4">
@@ -246,7 +349,72 @@ export function TwoFactorSetup({ isEnabled, onStatusChange }: TwoFactorSetupProp
               Verify & Enable
             </Button>
           </div>
-        )}
+        ) : step === "backup" || step === "regenerate-codes" ? (
+          <div className="space-y-4">
+            <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800">
+              <div className="flex items-center gap-2 text-amber-700 dark:text-amber-300 mb-2">
+                <Key size={18} />
+                <span className="font-medium">Save Your Backup Codes</span>
+              </div>
+              <p className="text-sm text-amber-600 dark:text-amber-400">
+                Store these codes safely. You can use them to sign in if you lose access to your authenticator app.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 p-4 bg-muted rounded-lg font-mono text-sm">
+              {backupCodes.map((code, i) => (
+                <div key={i} className="text-center py-1">
+                  {code}
+                </div>
+              ))}
+            </div>
+
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={copyBackupCodes} className="flex-1">
+                <Copy size={16} />
+                Copy
+              </Button>
+              <Button variant="outline" onClick={downloadBackupCodes} className="flex-1">
+                <Download size={16} />
+                Download
+              </Button>
+            </div>
+
+            <Button onClick={handleBackupComplete} className="w-full">
+              I've Saved My Codes
+            </Button>
+          </div>
+        ) : step === "regenerate-auth" ? (
+          <div className="space-y-4">
+            <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800">
+              <p className="text-sm text-amber-600 dark:text-amber-400">
+                For security, please re-enter your password to generate new backup codes. 
+                Your old backup codes will be invalidated.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="reauth-password">Current Password</Label>
+              <Input
+                id="reauth-password"
+                type="password"
+                placeholder="Enter your password"
+                value={reauthPassword}
+                onChange={(e) => setReauthPassword(e.target.value)}
+              />
+            </div>
+
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={() => setStep("start")} className="flex-1">
+                Cancel
+              </Button>
+              <Button onClick={handleReauthenticate} disabled={loading || !reauthPassword} className="flex-1">
+                {loading ? <Loader2 className="animate-spin" size={16} /> : <RefreshCw size={16} />}
+                Regenerate
+              </Button>
+            </div>
+          </div>
+        ) : null}
       </DialogContent>
     </Dialog>
   );
