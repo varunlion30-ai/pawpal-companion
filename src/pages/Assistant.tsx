@@ -9,6 +9,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { PawIcon } from "@/components/icons/PawIcon";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import {
   MessageCircle,
   Send,
   Bot,
@@ -18,6 +25,11 @@ import {
   Plus,
   Trash2,
   MessageSquare,
+  PanelLeftClose,
+  PanelLeft,
+  ZoomIn,
+  ZoomOut,
+  Menu,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -46,6 +58,98 @@ const suggestedQuestions = [
   "Fun activities with my pet!",
 ];
 
+function ConversationList({
+  conversations,
+  currentConversationId,
+  setCurrentConversationId,
+  startNewConversation,
+  handleDeleteConversation,
+  onSelectConversation,
+}: {
+  conversations: any[];
+  currentConversationId: string | null;
+  setCurrentConversationId: (id: string) => void;
+  startNewConversation: () => void;
+  handleDeleteConversation: (id: string) => void;
+  onSelectConversation?: () => void;
+}) {
+  return (
+    <>
+      <div className="p-3 border-b">
+        <Button
+          onClick={() => {
+            startNewConversation();
+            onSelectConversation?.();
+          }}
+          className="w-full"
+          variant="outline"
+          size="sm"
+        >
+          <Plus size={16} />
+          New Chat
+        </Button>
+      </div>
+      <ScrollArea className="flex-1">
+        <div className="p-2 space-y-1">
+          {conversations.length === 0 ? (
+            <p className="text-xs text-muted-foreground text-center py-4">
+              No conversations yet
+            </p>
+          ) : (
+            conversations.map((conv) => (
+              <div
+                key={conv.id}
+                className={cn(
+                  "group flex items-center gap-2 p-2 rounded-lg cursor-pointer hover:bg-muted transition-colors",
+                  currentConversationId === conv.id && "bg-muted"
+                )}
+                onClick={() => {
+                  setCurrentConversationId(conv.id);
+                  onSelectConversation?.();
+                }}
+              >
+                <MessageSquare size={14} className="shrink-0 text-muted-foreground" />
+                <span className="text-sm truncate flex-1">
+                  {conv.title || "New Chat"}
+                </span>
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <Trash2 size={12} />
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent onClick={(e) => e.stopPropagation()}>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Delete conversation?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This will permanently delete this conversation and all its messages.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction
+                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        onClick={() => handleDeleteConversation(conv.id)}
+                      >
+                        Delete
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              </div>
+            ))
+          )}
+        </div>
+      </ScrollArea>
+    </>
+  );
+}
+
 export default function Assistant() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
@@ -63,8 +167,14 @@ export default function Assistant() {
 
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+  const [fontSize, setFontSize] = useState(14);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const handleZoomIn = () => setFontSize(prev => Math.min(prev + 2, 24));
+  const handleZoomOut = () => setFontSize(prev => Math.max(prev - 2, 10));
 
   useEffect(() => {
     if (!loading && !user) {
@@ -208,96 +318,104 @@ export default function Assistant() {
       <Navbar />
 
       <main className="flex-1 container py-6 flex gap-4 max-h-[calc(100vh-4rem)]">
-        {/* Sidebar - Conversation History */}
-        <Card className="w-64 shrink-0 hidden md:flex flex-col">
-          <div className="p-3 border-b">
-            <Button
-              onClick={startNewConversation}
-              className="w-full"
-              variant="outline"
-              size="sm"
-            >
-              <Plus size={16} />
-              New Chat
-            </Button>
-          </div>
-          <ScrollArea className="flex-1">
-            <div className="p-2 space-y-1">
-              {conversations.length === 0 ? (
-                <p className="text-xs text-muted-foreground text-center py-4">
-                  No conversations yet
-                </p>
-              ) : (
-                conversations.map((conv) => (
-                  <div
-                    key={conv.id}
-                    className={cn(
-                      "group flex items-center gap-2 p-2 rounded-lg cursor-pointer hover:bg-muted transition-colors",
-                      currentConversationId === conv.id && "bg-muted"
-                    )}
-                    onClick={() => setCurrentConversationId(conv.id)}
-                  >
-                    <MessageSquare size={14} className="shrink-0 text-muted-foreground" />
-                    <span className="text-sm truncate flex-1">
-                      {conv.title || "New Chat"}
-                    </span>
-                    <AlertDialog>
-                      <AlertDialogTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          className="h-6 w-6 opacity-0 group-hover:opacity-100 transition-opacity"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <Trash2 size={12} />
-                        </Button>
-                      </AlertDialogTrigger>
-                      <AlertDialogContent onClick={(e) => e.stopPropagation()}>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>Delete conversation?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            This will permanently delete this conversation and all its messages.
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          <AlertDialogAction
-                            className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                            onClick={() => handleDeleteConversation(conv.id)}
-                          >
-                            Delete
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
-                    </AlertDialog>
-                  </div>
-                ))
-              )}
-            </div>
-          </ScrollArea>
-        </Card>
+        {/* Desktop Sidebar Toggle Button */}
+        <Button
+          variant="ghost"
+          size="icon"
+          className="hidden md:flex shrink-0 h-10 w-10"
+          onClick={() => setSidebarOpen(!sidebarOpen)}
+        >
+          {sidebarOpen ? <PanelLeftClose size={20} /> : <PanelLeft size={20} />}
+        </Button>
+
+        {/* Desktop Sidebar - Conversation History */}
+        {sidebarOpen && (
+          <Card className="w-64 shrink-0 hidden md:flex flex-col">
+            <ConversationList
+              conversations={conversations}
+              currentConversationId={currentConversationId}
+              setCurrentConversationId={setCurrentConversationId}
+              startNewConversation={startNewConversation}
+              handleDeleteConversation={handleDeleteConversation}
+            />
+          </Card>
+        )}
 
         {/* Main Chat Area */}
         <div className="flex-1 flex flex-col min-w-0">
           <div className="mb-4 flex items-center justify-between">
-            <div>
-              <h1 className="text-2xl font-bold font-quicksand flex items-center gap-2">
-                <MessageCircle className="text-primary" size={28} />
-                AI Pet Assistant
-              </h1>
-              <p className="text-muted-foreground text-sm">
-                Ask me anything about pet care, diet, behavior, and more!
-              </p>
+            <div className="flex items-center gap-3">
+              {/* Mobile Menu Button */}
+              <Sheet open={mobileSheetOpen} onOpenChange={setMobileSheetOpen}>
+                <SheetTrigger asChild>
+                  <Button variant="ghost" size="icon" className="md:hidden">
+                    <Menu size={20} />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="left" className="w-80 p-0">
+                  <SheetHeader className="p-4 border-b">
+                    <SheetTitle className="flex items-center gap-2">
+                      <MessageCircle className="text-primary" size={20} />
+                      Conversations
+                    </SheetTitle>
+                  </SheetHeader>
+                  <div className="flex flex-col h-[calc(100vh-80px)]">
+                    <ConversationList
+                      conversations={conversations}
+                      currentConversationId={currentConversationId}
+                      setCurrentConversationId={setCurrentConversationId}
+                      startNewConversation={startNewConversation}
+                      handleDeleteConversation={handleDeleteConversation}
+                      onSelectConversation={() => setMobileSheetOpen(false)}
+                    />
+                  </div>
+                </SheetContent>
+              </Sheet>
+
+              <div>
+                <h1 className="text-2xl font-bold font-quicksand flex items-center gap-2">
+                  <MessageCircle className="text-primary hidden sm:block" size={28} />
+                  AI Pet Assistant
+                </h1>
+                <p className="text-muted-foreground text-sm hidden sm:block">
+                  Ask me anything about pet care, diet, behavior, and more!
+                </p>
+              </div>
             </div>
-            <Button
-              onClick={startNewConversation}
-              variant="outline"
-              size="sm"
-              className="md:hidden"
-            >
-              <Plus size={16} />
-              New
-            </Button>
+
+            <div className="flex items-center gap-2">
+              {/* Zoom Controls */}
+              <div className="hidden sm:flex items-center gap-1 border rounded-lg p-1">
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  onClick={handleZoomOut}
+                  disabled={fontSize <= 10}
+                >
+                  <ZoomOut size={14} />
+                </Button>
+                <span className="text-xs w-8 text-center">{fontSize}</span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  onClick={handleZoomIn}
+                  disabled={fontSize >= 24}
+                >
+                  <ZoomIn size={14} />
+                </Button>
+              </div>
+
+              <Button
+                onClick={startNewConversation}
+                variant="outline"
+                size="sm"
+                className="md:hidden"
+              >
+                <Plus size={16} />
+              </Button>
+            </div>
           </div>
 
           {/* Disclaimer */}
@@ -374,7 +492,7 @@ export default function Assistant() {
                             : "bg-muted"
                         )}
                       >
-                        <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                        <p className="whitespace-pre-wrap" style={{ fontSize: `${fontSize}px` }}>{message.content}</p>
                       </div>
                       {message.role === "user" && (
                         <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center shrink-0">

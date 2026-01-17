@@ -15,6 +15,7 @@ import { ChangeEmailDialog } from "@/components/ChangeEmailDialog";
 import { TwoFactorSetup } from "@/components/TwoFactorSetup";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { DeleteAccountDialog } from "@/components/DeleteAccountDialog";
+import { SessionManagement } from "@/components/SessionManagement";
 import {
   User,
   Mail,
@@ -25,6 +26,7 @@ import {
   Trash2,
   LogOut,
   Palette,
+  Monitor,
 } from "lucide-react";
 import {
   AlertDialog,
@@ -364,6 +366,15 @@ export default function Profile() {
                   </p>
                 </div>
                 <TwoFactorSetup isEnabled={mfaEnabled} onStatusChange={checkMfaStatus} />
+              </div>
+              <div className="flex items-center justify-between p-4 rounded-xl bg-muted/50">
+                <div>
+                  <p className="font-medium">Active Sessions</p>
+                  <p className="text-sm text-muted-foreground">
+                    View and manage your active login sessions
+                  </p>
+                </div>
+                <SessionManagement />
               </div>
             </CardContent>
           </Card>
