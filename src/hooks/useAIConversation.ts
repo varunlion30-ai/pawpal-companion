@@ -114,9 +114,27 @@ export function useAIConversation(userId: string | undefined) {
     }
   };
 
+  const clearConversation = async (conversationId: string) => {
+    // Delete all messages from the conversation but keep the conversation
+    const { error } = await supabase
+      .from("ai_messages")
+      .delete()
+      .eq("conversation_id", conversationId);
+
+    if (!error) {
+      setMessages([]);
+    }
+    return !error;
+  };
+
   const startNewConversation = () => {
     setCurrentConversationId(null);
     setMessages([]);
+  };
+
+  const getCurrentConversationTitle = () => {
+    if (!currentConversationId) return null;
+    return conversations.find(c => c.id === currentConversationId)?.title || null;
   };
 
   return {
@@ -129,6 +147,8 @@ export function useAIConversation(userId: string | undefined) {
     createConversation,
     saveMessage,
     deleteConversation,
+    clearConversation,
     startNewConversation,
+    getCurrentConversationTitle,
   };
 }

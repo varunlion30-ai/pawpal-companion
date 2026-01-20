@@ -11,6 +11,7 @@ import {
   ArrowRight,
   Check,
 } from "lucide-react";
+import pawpalDog from "@/assets/pawpal-dog.png";
 
 const features = [
   {
@@ -181,8 +182,12 @@ export default function Landing() {
               </Button>
             </div>
             <div className="relative">
-              <div className="aspect-square rounded-3xl gradient-hero p-8 flex items-center justify-center shadow-glow">
-                <PawIcon className="text-primary-foreground opacity-50" size={200} />
+              <div className="aspect-square rounded-3xl gradient-hero p-8 flex items-center justify-center shadow-glow overflow-hidden">
+                <img 
+                  src={pawpalDog} 
+                  alt="PawPal friendly dog mascot" 
+                  className="w-full h-full object-contain animate-float"
+                />
               </div>
               <div className="absolute -bottom-6 -right-6 w-32 h-32 bg-mint rounded-2xl flex items-center justify-center shadow-card">
                 <Heart className="text-secondary-foreground" size={48} />

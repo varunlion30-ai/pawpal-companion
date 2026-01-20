@@ -3,14 +3,26 @@ import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { Camera, Upload, Loader2 } from "lucide-react";
+import { Camera, Upload, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 interface ProfilePhotoUploadProps {
   currentUrl: string | null;
   fallbackText: string;
   userId: string;
   onUploadComplete: (url: string) => void;
+  onDelete?: () => void;
 }
 
 export function ProfilePhotoUpload({
@@ -18,8 +30,10 @@ export function ProfilePhotoUpload({
   fallbackText,
   userId,
   onUploadComplete,
+  onDelete,
 }: ProfilePhotoUploadProps) {
   const [uploading, setUploading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -64,6 +78,29 @@ export function ProfilePhotoUpload({
     }
   };
 
+  const handleDeletePhoto = async () => {
+    if (!currentUrl) return;
+    
+    setDeleting(true);
+    try {
+      // Extract file path from URL
+      const urlParts = currentUrl.split("/pet-photos/");
+      if (urlParts.length > 1) {
+        const filePath = urlParts[1];
+        await supabase.storage.from("pet-photos").remove([filePath]);
+      }
+      
+      onDelete?.();
+      onUploadComplete("");
+      toast.success("Profile photo removed");
+    } catch (error) {
+      console.error("Delete error:", error);
+      toast.error("Failed to delete photo");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   return (
     <div className="flex items-center gap-6">
       <div className="relative group">
@@ -95,25 +132,63 @@ export function ProfilePhotoUpload({
           onChange={handleFileSelect}
           className="hidden"
         />
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={uploading}
-        >
-          {uploading ? (
-            <>
-              <Loader2 className="animate-spin" size={16} />
-              Uploading...
-            </>
-          ) : (
-            <>
-              <Upload size={16} />
-              Upload Photo
-            </>
+        <div className="flex gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploading}
+          >
+            {uploading ? (
+              <>
+                <Loader2 className="animate-spin" size={16} />
+                Uploading...
+              </>
+            ) : (
+              <>
+                <Upload size={16} />
+                Upload Photo
+              </>
+            )}
+          </Button>
+          {currentUrl && (
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="text-destructive hover:text-destructive"
+                  disabled={deleting}
+                >
+                  {deleting ? (
+                    <Loader2 className="animate-spin" size={16} />
+                  ) : (
+                    <Trash2 size={16} />
+                  )}
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Remove profile photo?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This will remove your current profile photo.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                    onClick={handleDeletePhoto}
+                  >
+                    Remove
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           )}
-        </Button>
+        </div>
         <p className="text-xs text-muted-foreground">
           JPG, PNG or GIF. Max 5MB.
         </p>
