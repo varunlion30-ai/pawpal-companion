@@ -30,6 +30,7 @@ import {
   ZoomIn,
   ZoomOut,
   Menu,
+  Eraser,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -43,6 +44,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { ExportChatHistory } from "@/components/ExportChatHistory";
 
 interface Message {
   role: "user" | "assistant";
@@ -162,7 +164,9 @@ export default function Assistant() {
     createConversation,
     saveMessage,
     deleteConversation,
+    clearConversation,
     startNewConversation,
+    getCurrentConversationTitle,
   } = useAIConversation(user?.id);
 
   const [input, setInput] = useState("");
@@ -384,6 +388,38 @@ export default function Assistant() {
             </div>
 
             <div className="flex items-center gap-2">
+              {/* Export Chat */}
+              <ExportChatHistory 
+                messages={messages} 
+                conversationTitle={getCurrentConversationTitle()}
+              />
+
+              {/* Clear Chat */}
+              {messages.length > 0 && currentConversationId && (
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="outline" size="sm">
+                      <Eraser size={14} />
+                      Clear
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Clear conversation?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This will delete all messages in this conversation but keep it in your history.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction onClick={() => clearConversation(currentConversationId)}>
+                        Clear Messages
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              )}
+
               {/* Zoom Controls */}
               <div className="hidden sm:flex items-center gap-1 border rounded-lg p-1">
                 <Button
