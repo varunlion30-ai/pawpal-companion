@@ -1,0 +1,138 @@
+{
+  "common": {
+    "loading": "Carregando...",
+    "save": "Salvar",
+    "cancel": "Cancelar",
+    "delete": "Excluir",
+    "edit": "Editar",
+    "close": "Fechar",
+    "confirm": "Confirmar",
+    "search": "Pesquisar",
+    "noResults": "Nenhum resultado encontrado",
+    "error": "Ocorreu um erro",
+    "success": "Sucesso",
+    "signIn": "Entrar",
+    "signOut": "Sair",
+    "getStarted": "Começar"
+  },
+  "nav": {
+    "dashboard": "Painel",
+    "myPets": "Meus Pets",
+    "health": "Saúde",
+    "nutrition": "Nutrição",
+    "reminders": "Lembretes",
+    "assistant": "Assistente IA",
+    "emergency": "Emergência",
+    "adoption": "Adoção",
+    "profile": "Configurações do Perfil",
+    "admin": "Painel Admin"
+  },
+  "landing": {
+    "heroTitle": "O Melhor Amigo do Seu Pet",
+    "heroSubtitle": "Cuidado de Pets com IA",
+    "heroDescription": "Acompanhe a saúde do seu pet, defina lembretes e obtenha conselhos instantâneos de IA para todas as suas necessidades.",
+    "features": {
+      "health": "Acompanhamento de Saúde",
+      "healthDesc": "Monitore os registros de saúde e vacinas do seu pet",
+      "reminders": "Lembretes Inteligentes",
+      "remindersDesc": "Nunca perca horários de alimentação ou consultas veterinárias",
+      "ai": "Assistente IA",
+      "aiDesc": "Obtenha respostas instantâneas para suas perguntas sobre pets"
+    }
+  },
+  "dashboard": {
+    "welcome": "Bem-vindo de volta",
+    "quickActions": "Ações Rápidas",
+    "recentActivity": "Atividade Recente",
+    "upcomingReminders": "Próximos Lembretes",
+    "petStats": "Estatísticas dos Pets"
+  },
+  "pets": {
+    "title": "Meus Pets",
+    "addPet": "Adicionar Pet",
+    "noPets": "Nenhum pet adicionado ainda",
+    "addFirstPet": "Adicione seu primeiro pet para começar!",
+    "name": "Nome",
+    "species": "Espécie",
+    "breed": "Raça",
+    "age": "Idade",
+    "weight": "Peso",
+    "birthday": "Aniversário"
+  },
+  "health": {
+    "title": "Registros de Saúde",
+    "addRecord": "Adicionar Registro",
+    "vaccinations": "Vacinas",
+    "medications": "Medicamentos",
+    "vetVisits": "Visitas ao Veterinário",
+    "weight": "Acompanhamento de Peso",
+    "noRecords": "Nenhum registro de saúde ainda"
+  },
+  "reminders": {
+    "title": "Lembretes",
+    "addReminder": "Adicionar Lembrete",
+    "feeding": "Alimentação",
+    "medication": "Medicação",
+    "vetAppointment": "Consulta Veterinária",
+    "grooming": "Higiene",
+    "exercise": "Exercício",
+    "noReminders": "Nenhum lembrete definido",
+    "notificationsEnabled": "Notificações habilitadas!",
+    "enableNotifications": "Habilitar Notificações"
+  },
+  "assistant": {
+    "title": "Assistente IA de Pets",
+    "subtitle": "Pergunte-me sobre cuidados, dieta, comportamento e mais!",
+    "placeholder": "Pergunte sobre saúde, dieta, comportamento do seu pet...",
+    "newChat": "Nova Conversa",
+    "conversations": "Conversas",
+    "noConversations": "Nenhuma conversa ainda",
+    "deleteConversation": "Excluir conversa?",
+    "deleteDescription": "Isso excluirá permanentemente esta conversa e todas as suas mensagens.",
+    "clearConversation": "Limpar conversa?",
+    "clearDescription": "Isso excluirá todas as mensagens mas manterá a conversa no seu histórico.",
+    "clearMessages": "Limpar Mensagens",
+    "disclaimer": "Sou um assistente de IA, não um veterinário. Para emergências médicas, consulte imediatamente um veterinário licenciado.",
+    "greeting": "Olá! Sou o PawPal IA 🐾✨",
+    "greetingSubtitle": "Seu amigo de IA para tudo sobre pets e vida! Pergunte-me sobre cuidados com pets, motivação, rotinas diárias, ou apenas converse! 🐶💙",
+    "autoSave": "Suas conversas são salvas automaticamente",
+    "tryAsking": "Tente perguntar:",
+    "export": "Exportar",
+    "clear": "Limpar"
+  },
+  "profile": {
+    "title": "Configurações do Perfil",
+    "personalInfo": "Informações Pessoais",
+    "security": "Segurança",
+    "notifications": "Notificações",
+    "preferences": "Preferências",
+    "changeEmail": "Alterar Email",
+    "changePassword": "Alterar Senha",
+    "deleteAccount": "Excluir Conta",
+    "twoFactor": "Autenticação de Dois Fatores",
+    "sessions": "Sessões Ativas",
+    "loginActivity": "Atividade de Login",
+    "biometric": "Autenticação Biométrica"
+  },
+  "notifications": {
+    "title": "Notificações",
+    "enabled": "Notificações habilitadas",
+    "enabledDesc": "Você receberá lembretes para seus pets",
+    "blocked": "Notificações bloqueadas",
+    "blockedDesc": "Por favor, habilite as notificações nas configurações do seu navegador",
+    "notSupported": "Notificações não suportadas",
+    "enable": "Habilitar",
+    "maybeLater": "Talvez Depois",
+    "reminderDue": "Lembrete Pendente",
+    "healthUpdate": "Atualização do Registro de Saúde Necessária"
+  },
+  "language": {
+    "title": "Idioma",
+    "select": "Selecionar Idioma",
+    "en": "Inglês",
+    "es": "Espanhol",
+    "fr": "Francês",
+    "de": "Alemão",
+    "pt": "Português"
+  }
+}

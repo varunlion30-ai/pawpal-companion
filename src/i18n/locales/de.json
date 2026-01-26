@@ -1,0 +1,138 @@
+{
+  "common": {
+    "loading": "Laden...",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "delete": "Löschen",
+    "edit": "Bearbeiten",
+    "close": "Schließen",
+    "confirm": "Bestätigen",
+    "search": "Suchen",
+    "noResults": "Keine Ergebnisse gefunden",
+    "error": "Ein Fehler ist aufgetreten",
+    "success": "Erfolg",
+    "signIn": "Anmelden",
+    "signOut": "Abmelden",
+    "getStarted": "Loslegen"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "myPets": "Meine Haustiere",
+    "health": "Gesundheit",
+    "nutrition": "Ernährung",
+    "reminders": "Erinnerungen",
+    "assistant": "KI-Assistent",
+    "emergency": "Notfall",
+    "adoption": "Adoption",
+    "profile": "Profil-Einstellungen",
+    "admin": "Admin-Dashboard"
+  },
+  "landing": {
+    "heroTitle": "Der Beste Freund Ihres Haustieres",
+    "heroSubtitle": "KI-Gestützte Tierpflege",
+    "heroDescription": "Verfolgen Sie die Gesundheit Ihres Haustieres, setzen Sie Erinnerungen und erhalten Sie sofortige KI-Beratung.",
+    "features": {
+      "health": "Gesundheitsverfolgung",
+      "healthDesc": "Überwachen Sie Gesundheitsakten und Impfungen",
+      "reminders": "Intelligente Erinnerungen",
+      "remindersDesc": "Verpassen Sie nie Fütterungszeiten oder Tierarzttermine",
+      "ai": "KI-Assistent",
+      "aiDesc": "Erhalten Sie sofortige Antworten auf Ihre Fragen"
+    }
+  },
+  "dashboard": {
+    "welcome": "Willkommen zurück",
+    "quickActions": "Schnelle Aktionen",
+    "recentActivity": "Letzte Aktivität",
+    "upcomingReminders": "Kommende Erinnerungen",
+    "petStats": "Haustier-Statistiken"
+  },
+  "pets": {
+    "title": "Meine Haustiere",
+    "addPet": "Haustier Hinzufügen",
+    "noPets": "Noch keine Haustiere hinzugefügt",
+    "addFirstPet": "Fügen Sie Ihr erstes Haustier hinzu!",
+    "name": "Name",
+    "species": "Tierart",
+    "breed": "Rasse",
+    "age": "Alter",
+    "weight": "Gewicht",
+    "birthday": "Geburtstag"
+  },
+  "health": {
+    "title": "Gesundheitsakten",
+    "addRecord": "Akte Hinzufügen",
+    "vaccinations": "Impfungen",
+    "medications": "Medikamente",
+    "vetVisits": "Tierarztbesuche",
+    "weight": "Gewichtsverfolgung",
+    "noRecords": "Noch keine Gesundheitsakten"
+  },
+  "reminders": {
+    "title": "Erinnerungen",
+    "addReminder": "Erinnerung Hinzufügen",
+    "feeding": "Fütterung",
+    "medication": "Medikation",
+    "vetAppointment": "Tierarzttermin",
+    "grooming": "Pflege",
+    "exercise": "Bewegung",
+    "noReminders": "Keine Erinnerungen gesetzt",
+    "notificationsEnabled": "Benachrichtigungen aktiviert!",
+    "enableNotifications": "Benachrichtigungen Aktivieren"
+  },
+  "assistant": {
+    "title": "KI-Haustier-Assistent",
+    "subtitle": "Fragen Sie mich über Pflege, Ernährung, Verhalten und mehr!",
+    "placeholder": "Fragen Sie über Gesundheit, Ernährung, Verhalten...",
+    "newChat": "Neuer Chat",
+    "conversations": "Unterhaltungen",
+    "noConversations": "Noch keine Unterhaltungen",
+    "deleteConversation": "Unterhaltung löschen?",
+    "deleteDescription": "Dies löscht diese Unterhaltung und alle Nachrichten dauerhaft.",
+    "clearConversation": "Unterhaltung leeren?",
+    "clearDescription": "Dies löscht alle Nachrichten, behält aber die Unterhaltung im Verlauf.",
+    "clearMessages": "Nachrichten Leeren",
+    "disclaimer": "Ich bin ein KI-Assistent, kein Tierarzt. Bei medizinischen Notfällen konsultieren Sie sofort einen lizenzierten Tierarzt.",
+    "greeting": "Hallo! Ich bin PawPal KI 🐾✨",
+    "greetingSubtitle": "Ihr KI-Freund für alles rund um Haustiere und das Leben! Fragen Sie mich über Tierpflege, Motivation, tägliche Routinen, oder chatten Sie einfach! 🐶💙",
+    "autoSave": "Ihre Unterhaltungen werden automatisch gespeichert",
+    "tryAsking": "Versuchen Sie zu fragen:",
+    "export": "Exportieren",
+    "clear": "Leeren"
+  },
+  "profile": {
+    "title": "Profil-Einstellungen",
+    "personalInfo": "Persönliche Informationen",
+    "security": "Sicherheit",
+    "notifications": "Benachrichtigungen",
+    "preferences": "Einstellungen",
+    "changeEmail": "E-Mail Ändern",
+    "changePassword": "Passwort Ändern",
+    "deleteAccount": "Konto Löschen",
+    "twoFactor": "Zwei-Faktor-Authentifizierung",
+    "sessions": "Aktive Sitzungen",
+    "loginActivity": "Anmeldeaktivität",
+    "biometric": "Biometrische Authentifizierung"
+  },
+  "notifications": {
+    "title": "Benachrichtigungen",
+    "enabled": "Benachrichtigungen aktiviert",
+    "enabledDesc": "Sie erhalten Erinnerungen für Ihre Haustiere",
+    "blocked": "Benachrichtigungen blockiert",
+    "blockedDesc": "Bitte aktivieren Sie Benachrichtigungen in Ihren Browser-Einstellungen",
+    "notSupported": "Benachrichtigungen nicht unterstützt",
+    "enable": "Aktivieren",
+    "maybeLater": "Vielleicht Später",
+    "reminderDue": "Erinnerung Fällig",
+    "healthUpdate": "Gesundheitsakte Aktualisierung Erforderlich"
+  },
+  "language": {
+    "title": "Sprache",
+    "select": "Sprache Auswählen",
+    "en": "Englisch",
+    "es": "Spanisch",
+    "fr": "Französisch",
+    "de": "Deutsch",
+    "pt": "Portugiesisch"
+  }
+}

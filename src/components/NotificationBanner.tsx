@@ -2,10 +2,12 @@ import { Bell, BellOff, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 export function NotificationBanner() {
   const { permission, isSupported, requestPermission } = usePushNotifications();
   const [dismissed, setDismissed] = useState(false);
+  const { t } = useTranslation();
 
   // Don't show if not supported, already granted, or dismissed
   if (!isSupported || permission === 'granted' || dismissed) {
@@ -24,17 +26,17 @@ export function NotificationBanner() {
           <Bell className="text-primary" size={20} />
         </div>
         <div className="flex-1">
-          <h4 className="font-semibold text-sm">Enable Notifications</h4>
+          <h4 className="font-semibold text-sm">{t('reminders.enableNotifications')}</h4>
           <p className="text-sm text-muted-foreground mt-1">
-            Get reminders for feeding times, medications, and vet appointments
+            {t('notifications.enabledDesc')}
           </p>
           <div className="flex gap-2 mt-3">
             <Button variant="hero" size="sm" onClick={requestPermission}>
               <Bell size={14} />
-              Enable
+              {t('notifications.enable')}
             </Button>
             <Button variant="ghost" size="sm" onClick={() => setDismissed(true)}>
-              Maybe Later
+              {t('notifications.maybeLater')}
             </Button>
           </div>
         </div>
@@ -53,12 +55,13 @@ export function NotificationBanner() {
 
 export function NotificationStatus() {
   const { permission, isSupported, requestPermission } = usePushNotifications();
+  const { t } = useTranslation();
 
   if (!isSupported) {
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <BellOff size={16} />
-        <span>Notifications not supported</span>
+        <span>{t('notifications.notSupported')}</span>
       </div>
     );
   }
@@ -67,7 +70,7 @@ export function NotificationStatus() {
     return (
       <div className="flex items-center gap-2 text-sm text-primary">
         <Bell size={16} />
-        <span>Notifications enabled</span>
+        <span>{t('notifications.enabled')}</span>
       </div>
     );
   }
@@ -76,7 +79,7 @@ export function NotificationStatus() {
     return (
       <div className="flex items-center gap-2 text-sm text-muted-foreground">
         <BellOff size={16} />
-        <span>Notifications blocked - enable in browser settings</span>
+        <span>{t('notifications.blockedDesc')}</span>
       </div>
     );
   }
@@ -84,7 +87,7 @@ export function NotificationStatus() {
   return (
     <Button variant="outline" size="sm" onClick={requestPermission}>
       <Bell size={14} />
-      Enable Notifications
+      {t('reminders.enableNotifications')}
     </Button>
   );
 }

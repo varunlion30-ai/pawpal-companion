@@ -1,0 +1,138 @@
+{
+  "common": {
+    "loading": "Chargement...",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "close": "Fermer",
+    "confirm": "Confirmer",
+    "search": "Rechercher",
+    "noResults": "Aucun résultat trouvé",
+    "error": "Une erreur s'est produite",
+    "success": "Succès",
+    "signIn": "Se Connecter",
+    "signOut": "Se Déconnecter",
+    "getStarted": "Commencer"
+  },
+  "nav": {
+    "dashboard": "Tableau de Bord",
+    "myPets": "Mes Animaux",
+    "health": "Santé",
+    "nutrition": "Nutrition",
+    "reminders": "Rappels",
+    "assistant": "Assistant IA",
+    "emergency": "Urgence",
+    "adoption": "Adoption",
+    "profile": "Paramètres du Profil",
+    "admin": "Tableau de Bord Admin"
+  },
+  "landing": {
+    "heroTitle": "Le Meilleur Ami de Votre Animal",
+    "heroSubtitle": "Soins pour Animaux Propulsés par l'IA",
+    "heroDescription": "Suivez la santé de votre animal, définissez des rappels et obtenez des conseils IA instantanés pour tous vos besoins.",
+    "features": {
+      "health": "Suivi de Santé",
+      "healthDesc": "Surveillez les dossiers de santé et les vaccinations de votre animal",
+      "reminders": "Rappels Intelligents",
+      "remindersDesc": "Ne manquez jamais les repas ou les rendez-vous vétérinaires",
+      "ai": "Assistant IA",
+      "aiDesc": "Obtenez des réponses instantanées à vos questions sur les animaux"
+    }
+  },
+  "dashboard": {
+    "welcome": "Bon retour",
+    "quickActions": "Actions Rapides",
+    "recentActivity": "Activité Récente",
+    "upcomingReminders": "Rappels à Venir",
+    "petStats": "Statistiques des Animaux"
+  },
+  "pets": {
+    "title": "Mes Animaux",
+    "addPet": "Ajouter un Animal",
+    "noPets": "Aucun animal ajouté",
+    "addFirstPet": "Ajoutez votre premier animal pour commencer!",
+    "name": "Nom",
+    "species": "Espèce",
+    "breed": "Race",
+    "age": "Âge",
+    "weight": "Poids",
+    "birthday": "Anniversaire"
+  },
+  "health": {
+    "title": "Dossiers de Santé",
+    "addRecord": "Ajouter un Dossier",
+    "vaccinations": "Vaccinations",
+    "medications": "Médicaments",
+    "vetVisits": "Visites Vétérinaires",
+    "weight": "Suivi du Poids",
+    "noRecords": "Aucun dossier de santé"
+  },
+  "reminders": {
+    "title": "Rappels",
+    "addReminder": "Ajouter un Rappel",
+    "feeding": "Alimentation",
+    "medication": "Médicament",
+    "vetAppointment": "Rendez-vous Vétérinaire",
+    "grooming": "Toilettage",
+    "exercise": "Exercice",
+    "noReminders": "Aucun rappel défini",
+    "notificationsEnabled": "Notifications activées!",
+    "enableNotifications": "Activer les Notifications"
+  },
+  "assistant": {
+    "title": "Assistant IA pour Animaux",
+    "subtitle": "Posez-moi des questions sur les soins, l'alimentation, le comportement et plus!",
+    "placeholder": "Posez des questions sur la santé, l'alimentation, le comportement...",
+    "newChat": "Nouvelle Discussion",
+    "conversations": "Conversations",
+    "noConversations": "Aucune conversation",
+    "deleteConversation": "Supprimer la conversation?",
+    "deleteDescription": "Cela supprimera définitivement cette conversation et tous ses messages.",
+    "clearConversation": "Effacer la conversation?",
+    "clearDescription": "Cela supprimera tous les messages mais gardera la conversation dans votre historique.",
+    "clearMessages": "Effacer les Messages",
+    "disclaimer": "Je suis un assistant IA, pas un vétérinaire. Pour les urgences médicales, consultez immédiatement un vétérinaire agréé.",
+    "greeting": "Salut! Je suis PawPal IA 🐾✨",
+    "greetingSubtitle": "Votre ami IA pour tout ce qui concerne les animaux et la vie! Posez-moi des questions sur les soins, la motivation, les routines quotidiennes, ou discutez! 🐶💙",
+    "autoSave": "Vos conversations sont sauvegardées automatiquement",
+    "tryAsking": "Essayez de demander:",
+    "export": "Exporter",
+    "clear": "Effacer"
+  },
+  "profile": {
+    "title": "Paramètres du Profil",
+    "personalInfo": "Informations Personnelles",
+    "security": "Sécurité",
+    "notifications": "Notifications",
+    "preferences": "Préférences",
+    "changeEmail": "Changer l'Email",
+    "changePassword": "Changer le Mot de Passe",
+    "deleteAccount": "Supprimer le Compte",
+    "twoFactor": "Authentification à Deux Facteurs",
+    "sessions": "Sessions Actives",
+    "loginActivity": "Activité de Connexion",
+    "biometric": "Authentification Biométrique"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "enabled": "Notifications activées",
+    "enabledDesc": "Vous recevrez des rappels pour vos animaux",
+    "blocked": "Notifications bloquées",
+    "blockedDesc": "Veuillez activer les notifications dans les paramètres de votre navigateur",
+    "notSupported": "Notifications non supportées",
+    "enable": "Activer",
+    "maybeLater": "Peut-être Plus Tard",
+    "reminderDue": "Rappel en Attente",
+    "healthUpdate": "Mise à Jour du Dossier de Santé Nécessaire"
+  },
+  "language": {
+    "title": "Langue",
+    "select": "Sélectionner la Langue",
+    "en": "Anglais",
+    "es": "Espagnol",
+    "fr": "Français",
+    "de": "Allemand",
+    "pt": "Portugais"
+  }
+}

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useToast } from '@/hooks/use-toast';
+import { useTranslation } from 'react-i18next';
 
 interface Reminder {
   id: string;
@@ -11,11 +12,21 @@ interface Reminder {
   pets?: { name: string } | null;
 }
 
+interface HealthRecord {
+  id: string;
+  pet_id: string;
+  pet_name: string;
+  record_type: string;
+  last_updated: string;
+  next_due?: string;
+}
+
 export function usePushNotifications() {
   const [permission, setPermission] = useState<NotificationPermission>('default');
   const [isSupported, setIsSupported] = useState(false);
   const [registration, setRegistration] = useState<ServiceWorkerRegistration | null>(null);
   const { toast } = useToast();
+  const { t } = useTranslation();
 
   useEffect(() => {
     const checkSupport = async () => {
@@ -42,8 +53,8 @@ export function usePushNotifications() {
   const requestPermission = useCallback(async () => {
     if (!isSupported) {
       toast({
-        title: 'Notifications not supported',
-        description: 'Your browser does not support push notifications.',
+        title: t('notifications.notSupported'),
+        description: t('notifications.blockedDesc'),
         variant: 'destructive',
       });
       return false;
@@ -55,14 +66,14 @@ export function usePushNotifications() {
       
       if (result === 'granted') {
         toast({
-          title: 'Notifications enabled! 🔔',
-          description: 'You will now receive reminders for your pets.',
+          title: `${t('notifications.enabled')} 🔔`,
+          description: t('notifications.enabledDesc'),
         });
         return true;
       } else if (result === 'denied') {
         toast({
-          title: 'Notifications blocked',
-          description: 'Please enable notifications in your browser settings.',
+          title: t('notifications.blocked'),
+          description: t('notifications.blockedDesc'),
           variant: 'destructive',
         });
         return false;
@@ -72,7 +83,7 @@ export function usePushNotifications() {
       console.error('Error requesting permission:', error);
       return false;
     }
-  }, [isSupported, toast]);
+  }, [isSupported, toast, t]);
 
   const showNotification = useCallback(
     async (title: string, options?: NotificationOptions) => {
@@ -136,6 +147,50 @@ export function usePushNotifications() {
     [permission, showNotification]
   );
 
+  const checkHealthRecords = useCallback(
+    (records: HealthRecord[]) => {
+      if (permission !== 'granted') return;
+
+      const now = new Date();
+      
+      records.forEach((record) => {
+        if (!record.next_due) return;
+        
+        const dueDate = new Date(record.next_due);
+        const daysDiff = Math.ceil((dueDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+        
+        // Notify if due within 7 days or overdue
+        if (daysDiff <= 7) {
+          const isOverdue = daysDiff < 0;
+          showNotification(
+            isOverdue ? `⚠️ ${t('notifications.healthUpdate')}` : `📋 ${t('notifications.healthUpdate')}`,
+            {
+              body: isOverdue 
+                ? `${record.pet_name}'s ${record.record_type} is overdue by ${Math.abs(daysDiff)} days!`
+                : `${record.pet_name}'s ${record.record_type} is due in ${daysDiff} days.`,
+              tag: `health-${record.id}`,
+              requireInteraction: true,
+            }
+          );
+        }
+      });
+    },
+    [permission, showNotification, t]
+  );
+
+  const notifyReminderDue = useCallback(
+    (reminder: Reminder) => {
+      if (permission !== 'granted') return;
+
+      showNotification(`🔔 ${t('notifications.reminderDue')}`, {
+        body: `${reminder.title} for ${reminder.pets?.name || 'your pet'}`,
+        tag: `reminder-due-${reminder.id}`,
+        requireInteraction: true,
+      });
+    },
+    [permission, showNotification, t]
+  );
+
   return {
     permission,
     isSupported,
@@ -143,5 +198,7 @@ export function usePushNotifications() {
     showNotification,
     scheduleReminderCheck,
     checkAndNotify,
+    checkHealthRecords,
+    notifyReminderDue,
   };
 }

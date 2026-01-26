@@ -1,0 +1,138 @@
+{
+  "common": {
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "edit": "Edit",
+    "close": "Close",
+    "confirm": "Confirm",
+    "search": "Search",
+    "noResults": "No results found",
+    "error": "An error occurred",
+    "success": "Success",
+    "signIn": "Sign In",
+    "signOut": "Sign Out",
+    "getStarted": "Get Started"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "myPets": "My Pets",
+    "health": "Health",
+    "nutrition": "Nutrition",
+    "reminders": "Reminders",
+    "assistant": "AI Assistant",
+    "emergency": "Emergency",
+    "adoption": "Adoption",
+    "profile": "Profile Settings",
+    "admin": "Admin Dashboard"
+  },
+  "landing": {
+    "heroTitle": "Your Pet's Best Friend",
+    "heroSubtitle": "AI-Powered Pet Care",
+    "heroDescription": "Track your pet's health, set reminders, and get instant AI advice for all your pet care needs.",
+    "features": {
+      "health": "Health Tracking",
+      "healthDesc": "Monitor your pet's health records and vaccinations",
+      "reminders": "Smart Reminders",
+      "remindersDesc": "Never miss feeding times or vet appointments",
+      "ai": "AI Assistant",
+      "aiDesc": "Get instant answers to your pet care questions"
+    }
+  },
+  "dashboard": {
+    "welcome": "Welcome back",
+    "quickActions": "Quick Actions",
+    "recentActivity": "Recent Activity",
+    "upcomingReminders": "Upcoming Reminders",
+    "petStats": "Pet Statistics"
+  },
+  "pets": {
+    "title": "My Pets",
+    "addPet": "Add Pet",
+    "noPets": "No pets added yet",
+    "addFirstPet": "Add your first pet to get started!",
+    "name": "Name",
+    "species": "Species",
+    "breed": "Breed",
+    "age": "Age",
+    "weight": "Weight",
+    "birthday": "Birthday"
+  },
+  "health": {
+    "title": "Health Records",
+    "addRecord": "Add Record",
+    "vaccinations": "Vaccinations",
+    "medications": "Medications",
+    "vetVisits": "Vet Visits",
+    "weight": "Weight Tracker",
+    "noRecords": "No health records yet"
+  },
+  "reminders": {
+    "title": "Reminders",
+    "addReminder": "Add Reminder",
+    "feeding": "Feeding",
+    "medication": "Medication",
+    "vetAppointment": "Vet Appointment",
+    "grooming": "Grooming",
+    "exercise": "Exercise",
+    "noReminders": "No reminders set",
+    "notificationsEnabled": "Notifications enabled!",
+    "enableNotifications": "Enable Notifications"
+  },
+  "assistant": {
+    "title": "AI Pet Assistant",
+    "subtitle": "Ask me anything about pet care, diet, behavior, and more!",
+    "placeholder": "Ask about your pet's health, diet, behavior...",
+    "newChat": "New Chat",
+    "conversations": "Conversations",
+    "noConversations": "No conversations yet",
+    "deleteConversation": "Delete conversation?",
+    "deleteDescription": "This will permanently delete this conversation and all its messages.",
+    "clearConversation": "Clear conversation?",
+    "clearDescription": "This will delete all messages in this conversation but keep it in your history.",
+    "clearMessages": "Clear Messages",
+    "disclaimer": "I'm an AI assistant, not a veterinarian. For medical emergencies or serious health concerns, please consult a licensed veterinarian immediately.",
+    "greeting": "Hey there! I'm PawPal AI 🐾✨",
+    "greetingSubtitle": "Your friendly AI bestie for all things pets and life! Ask me about pet care, motivation, daily routines, or just chat! 🐶💙",
+    "autoSave": "Your conversations are saved automatically",
+    "tryAsking": "Try asking:",
+    "export": "Export",
+    "clear": "Clear"
+  },
+  "profile": {
+    "title": "Profile Settings",
+    "personalInfo": "Personal Information",
+    "security": "Security",
+    "notifications": "Notifications",
+    "preferences": "Preferences",
+    "changeEmail": "Change Email",
+    "changePassword": "Change Password",
+    "deleteAccount": "Delete Account",
+    "twoFactor": "Two-Factor Authentication",
+    "sessions": "Active Sessions",
+    "loginActivity": "Login Activity",
+    "biometric": "Biometric Authentication"
+  },
+  "notifications": {
+    "title": "Notifications",
+    "enabled": "Notifications enabled",
+    "enabledDesc": "You will receive reminders for your pets",
+    "blocked": "Notifications blocked",
+    "blockedDesc": "Please enable notifications in your browser settings",
+    "notSupported": "Notifications not supported",
+    "enable": "Enable",
+    "maybeLater": "Maybe Later",
+    "reminderDue": "Reminder Due",
+    "healthUpdate": "Health Record Update Needed"
+  },
+  "language": {
+    "title": "Language",
+    "select": "Select Language",
+    "en": "English",
+    "es": "Spanish",
+    "fr": "French",
+    "de": "German",
+    "pt": "Portuguese"
+  }
+}
