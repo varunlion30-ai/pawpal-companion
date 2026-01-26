@@ -1,4 +1,5 @@
 import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/hooks/useAuth";
 import { Button } from "@/components/ui/button";
 import { PawIcon } from "@/components/icons/PawIcon";
@@ -28,24 +29,27 @@ import {
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
+import { LanguageSelector } from "@/components/LanguageSelector";
 
-const navItems = [
-  { label: "Dashboard", href: "/dashboard", icon: Home },
-  { label: "My Pets", href: "/pets", icon: Heart },
-  { label: "Health", href: "/health", icon: Activity },
-  { label: "Nutrition", href: "/nutrition", icon: Apple },
-  { label: "Reminders", href: "/reminders", icon: Calendar },
-  { label: "AI Assistant", href: "/assistant", icon: MessageCircle },
-  { label: "Emergency", href: "/emergency", icon: Phone },
-  { label: "Adoption", href: "/adoption", icon: Users },
+const getNavItems = (t: (key: string) => string) => [
+  { label: t("nav.dashboard"), href: "/dashboard", icon: Home },
+  { label: t("nav.myPets"), href: "/pets", icon: Heart },
+  { label: t("nav.health"), href: "/health", icon: Activity },
+  { label: t("nav.nutrition"), href: "/nutrition", icon: Apple },
+  { label: t("nav.reminders"), href: "/reminders", icon: Calendar },
+  { label: t("nav.assistant"), href: "/assistant", icon: MessageCircle },
+  { label: t("nav.emergency"), href: "/emergency", icon: Phone },
+  { label: t("nav.adoption"), href: "/adoption", icon: Users },
 ];
 
 export function Navbar() {
+  const { t } = useTranslation();
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const navItems = getNavItems(t);
 
   useEffect(() => {
     if (user) {
@@ -107,6 +111,7 @@ export function Navbar() {
 
         {/* User Menu / Auth Buttons */}
         <div className="flex items-center gap-3">
+          <LanguageSelector />
           {user ? (
             <>
               <DropdownMenu>
@@ -129,21 +134,21 @@ export function Navbar() {
                   <DropdownMenuItem asChild>
                     <Link to="/profile" className="cursor-pointer">
                       <Settings className="mr-2 h-4 w-4" />
-                      Profile Settings
+                      {t("nav.profile")}
                     </Link>
                   </DropdownMenuItem>
                   {isAdmin && (
                     <DropdownMenuItem asChild>
                       <Link to="/admin" className="cursor-pointer">
                         <Shield className="mr-2 h-4 w-4" />
-                        Admin Dashboard
+                        {t("nav.admin")}
                       </Link>
                     </DropdownMenuItem>
                   )}
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleSignOut} className="cursor-pointer text-destructive">
                     <LogOut className="mr-2 h-4 w-4" />
-                    Sign Out
+                    {t("common.signOut")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -161,10 +166,10 @@ export function Navbar() {
           ) : (
             <div className="flex items-center gap-2">
               <Button variant="ghost" asChild>
-                <Link to="/auth">Sign In</Link>
+                <Link to="/auth">{t("common.signIn")}</Link>
               </Button>
               <Button variant="hero" asChild>
-                <Link to="/auth?mode=signup">Get Started</Link>
+                <Link to="/auth?mode=signup">{t("common.getStarted")}</Link>
               </Button>
             </div>
           )}

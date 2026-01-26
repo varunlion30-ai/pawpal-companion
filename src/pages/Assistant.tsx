@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { useAuth } from "@/hooks/useAuth";
 import { useAIConversation } from "@/hooks/useAIConversation";
 import { Navbar } from "@/components/layout/Navbar";
@@ -67,6 +68,7 @@ function ConversationList({
   startNewConversation,
   handleDeleteConversation,
   onSelectConversation,
+  t,
 }: {
   conversations: any[];
   currentConversationId: string | null;
@@ -74,6 +76,7 @@ function ConversationList({
   startNewConversation: () => void;
   handleDeleteConversation: (id: string) => void;
   onSelectConversation?: () => void;
+  t: (key: string) => string;
 }) {
   return (
     <>
@@ -88,14 +91,14 @@ function ConversationList({
           size="sm"
         >
           <Plus size={16} />
-          New Chat
+          {t("assistant.newChat")}
         </Button>
       </div>
       <ScrollArea className="flex-1">
         <div className="p-2 space-y-1">
           {conversations.length === 0 ? (
             <p className="text-xs text-muted-foreground text-center py-4">
-              No conversations yet
+              {t("assistant.noConversations")}
             </p>
           ) : (
             conversations.map((conv) => (
@@ -112,7 +115,7 @@ function ConversationList({
               >
                 <MessageSquare size={14} className="shrink-0 text-muted-foreground" />
                 <span className="text-sm truncate flex-1">
-                  {conv.title || "New Chat"}
+                  {conv.title || t("assistant.newChat")}
                 </span>
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
@@ -127,18 +130,18 @@ function ConversationList({
                   </AlertDialogTrigger>
                   <AlertDialogContent onClick={(e) => e.stopPropagation()}>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>Delete conversation?</AlertDialogTitle>
+                      <AlertDialogTitle>{t("assistant.deleteConversation")}</AlertDialogTitle>
                       <AlertDialogDescription>
-                        This will permanently delete this conversation and all its messages.
+                        {t("assistant.deleteDescription")}
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
                       <AlertDialogAction
                         className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                         onClick={() => handleDeleteConversation(conv.id)}
                       >
-                        Delete
+                        {t("common.delete")}
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
@@ -153,6 +156,7 @@ function ConversationList({
 }
 
 export default function Assistant() {
+  const { t } = useTranslation();
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const {
@@ -341,6 +345,7 @@ export default function Assistant() {
               setCurrentConversationId={setCurrentConversationId}
               startNewConversation={startNewConversation}
               handleDeleteConversation={handleDeleteConversation}
+              t={t}
             />
           </Card>
         )}
@@ -360,7 +365,7 @@ export default function Assistant() {
                   <SheetHeader className="p-4 border-b">
                     <SheetTitle className="flex items-center gap-2">
                       <MessageCircle className="text-primary" size={20} />
-                      Conversations
+                      {t("assistant.conversations")}
                     </SheetTitle>
                   </SheetHeader>
                   <div className="flex flex-col h-[calc(100vh-80px)]">
@@ -371,6 +376,7 @@ export default function Assistant() {
                       startNewConversation={startNewConversation}
                       handleDeleteConversation={handleDeleteConversation}
                       onSelectConversation={() => setMobileSheetOpen(false)}
+                      t={t}
                     />
                   </div>
                 </SheetContent>
@@ -379,10 +385,10 @@ export default function Assistant() {
               <div>
                 <h1 className="text-2xl font-bold font-quicksand flex items-center gap-2">
                   <MessageCircle className="text-primary hidden sm:block" size={28} />
-                  AI Pet Assistant
+                  {t("assistant.title")}
                 </h1>
                 <p className="text-muted-foreground text-sm hidden sm:block">
-                  Ask me anything about pet care, diet, behavior, and more!
+                  {t("assistant.subtitle")}
                 </p>
               </div>
             </div>
@@ -400,20 +406,20 @@ export default function Assistant() {
                   <AlertDialogTrigger asChild>
                     <Button variant="outline" size="sm">
                       <Eraser size={14} />
-                      Clear
+                      {t("assistant.clear")}
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
-                      <AlertDialogTitle>Clear conversation?</AlertDialogTitle>
+                      <AlertDialogTitle>{t("assistant.clearConversation")}</AlertDialogTitle>
                       <AlertDialogDescription>
-                        This will delete all messages in this conversation but keep it in your history.
+                        {t("assistant.clearDescription")}
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
                       <AlertDialogAction onClick={() => clearConversation(currentConversationId)}>
-                        Clear Messages
+                        {t("assistant.clearMessages")}
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
@@ -459,9 +465,7 @@ export default function Assistant() {
             <CardContent className="p-3 flex items-start gap-3">
               <AlertTriangle className="text-amber-600 shrink-0 mt-0.5" size={18} />
               <p className="text-xs text-amber-800 dark:text-amber-200">
-                <strong>Disclaimer:</strong> I'm an AI assistant, not a veterinarian. For medical
-                emergencies or serious health concerns, please consult a licensed veterinarian
-                immediately.
+                <strong>Disclaimer:</strong> {t("assistant.disclaimer")}
               </p>
             </CardContent>
           </Card>
@@ -476,20 +480,19 @@ export default function Assistant() {
                     <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-4">
                       <Bot className="text-primary" size={40} />
                     </div>
-                    <h3 className="text-lg font-semibold mb-2">Hey there! I'm PawPal AI 🐾✨</h3>
+                    <h3 className="text-lg font-semibold mb-2">{t("assistant.greeting")}</h3>
                     <p className="text-muted-foreground text-sm mb-2 max-w-md">
-                      Your friendly AI bestie for all things pets and life! Ask me about pet care, 
-                      motivation, daily routines, or just chat! 🐶💙
+                      {t("assistant.greetingSubtitle")}
                     </p>
                     <p className="text-xs text-muted-foreground/70 mb-6">
-                      Your conversations are saved automatically
+                      {t("assistant.autoSave")}
                     </p>
 
                     {/* Suggested Questions */}
                     <div className="w-full max-w-lg">
                       <p className="text-xs text-muted-foreground mb-3 flex items-center justify-center gap-1">
                         <Sparkles size={12} />
-                        Try asking:
+                        {t("assistant.tryAsking")}
                       </p>
                       <div className="flex flex-wrap gap-2 justify-center">
                         {suggestedQuestions.map((question, i) => (
