@@ -50,6 +50,7 @@ const recordTypes = [
 export default function Health() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const [pets, setPets] = useState<Pet[]>([]);
   const [records, setRecords] = useState<HealthRecord[]>([]);
