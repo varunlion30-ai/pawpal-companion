@@ -164,7 +164,7 @@ export default function Dashboard() {
               </div>
               <div>
                 <p className="text-2xl font-bold">{pets.length}</p>
-                <p className="text-sm text-muted-foreground">Pets</p>
+                <p className="text-sm text-muted-foreground">{t('common.pets')}</p>
               </div>
             </CardContent>
           </Card>
@@ -176,7 +176,7 @@ export default function Dashboard() {
               </div>
               <div>
                 <p className="text-2xl font-bold">{reminders.length}</p>
-                <p className="text-sm text-muted-foreground">Reminders</p>
+                <p className="text-sm text-muted-foreground">{t('common.reminders')}</p>
               </div>
             </CardContent>
           </Card>
@@ -188,7 +188,7 @@ export default function Dashboard() {
               </div>
               <div>
                 <p className="text-2xl font-bold">{upcomingHealth.length}</p>
-                <p className="text-sm text-muted-foreground">Upcoming</p>
+                <p className="text-sm text-muted-foreground">{t('common.upcoming')}</p>
               </div>
             </CardContent>
           </Card>
@@ -200,7 +200,7 @@ export default function Dashboard() {
               </div>
               <div>
                 <p className="text-2xl font-bold">{moodLogs.length}</p>
-                <p className="text-sm text-muted-foreground">Mood Logs</p>
+                <p className="text-sm text-muted-foreground">{t('common.moodLogs')}</p>
               </div>
             </CardContent>
           </Card>
@@ -212,12 +212,12 @@ export default function Dashboard() {
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="flex items-center gap-2">
                 <Heart className="text-primary" size={20} />
-                My Pets
+                {t('dashboard.myPets')}
               </CardTitle>
               <Button variant="soft" size="sm" asChild>
                 <Link to="/pets">
                   <Plus size={16} />
-                  Add Pet
+                  {t('dashboard.addPet')}
                 </Link>
               </Button>
             </CardHeader>
@@ -229,11 +229,11 @@ export default function Dashboard() {
               ) : pets.length === 0 ? (
                 <div className="text-center py-12">
                   <PawIcon className="text-muted-foreground/50 mx-auto mb-4" size={48} />
-                  <p className="text-muted-foreground mb-4">No pets added yet</p>
+                  <p className="text-muted-foreground mb-4">{t('dashboard.noPetsYet')}</p>
                   <Button variant="hero" asChild>
                     <Link to="/pets">
                       <Plus size={16} />
-                      Add Your First Pet
+                      {t('common.addFirst')} {t('common.pets')}
                     </Link>
                   </Button>
                 </div>
@@ -275,17 +275,17 @@ export default function Dashboard() {
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="flex items-center gap-2">
                 <Clock className="text-mint" size={20} />
-                Reminders
+                {t('common.reminders')}
               </CardTitle>
               <Button variant="ghost" size="sm" asChild>
-                <Link to="/reminders">View All</Link>
+                <Link to="/reminders">{t('common.viewAll')}</Link>
               </Button>
             </CardHeader>
             <CardContent>
               {reminders.length === 0 ? (
                 <div className="text-center py-8">
                   <Calendar className="text-muted-foreground/50 mx-auto mb-3" size={32} />
-                  <p className="text-sm text-muted-foreground">No reminders set</p>
+                  <p className="text-sm text-muted-foreground">{t('dashboard.noReminders')}</p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -315,17 +315,17 @@ export default function Dashboard() {
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="flex items-center gap-2">
                 <Smile className="text-sky" size={20} />
-                Recent Moods
+                {t('dashboard.recentMoods')}
               </CardTitle>
               <Button variant="ghost" size="sm" asChild>
-                <Link to="/pets">Log Mood</Link>
+                <Link to="/pets">{t('common.logMood')}</Link>
               </Button>
             </CardHeader>
             <CardContent>
               {moodLogs.length === 0 ? (
                 <div className="text-center py-8">
                   <Smile className="text-muted-foreground/50 mx-auto mb-3" size={32} />
-                  <p className="text-sm text-muted-foreground">No mood logs yet</p>
+                  <p className="text-sm text-muted-foreground">{t('dashboard.noMoodLogs')}</p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -359,17 +359,17 @@ export default function Dashboard() {
             <CardHeader className="flex flex-row items-center justify-between">
               <CardTitle className="flex items-center gap-2">
                 <Activity className="text-lavender" size={20} />
-                Upcoming Health
+                {t('dashboard.upcomingHealth')}
               </CardTitle>
               <Button variant="ghost" size="sm" asChild>
-                <Link to="/health">View All</Link>
+                <Link to="/health">{t('common.viewAll')}</Link>
               </Button>
             </CardHeader>
             <CardContent>
               {upcomingHealth.length === 0 ? (
                 <div className="text-center py-8">
                   <Activity className="text-muted-foreground/50 mx-auto mb-3" size={32} />
-                  <p className="text-sm text-muted-foreground">No upcoming health events</p>
+                  <p className="text-sm text-muted-foreground">{t('dashboard.noUpcomingHealth')}</p>
                 </div>
               ) : (
                 <div className="space-y-3">
@@ -384,7 +384,7 @@ export default function Dashboard() {
                       <div className="flex-1 min-w-0">
                         <p className="font-medium truncate">{record.title}</p>
                         <p className="text-xs text-muted-foreground">
-                          {record.pets?.name} • Due {format(new Date(record.next_due_date!), "MMM d, yyyy")}
+                          {record.pets?.name} • {t('dashboard.due')} {format(new Date(record.next_due_date!), "MMM d, yyyy")}
                         </p>
                       </div>
                     </div>

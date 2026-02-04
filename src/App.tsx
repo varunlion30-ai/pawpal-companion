@@ -17,6 +17,7 @@ import Adoption from "./pages/Adoption";
 import Profile from "./pages/Profile";
 import Admin from "./pages/Admin";
 import Nutrition from "./pages/Nutrition";
+import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -42,6 +43,7 @@ const App = () => (
             <Route path="/adoption" element={<Adoption />} />
             <Route path="/nutrition" element={<Nutrition />} />
             <Route path="/profile" element={<Profile />} />
+            <Route path="/settings" element={<Settings />} />
             <Route path="/admin" element={<Admin />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
