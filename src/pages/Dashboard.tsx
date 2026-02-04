@@ -6,6 +6,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { PawIcon } from "@/components/icons/PawIcon";
+import { useTranslation } from "react-i18next";
 import {
   Heart,
   Calendar,
@@ -64,6 +65,7 @@ const moodIcons = {
 export default function Dashboard() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [pets, setPets] = useState<Pet[]>([]);
   const [reminders, setReminders] = useState<Reminder[]>([]);
   const [moodLogs, setMoodLogs] = useState<MoodLog[]>([]);
@@ -132,7 +134,7 @@ export default function Dashboard() {
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
           <PawIcon className="text-primary animate-paw-bounce mx-auto mb-4" size={48} />
-          <p className="text-muted-foreground">Loading your pet family...</p>
+          <p className="text-muted-foreground">{t('common.loading')}</p>
         </div>
       </div>
     );
@@ -146,10 +148,10 @@ export default function Dashboard() {
         {/* Welcome Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-bold font-quicksand mb-2">
-            Welcome back{user.user_metadata?.full_name ? `, ${user.user_metadata.full_name}` : ""}! 👋
+            {t('dashboard.welcome')}{user.user_metadata?.full_name ? `, ${user.user_metadata.full_name}` : ""}! 👋
           </h1>
           <p className="text-muted-foreground">
-            Here's how your furry friends are doing today.
+            {t('dashboard.howPetsAreDoing')}
           </p>
         </div>
 
