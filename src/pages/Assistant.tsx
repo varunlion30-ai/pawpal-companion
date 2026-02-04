@@ -426,6 +426,35 @@ export default function Assistant() {
                 </AlertDialog>
               )}
 
+              {/* Delete Chat */}
+              {currentConversationId && (
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="outline" size="sm">
+                      <Trash2 size={14} />
+                      {t("assistant.deleteChat")}
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>{t("assistant.deleteConversation")}</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        {t("assistant.deleteDescription")}
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+                      <AlertDialogAction
+                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        onClick={() => handleDeleteConversation(currentConversationId)}
+                      >
+                        {t("common.delete")}
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              )}
+
               {/* Zoom Controls */}
               <div className="hidden sm:flex items-center gap-1 border rounded-lg p-1">
                 <Button
@@ -565,7 +594,7 @@ export default function Assistant() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder="Ask about pet care, diet, behavior..."
+                  placeholder={t("assistant.placeholder")}
                   className="min-h-[48px] max-h-[120px] resize-none"
                   disabled={isLoading}
                 />
