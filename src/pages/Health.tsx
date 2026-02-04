@@ -13,6 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { PawIcon } from "@/components/icons/PawIcon";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { Plus, Activity, Syringe, Pill, Stethoscope, Scale, FileText, Trash2, Calendar } from "lucide-react";
 import { format } from "date-fns";
 
@@ -38,12 +39,12 @@ interface HealthRecord {
 }
 
 const recordTypes = [
-  { value: "vaccination", label: "Vaccination", icon: Syringe, color: "text-mint", bg: "bg-mint-light" },
-  { value: "deworming", label: "Deworming", icon: Pill, color: "text-lavender", bg: "bg-lavender-light" },
-  { value: "medication", label: "Medication", icon: Pill, color: "text-sky", bg: "bg-sky-light" },
-  { value: "vet_visit", label: "Vet Visit", icon: Stethoscope, color: "text-primary", bg: "bg-coral-light" },
-  { value: "weight", label: "Weight", icon: Scale, color: "text-secondary-foreground", bg: "bg-secondary" },
-  { value: "other", label: "Other", icon: FileText, color: "text-muted-foreground", bg: "bg-muted" },
+  { value: "vaccination", labelKey: "health.vaccination", icon: Syringe, color: "text-mint", bg: "bg-mint-light" },
+  { value: "deworming", labelKey: "health.deworming", icon: Pill, color: "text-lavender", bg: "bg-lavender-light" },
+  { value: "medication", labelKey: "health.medication", icon: Pill, color: "text-sky", bg: "bg-sky-light" },
+  { value: "vet_visit", labelKey: "health.vetVisit", icon: Stethoscope, color: "text-primary", bg: "bg-coral-light" },
+  { value: "weight", labelKey: "health.weight", icon: Scale, color: "text-secondary-foreground", bg: "bg-secondary" },
+  { value: "other", labelKey: "health.other", icon: FileText, color: "text-muted-foreground", bg: "bg-muted" },
 ];
 
 export default function Health() {
