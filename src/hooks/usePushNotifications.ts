@@ -2,6 +2,16 @@ import { useState, useEffect, useCallback } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useTranslation } from 'react-i18next';
 
+interface NotificationPreferences {
+  emailNotifications: boolean;
+  pushNotifications: boolean;
+  feedingReminders: boolean;
+  medicationReminders: boolean;
+  vetAppointments: boolean;
+  healthUpdates: boolean;
+  weeklyDigest: boolean;
+}
+
 interface Reminder {
   id: string;
   title: string;
@@ -21,6 +31,25 @@ interface HealthRecord {
   next_due?: string;
 }
 
+function getPreferences(): NotificationPreferences {
+  const saved = localStorage.getItem('pawpal-notification-preferences');
+  return saved ? JSON.parse(saved) : {
+    emailNotifications: true,
+    pushNotifications: true,
+    feedingReminders: true,
+    medicationReminders: true,
+    vetAppointments: true,
+    healthUpdates: true,
+    weeklyDigest: false,
+  };
+}
+
+const reminderTypeToPreference: Record<string, keyof NotificationPreferences> = {
+  feeding: 'feedingReminders',
+  medication: 'medicationReminders',
+  vet_visit: 'vetAppointments',
+};
+
 export function usePushNotifications() {
   const [permission, setPermission] = useState<NotificationPermission>('default');
   const [isSupported, setIsSupported] = useState(false);
@@ -35,18 +64,14 @@ export function usePushNotifications() {
       
       if (supported) {
         setPermission(Notification.permission);
-        
-        // Register service worker
         try {
           const reg = await navigator.serviceWorker.register('/sw.js');
           setRegistration(reg);
-          console.log('Service Worker registered:', reg);
         } catch (error) {
           console.error('Service Worker registration failed:', error);
         }
       }
     };
-    
     checkSupport();
   }, []);
 
@@ -87,10 +112,10 @@ export function usePushNotifications() {
 
   const showNotification = useCallback(
     async (title: string, options?: NotificationOptions) => {
-      if (permission !== 'granted') {
-        console.log('Notification permission not granted');
-        return;
-      }
+      if (permission !== 'granted') return;
+
+      const prefs = getPreferences();
+      if (!prefs.pushNotifications) return;
 
       if (registration) {
         await registration.showNotification(title, {
@@ -108,8 +133,6 @@ export function usePushNotifications() {
   const scheduleReminderCheck = useCallback(
     (reminders: Reminder[]) => {
       if (!registration || permission !== 'granted') return;
-
-      // Send reminders to service worker for checking
       if (navigator.serviceWorker.controller) {
         navigator.serviceWorker.controller.postMessage({
           type: 'CHECK_REMINDERS',
@@ -124,17 +147,23 @@ export function usePushNotifications() {
     (reminders: Reminder[]) => {
       if (permission !== 'granted') return;
 
+      const prefs = getPreferences();
+      if (!prefs.pushNotifications) return;
+
       const now = new Date();
       const currentDay = now.getDay();
-      const currentTime = now.toTimeString().slice(0, 5); // HH:MM format
+      const currentTime = now.toTimeString().slice(0, 5);
 
       reminders.forEach((reminder) => {
         if (!reminder.is_active) return;
 
+        // Check if this reminder type is enabled in preferences
+        const prefKey = reminderTypeToPreference[reminder.reminder_type];
+        if (prefKey && !prefs[prefKey]) return;
+
         const reminderDays = reminder.days_of_week || [0, 1, 2, 3, 4, 5, 6];
         if (!reminderDays.includes(currentDay)) return;
 
-        // Check if time matches
         if (reminder.reminder_time === currentTime) {
           showNotification(`🐾 ${reminder.title}`, {
             body: `Time for ${reminder.pets?.name || 'your pet'}'s ${reminder.reminder_type}!`,
@@ -151,6 +180,9 @@ export function usePushNotifications() {
     (records: HealthRecord[]) => {
       if (permission !== 'granted') return;
 
+      const prefs = getPreferences();
+      if (!prefs.pushNotifications || !prefs.healthUpdates) return;
+
       const now = new Date();
       
       records.forEach((record) => {
@@ -159,7 +191,6 @@ export function usePushNotifications() {
         const dueDate = new Date(record.next_due);
         const daysDiff = Math.ceil((dueDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
         
-        // Notify if due within 7 days or overdue
         if (daysDiff <= 7) {
           const isOverdue = daysDiff < 0;
           showNotification(
@@ -181,6 +212,12 @@ export function usePushNotifications() {
   const notifyReminderDue = useCallback(
     (reminder: Reminder) => {
       if (permission !== 'granted') return;
+
+      const prefs = getPreferences();
+      if (!prefs.pushNotifications) return;
+
+      const prefKey = reminderTypeToPreference[reminder.reminder_type];
+      if (prefKey && !prefs[prefKey]) return;
 
       showNotification(`🔔 ${t('notifications.reminderDue')}`, {
         body: `${reminder.title} for ${reminder.pets?.name || 'your pet'}`,

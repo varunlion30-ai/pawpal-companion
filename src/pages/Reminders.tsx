@@ -27,6 +27,7 @@ import { PawIcon } from "@/components/icons/PawIcon";
 import { NotificationBanner, NotificationStatus } from "@/components/NotificationBanner";
 import { usePushNotifications } from "@/hooks/usePushNotifications";
 import { useToast } from "@/hooks/use-toast";
+import { useTranslation } from "react-i18next";
 import {
   Calendar,
   Plus,
@@ -69,29 +70,20 @@ interface Reminder {
   pets: { name: string } | null;
 }
 
-const reminderTypeConfig: Record<ReminderType, { icon: typeof Clock; label: string; color: string; bg: string }> = {
-  feeding: { icon: Utensils, label: "Feeding", color: "text-primary", bg: "bg-coral-light" },
-  walk: { icon: Footprints, label: "Walk", color: "text-mint", bg: "bg-mint-light" },
-  medication: { icon: Pill, label: "Medication", color: "text-lavender", bg: "bg-lavender-light" },
-  grooming: { icon: Scissors, label: "Grooming", color: "text-sky", bg: "bg-sky-light" },
-  vet_visit: { icon: Stethoscope, label: "Vet Visit", color: "text-secondary-foreground", bg: "bg-secondary" },
-  other: { icon: Clock, label: "Other", color: "text-muted-foreground", bg: "bg-muted" },
+const reminderTypeConfig: Record<ReminderType, { icon: typeof Clock; labelKey: string; color: string; bg: string }> = {
+  feeding: { icon: Utensils, labelKey: "reminders.feeding", color: "text-primary", bg: "bg-coral-light" },
+  walk: { icon: Footprints, labelKey: "reminders.walk", color: "text-mint", bg: "bg-mint-light" },
+  medication: { icon: Pill, labelKey: "reminders.medication", color: "text-lavender", bg: "bg-lavender-light" },
+  grooming: { icon: Scissors, labelKey: "reminders.grooming", color: "text-sky", bg: "bg-sky-light" },
+  vet_visit: { icon: Stethoscope, labelKey: "reminders.vetAppointment", color: "text-secondary-foreground", bg: "bg-secondary" },
+  other: { icon: Clock, labelKey: "health.other", color: "text-muted-foreground", bg: "bg-muted" },
 };
-
-const daysOfWeek = [
-  { value: 0, label: "Sun" },
-  { value: 1, label: "Mon" },
-  { value: 2, label: "Tue" },
-  { value: 3, label: "Wed" },
-  { value: 4, label: "Thu" },
-  { value: 5, label: "Fri" },
-  { value: 6, label: "Sat" },
-];
 
 export default function Reminders() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
+  const { t } = useTranslation();
   const { checkAndNotify, permission } = usePushNotifications();
   const [pets, setPets] = useState<Pet[]>([]);
   const [reminders, setReminders] = useState<Reminder[]>([]);
@@ -99,6 +91,16 @@ export default function Reminders() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingReminder, setEditingReminder] = useState<Reminder | null>(null);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
+
+  const daysOfWeek = [
+    { value: 0, label: t('reminders.sun', 'Sun') },
+    { value: 1, label: t('reminders.mon', 'Mon') },
+    { value: 2, label: t('reminders.tue', 'Tue') },
+    { value: 3, label: t('reminders.wed', 'Wed') },
+    { value: 4, label: t('reminders.thu', 'Thu') },
+    { value: 5, label: t('reminders.fri', 'Fri') },
+    { value: 6, label: t('reminders.sat', 'Sat') },
+  ];
 
   // Form state
   const [formData, setFormData] = useState({
@@ -123,18 +125,13 @@ export default function Reminders() {
     }
   }, [user]);
 
-  // Set up reminder checking interval
   useEffect(() => {
     if (permission === 'granted' && reminders.length > 0) {
-      // Check every minute
       intervalRef.current = setInterval(() => {
         checkAndNotify(reminders);
       }, 60000);
-
-      // Also check immediately
       checkAndNotify(reminders);
     }
-
     return () => {
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
@@ -148,7 +145,6 @@ export default function Reminders() {
         supabase.from("pets").select("id, name").order("name"),
         supabase.from("reminders").select("*, pets(name)").order("reminder_time"),
       ]);
-
       if (petsRes.data) setPets(petsRes.data);
       if (remindersRes.data) setReminders(remindersRes.data as Reminder[]);
     } catch (error) {
@@ -187,7 +183,7 @@ export default function Reminders() {
 
   const handleSubmit = async () => {
     if (!formData.title || !formData.pet_id) {
-      toast({ title: "Please fill in all required fields", variant: "destructive" });
+      toast({ title: t('common.error'), variant: "destructive" });
       return;
     }
 
@@ -207,7 +203,7 @@ export default function Reminders() {
           .eq("id", editingReminder.id);
 
         if (error) throw error;
-        toast({ title: "Reminder updated! 🐾" });
+        toast({ title: `${t('reminders.editReminder')} 🐾` });
       } else {
         const { error } = await supabase.from("reminders").insert({
           title: formData.title,
@@ -221,7 +217,7 @@ export default function Reminders() {
         });
 
         if (error) throw error;
-        toast({ title: "Reminder created! 🐾" });
+        toast({ title: `${t('reminders.createReminder')} 🐾` });
       }
 
       setDialogOpen(false);
@@ -229,7 +225,7 @@ export default function Reminders() {
       fetchData();
     } catch (error) {
       console.error("Error saving reminder:", error);
-      toast({ title: "Failed to save reminder", variant: "destructive" });
+      toast({ title: t('common.error'), variant: "destructive" });
     }
   };
 
@@ -239,7 +235,6 @@ export default function Reminders() {
         .from("reminders")
         .update({ is_active: !reminder.is_active })
         .eq("id", reminder.id);
-
       if (error) throw error;
       fetchData();
     } catch (error) {
@@ -251,11 +246,11 @@ export default function Reminders() {
     try {
       const { error } = await supabase.from("reminders").delete().eq("id", id);
       if (error) throw error;
-      toast({ title: "Reminder deleted" });
+      toast({ title: t('common.delete') });
       fetchData();
     } catch (error) {
       console.error("Error deleting reminder:", error);
-      toast({ title: "Failed to delete reminder", variant: "destructive" });
+      toast({ title: t('common.error'), variant: "destructive" });
     }
   };
 
@@ -273,7 +268,7 @@ export default function Reminders() {
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
           <PawIcon className="text-primary animate-paw-bounce mx-auto mb-4" size={48} />
-          <p className="text-muted-foreground">Loading...</p>
+          <p className="text-muted-foreground">{t('common.loading')}</p>
         </div>
       </div>
     );
@@ -284,17 +279,16 @@ export default function Reminders() {
       <Navbar />
 
       <main className="container py-8">
-        {/* Notification Banner */}
         <NotificationBanner />
 
         <div className="flex items-center justify-between mb-6">
           <div>
             <h1 className="text-2xl font-bold font-quicksand flex items-center gap-2">
               <Calendar className="text-mint" size={28} />
-              Reminders
+              {t('reminders.title')}
             </h1>
             <p className="text-muted-foreground text-sm">
-              Set up feeding times, walks, medications, and more
+              {t('reminders.subtitle')}
             </p>
             <div className="mt-2">
               <NotificationStatus />
@@ -305,25 +299,25 @@ export default function Reminders() {
             <DialogTrigger asChild>
               <Button variant="hero" disabled={pets.length === 0}>
                 <Plus size={18} />
-                Add Reminder
+                {t('reminders.addReminder')}
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-md">
               <DialogHeader>
                 <DialogTitle>
-                  {editingReminder ? "Edit Reminder" : "Create Reminder"}
+                  {editingReminder ? t('reminders.editReminder') : t('reminders.createReminder')}
                 </DialogTitle>
               </DialogHeader>
 
               <div className="space-y-4 mt-4">
                 <div>
-                  <Label htmlFor="pet">Pet *</Label>
+                  <Label htmlFor="pet">{t('health.pet')} *</Label>
                   <Select
                     value={formData.pet_id}
                     onValueChange={(v) => setFormData((p) => ({ ...p, pet_id: v }))}
                   >
                     <SelectTrigger>
-                      <SelectValue placeholder="Select a pet" />
+                      <SelectValue placeholder={t('reminders.selectPet')} />
                     </SelectTrigger>
                     <SelectContent>
                       {pets.map((pet) => (
@@ -336,7 +330,7 @@ export default function Reminders() {
                 </div>
 
                 <div>
-                  <Label htmlFor="type">Type *</Label>
+                  <Label htmlFor="type">{t('reminders.type')} *</Label>
                   <Select
                     value={formData.reminder_type}
                     onValueChange={(v) => setFormData((p) => ({ ...p, reminder_type: v as ReminderType }))}
@@ -349,7 +343,7 @@ export default function Reminders() {
                         <SelectItem key={key} value={key}>
                           <div className="flex items-center gap-2">
                             <config.icon size={16} />
-                            {config.label}
+                            {t(config.labelKey)}
                           </div>
                         </SelectItem>
                       ))}
@@ -358,7 +352,7 @@ export default function Reminders() {
                 </div>
 
                 <div>
-                  <Label htmlFor="title">Title *</Label>
+                  <Label htmlFor="title">{t('pets.petName')} *</Label>
                   <Input
                     id="title"
                     value={formData.title}
@@ -368,7 +362,7 @@ export default function Reminders() {
                 </div>
 
                 <div>
-                  <Label htmlFor="time">Time *</Label>
+                  <Label htmlFor="time">{t('reminders.time')} *</Label>
                   <Input
                     id="time"
                     type="time"
@@ -378,7 +372,7 @@ export default function Reminders() {
                 </div>
 
                 <div>
-                  <Label>Repeat on</Label>
+                  <Label>{t('reminders.repeatOn')}</Label>
                   <div className="flex gap-1 mt-2">
                     {daysOfWeek.map((day) => (
                       <Button
@@ -396,17 +390,16 @@ export default function Reminders() {
                 </div>
 
                 <div>
-                  <Label htmlFor="description">Notes (optional)</Label>
+                  <Label htmlFor="description">{t('pets.notes')}</Label>
                   <Textarea
                     id="description"
                     value={formData.description}
                     onChange={(e) => setFormData((p) => ({ ...p, description: e.target.value }))}
-                    placeholder="Any additional notes..."
                   />
                 </div>
 
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="active">Active</Label>
+                  <Label htmlFor="active">{t('reminders.active')}</Label>
                   <Switch
                     id="active"
                     checked={formData.is_active}
@@ -415,7 +408,7 @@ export default function Reminders() {
                 </div>
 
                 <Button onClick={handleSubmit} className="w-full">
-                  {editingReminder ? "Update Reminder" : "Create Reminder"}
+                  {editingReminder ? t('reminders.editReminder') : t('reminders.createReminder')}
                 </Button>
               </div>
             </DialogContent>
@@ -426,10 +419,10 @@ export default function Reminders() {
           <Card className="text-center py-12">
             <CardContent>
               <PawIcon className="text-muted-foreground/50 mx-auto mb-4" size={48} />
-              <p className="text-muted-foreground mb-4">Add a pet first to create reminders</p>
+              <p className="text-muted-foreground mb-4">{t('reminders.addPetFirst')}</p>
               <Button variant="hero" onClick={() => navigate("/pets")}>
                 <Plus size={16} />
-                Add Your First Pet
+                {t('pets.addPet')}
               </Button>
             </CardContent>
           </Card>
@@ -441,10 +434,10 @@ export default function Reminders() {
           <Card className="text-center py-12">
             <CardContent>
               <Calendar className="text-muted-foreground/50 mx-auto mb-4" size={48} />
-              <p className="text-muted-foreground mb-4">No reminders yet</p>
+              <p className="text-muted-foreground mb-4">{t('reminders.noRemindersYet')}</p>
               <Button variant="hero" onClick={() => setDialogOpen(true)}>
                 <Plus size={16} />
-                Create Your First Reminder
+                {t('reminders.createFirst')}
               </Button>
             </CardContent>
           </Card>
@@ -480,18 +473,18 @@ export default function Reminders() {
                             <DropdownMenuContent align="end">
                               <DropdownMenuItem onClick={() => openEditDialog(reminder)}>
                                 <Edit size={14} className="mr-2" />
-                                Edit
+                                {t('common.edit')}
                               </DropdownMenuItem>
                               <DropdownMenuItem onClick={() => toggleActive(reminder)}>
                                 <Check size={14} className="mr-2" />
-                                {reminder.is_active ? "Disable" : "Enable"}
+                                {reminder.is_active ? t('reminders.disable') : t('reminders.enable')}
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 onClick={() => deleteReminder(reminder.id)}
                                 className="text-destructive"
                               >
                                 <Trash2 size={14} className="mr-2" />
-                                Delete
+                                {t('common.delete')}
                               </DropdownMenuItem>
                             </DropdownMenuContent>
                           </DropdownMenu>
