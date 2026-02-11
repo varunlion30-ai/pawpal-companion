@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { PawIcon } from "@/components/icons/PawIcon";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { Plus, Heart, Edit2, Trash2, ChevronRight, Smile, Frown, Meh, AlertCircle, Zap, Moon, Upload, ImageIcon, X } from "lucide-react";
 import { format } from "date-fns";
 
@@ -76,17 +77,18 @@ const personalityTraits = [
 ];
 
 const moodOptions = [
-  { value: "happy", label: "Happy", icon: Smile, color: "text-mint", bg: "bg-mint-light" },
-  { value: "energetic", label: "Energetic", icon: Zap, color: "text-primary", bg: "bg-coral-light" },
-  { value: "calm", label: "Calm", icon: Meh, color: "text-secondary-foreground", bg: "bg-secondary" },
-  { value: "lazy", label: "Lazy", icon: Moon, color: "text-lavender", bg: "bg-lavender-light" },
-  { value: "anxious", label: "Anxious", icon: AlertCircle, color: "text-sky", bg: "bg-sky-light" },
-  { value: "sick", label: "Sick", icon: Frown, color: "text-destructive", bg: "bg-destructive/10" },
+  { value: "happy", labelKey: "Happy", icon: Smile, color: "text-mint", bg: "bg-mint-light" },
+  { value: "energetic", labelKey: "Energetic", icon: Zap, color: "text-primary", bg: "bg-coral-light" },
+  { value: "calm", labelKey: "Calm", icon: Meh, color: "text-secondary-foreground", bg: "bg-secondary" },
+  { value: "lazy", labelKey: "Lazy", icon: Moon, color: "text-lavender", bg: "bg-lavender-light" },
+  { value: "anxious", labelKey: "Anxious", icon: AlertCircle, color: "text-sky", bg: "bg-sky-light" },
+  { value: "sick", labelKey: "Sick", icon: Frown, color: "text-destructive", bg: "bg-destructive/10" },
 ];
 
 export default function Pets() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [pets, setPets] = useState<Pet[]>([]);
   const [dataLoading, setDataLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -137,7 +139,7 @@ export default function Pets() {
       if (data) setPets(data);
     } catch (error) {
       console.error("Error fetching pets:", error);
-      toast.error("Failed to load pets");
+      toast.error(t('common.error'));
     } finally {
       setDataLoading(false);
     }
@@ -161,7 +163,6 @@ export default function Pets() {
     setSelectedPet(pet);
     setName(pet.name);
     setSpecies(pet.species);
-    // Check if breed is in the predefined list
     const speciesBreeds = breedOptions[pet.species] || [];
     if (pet.breed && speciesBreeds.includes(pet.breed)) {
       setBreed(pet.breed);
@@ -185,7 +186,7 @@ export default function Pets() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) {
-      toast.error("Please enter a name for your pet");
+      toast.error(t('common.error'));
       return;
     }
 
@@ -212,14 +213,14 @@ export default function Pets() {
           .eq("id", selectedPet.id);
 
         if (error) throw error;
-        toast.success(`${name} has been updated!`);
+        toast.success(`${name} ${t('common.success')}!`);
       } else {
         const { error } = await supabase
           .from("pets")
           .insert([petData]);
 
         if (error) throw error;
-        toast.success(`Welcome to the family, ${name}! 🐾`);
+        toast.success(`${t('common.success')}! 🐾`);
       }
 
       setDialogOpen(false);
@@ -227,14 +228,14 @@ export default function Pets() {
       fetchPets();
     } catch (error) {
       console.error("Error saving pet:", error);
-      toast.error("Failed to save pet");
+      toast.error(t('common.error'));
     } finally {
       setSaving(false);
     }
   };
 
   const handleDelete = async (pet: Pet) => {
-    if (!confirm(`Are you sure you want to remove ${pet.name}? This will also delete all their health records and logs.`)) {
+    if (!confirm(`${t('common.confirm')} - ${t('common.delete')} ${pet.name}?`)) {
       return;
     }
 
@@ -245,11 +246,11 @@ export default function Pets() {
         .eq("id", pet.id);
 
       if (error) throw error;
-      toast.success(`${pet.name} has been removed`);
+      toast.success(`${pet.name} ${t('common.delete')}`);
       fetchPets();
     } catch (error) {
       console.error("Error deleting pet:", error);
-      toast.error("Failed to remove pet");
+      toast.error(t('common.error'));
     }
   };
 
@@ -262,7 +263,7 @@ export default function Pets() {
 
   const handleLogMood = async () => {
     if (!selectedMood || !selectedPet) {
-      toast.error("Please select a mood");
+      toast.error(t('pets.selectMood'));
       return;
     }
 
@@ -278,12 +279,12 @@ export default function Pets() {
         }]);
 
       if (error) throw error;
-      toast.success(`Logged ${selectedPet.name}'s mood!`);
+      toast.success(`${t('common.logMood')} ${selectedPet.name}!`);
       setMoodDialogOpen(false);
       setSelectedPet(null);
     } catch (error) {
       console.error("Error logging mood:", error);
-      toast.error("Failed to log mood");
+      toast.error(t('common.error'));
     } finally {
       setSaving(false);
     }
@@ -302,7 +303,7 @@ export default function Pets() {
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
           <PawIcon className="text-primary animate-paw-bounce mx-auto mb-4" size={48} />
-          <p className="text-muted-foreground">Loading your pets...</p>
+          <p className="text-muted-foreground">{t('common.loading')}</p>
         </div>
       </div>
     );
@@ -315,9 +316,9 @@ export default function Pets() {
       <main className="container py-8">
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-bold font-quicksand mb-2">My Pets</h1>
+            <h1 className="text-3xl font-bold font-quicksand mb-2">{t('pets.title')}</h1>
             <p className="text-muted-foreground">
-              Manage profiles for all your furry friends
+              {t('pets.managePets')}
             </p>
           </div>
           <Dialog open={dialogOpen} onOpenChange={(open) => {
@@ -327,19 +328,19 @@ export default function Pets() {
             <DialogTrigger asChild>
               <Button variant="hero">
                 <Plus size={18} />
-                Add Pet
+                {t('pets.addPet')}
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
               <DialogHeader>
                 <DialogTitle className="font-quicksand">
-                  {selectedPet ? `Edit ${selectedPet.name}` : "Add New Pet"}
+                  {selectedPet ? `${t('common.edit')} ${selectedPet.name}` : t('pets.addPet')}
                 </DialogTitle>
               </DialogHeader>
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="col-span-2">
-                    <Label htmlFor="name">Pet Name *</Label>
+                    <Label htmlFor="name">{t('pets.petName')} *</Label>
                     <Input
                       id="name"
                       placeholder="Buddy"
@@ -349,7 +350,7 @@ export default function Pets() {
                   </div>
                   
                   <div>
-                    <Label htmlFor="species">Species *</Label>
+                    <Label htmlFor="species">{t('pets.species')} *</Label>
                     <Select value={species} onValueChange={setSpecies}>
                       <SelectTrigger>
                         <SelectValue />
@@ -365,21 +366,21 @@ export default function Pets() {
                   </div>
 
                   <div>
-                    <Label htmlFor="gender">Gender</Label>
+                    <Label htmlFor="gender">{t('pets.gender')}</Label>
                     <Select value={gender} onValueChange={setGender}>
                       <SelectTrigger>
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="male">Male</SelectItem>
-                        <SelectItem value="female">Female</SelectItem>
-                        <SelectItem value="unknown">Unknown</SelectItem>
+                        <SelectItem value="male">{t('pets.male')}</SelectItem>
+                        <SelectItem value="female">{t('pets.female')}</SelectItem>
+                        <SelectItem value="unknown">{t('pets.unknown')}</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
 
                   <div className="col-span-2">
-                    <Label htmlFor="breed">Breed</Label>
+                    <Label htmlFor="breed">{t('pets.breed')}</Label>
                     {breedOptions[species]?.length > 0 ? (
                       <div className="space-y-2">
                         <Select 
@@ -390,18 +391,18 @@ export default function Pets() {
                           }}
                         >
                           <SelectTrigger>
-                            <SelectValue placeholder="Select breed" />
+                            <SelectValue placeholder={t('pets.breed')} />
                           </SelectTrigger>
                           <SelectContent>
                             {breedOptions[species].map((b) => (
                               <SelectItem key={b} value={b}>{b}</SelectItem>
                             ))}
-                            <SelectItem value="other">Other (type below)</SelectItem>
+                            <SelectItem value="other">{t('health.other')}</SelectItem>
                           </SelectContent>
                         </Select>
                         {breed === "other" && (
                           <Input
-                            placeholder="Enter breed name"
+                            placeholder={t('pets.breed')}
                             value={customBreed}
                             onChange={(e) => setCustomBreed(e.target.value)}
                           />
@@ -410,7 +411,7 @@ export default function Pets() {
                     ) : (
                       <Input
                         id="breed"
-                        placeholder="Enter breed"
+                        placeholder={t('pets.breed')}
                         value={breed}
                         onChange={(e) => setBreed(e.target.value)}
                       />
@@ -418,7 +419,7 @@ export default function Pets() {
                   </div>
 
                   <div>
-                    <Label htmlFor="ageYears">Age (Years)</Label>
+                    <Label htmlFor="ageYears">{t('pets.ageYears')}</Label>
                     <Input
                       id="ageYears"
                       type="number"
@@ -430,7 +431,7 @@ export default function Pets() {
                   </div>
 
                   <div>
-                    <Label htmlFor="ageMonths">Age (Months)</Label>
+                    <Label htmlFor="ageMonths">{t('pets.ageMonths')}</Label>
                     <Input
                       id="ageMonths"
                       type="number"
@@ -443,9 +444,8 @@ export default function Pets() {
                   </div>
 
                   <div className="col-span-2">
-                    <Label>Pet Photo</Label>
+                    <Label>{t('pets.petPhoto')}</Label>
                     <div className="mt-2 space-y-3">
-                      {/* Photo preview */}
                       {photoUrl && (
                         <div className="relative w-24 h-24 rounded-xl overflow-hidden bg-muted">
                           <img src={photoUrl} alt="Pet preview" className="w-full h-full object-cover" />
@@ -459,7 +459,6 @@ export default function Pets() {
                         </div>
                       )}
                       
-                      {/* Upload button */}
                       <div className="flex gap-2">
                         <input
                           type="file"
@@ -486,10 +485,10 @@ export default function Pets() {
                                 .getPublicUrl(fileName);
                               
                               setPhotoUrl(publicUrl);
-                              toast.success("Photo uploaded!");
+                              toast.success(t('common.success'));
                             } catch (error: any) {
                               console.error("Upload error:", error);
-                              toast.error("Failed to upload photo");
+                              toast.error(t('common.error'));
                             } finally {
                               setUploading(false);
                             }
@@ -502,11 +501,11 @@ export default function Pets() {
                           disabled={uploading}
                         >
                           {uploading ? (
-                            <>Uploading...</>
+                            <>{t('common.loading')}</>
                           ) : (
                             <>
                               <Upload size={16} />
-                              Upload Photo
+                              {t('pets.uploadPhoto')}
                             </>
                           )}
                         </Button>
@@ -522,7 +521,7 @@ export default function Pets() {
                   </div>
 
                   <div className="col-span-2">
-                    <Label>Personality Traits</Label>
+                    <Label>{t('pets.personality')}</Label>
                     <div className="flex flex-wrap gap-2 mt-2">
                       {personalityTraits.map((trait) => (
                         <button
@@ -542,10 +541,10 @@ export default function Pets() {
                   </div>
 
                   <div className="col-span-2">
-                    <Label htmlFor="notes">Notes</Label>
+                    <Label htmlFor="notes">{t('pets.notes')}</Label>
                     <Textarea
                       id="notes"
-                      placeholder="Any special notes about your pet..."
+                      placeholder={t('pets.notes')}
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
                       rows={3}
@@ -555,10 +554,10 @@ export default function Pets() {
 
                 <div className="flex gap-3 pt-4">
                   <Button type="button" variant="outline" className="flex-1" onClick={() => setDialogOpen(false)}>
-                    Cancel
+                    {t('common.cancel')}
                   </Button>
                   <Button type="submit" variant="hero" className="flex-1" disabled={saving}>
-                    {saving ? "Saving..." : selectedPet ? "Update Pet" : "Add Pet"}
+                    {saving ? t('common.loading') : selectedPet ? t('common.save') : t('pets.addPet')}
                   </Button>
                 </div>
               </form>
@@ -574,13 +573,13 @@ export default function Pets() {
           <Card className="max-w-md mx-auto text-center py-12">
             <CardContent>
               <PawIcon className="text-muted-foreground/50 mx-auto mb-4" size={64} />
-              <h3 className="text-xl font-bold font-quicksand mb-2">No pets yet!</h3>
+              <h3 className="text-xl font-bold font-quicksand mb-2">{t('pets.noPets')}</h3>
               <p className="text-muted-foreground mb-6">
-                Add your first furry friend to get started with PawPal
+                {t('pets.addFirstPet')}
               </p>
               <Button variant="hero" onClick={() => setDialogOpen(true)}>
                 <Plus size={18} />
-                Add Your First Pet
+                {t('pets.addPet')}
               </Button>
             </CardContent>
           </Card>
@@ -631,7 +630,7 @@ export default function Pets() {
                       onClick={() => openMoodDialog(pet)}
                     >
                       <Smile size={16} />
-                      Log Mood
+                      {t('pets.logMood')}
                     </Button>
                     <Button
                       variant="outline"
@@ -639,7 +638,7 @@ export default function Pets() {
                       onClick={() => navigate(`/health?pet=${pet.id}`)}
                     >
                       <Heart size={16} />
-                      Health
+                      {t('nav.health')}
                     </Button>
                   </div>
                   <div className="flex gap-2">
@@ -650,7 +649,7 @@ export default function Pets() {
                       onClick={() => openEditDialog(pet)}
                     >
                       <Edit2 size={16} />
-                      Edit
+                      {t('common.edit')}
                     </Button>
                     <Button
                       variant="ghost"
@@ -672,7 +671,7 @@ export default function Pets() {
           <DialogContent>
             <DialogHeader>
               <DialogTitle className="font-quicksand">
-                How is {selectedPet?.name} feeling today?
+                {selectedPet?.name} - {t('pets.logMood')}
               </DialogTitle>
             </DialogHeader>
             <div className="space-y-4">
@@ -691,16 +690,16 @@ export default function Pets() {
                       }`}
                     >
                       <MoodIcon className={mood.color} size={24} />
-                      <span className="text-sm font-medium">{mood.label}</span>
+                      <span className="text-sm font-medium">{mood.labelKey}</span>
                     </button>
                   );
                 })}
               </div>
               <div>
-                <Label htmlFor="activityNotes">Activity Notes (optional)</Label>
+                <Label htmlFor="activityNotes">{t('pets.activityNotes')}</Label>
                 <Textarea
                   id="activityNotes"
-                  placeholder="What did they do today?"
+                  placeholder={t('pets.activityNotes')}
                   value={activityNotes}
                   onChange={(e) => setActivityNotes(e.target.value)}
                   rows={2}
@@ -708,10 +707,10 @@ export default function Pets() {
               </div>
               <div className="flex gap-3">
                 <Button variant="outline" className="flex-1" onClick={() => setMoodDialogOpen(false)}>
-                  Cancel
+                  {t('common.cancel')}
                 </Button>
                 <Button variant="hero" className="flex-1" onClick={handleLogMood} disabled={saving}>
-                  {saving ? "Saving..." : "Log Mood"}
+                  {saving ? t('common.loading') : t('common.logMood')}
                 </Button>
               </div>
             </div>
