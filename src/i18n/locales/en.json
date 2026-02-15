@@ -235,6 +235,18 @@
     "es": "Spanish",
     "fr": "French",
     "de": "German",
-    "pt": "Portuguese"
+    "pt": "Portuguese",
+    "hi": "Hindi",
+    "bn": "Bengali",
+    "ta": "Tamil",
+    "te": "Telugu",
+    "ja": "Japanese",
+    "ko": "Korean",
+    "zh": "Chinese",
+    "ar": "Arabic",
+    "it": "Italian",
+    "ru": "Russian",
+    "nl": "Dutch",
+    "sv": "Swedish"
   }
 }
