@@ -114,6 +114,20 @@ export function useAIConversation(userId: string | undefined) {
     }
   };
 
+  const deleteAllConversations = async () => {
+    if (!userId) return;
+    const { error } = await supabase
+      .from("ai_conversations")
+      .delete()
+      .eq("user_id", userId);
+
+    if (!error) {
+      setConversations([]);
+      setCurrentConversationId(null);
+      setMessages([]);
+    }
+  };
+
   const clearConversation = async (conversationId: string) => {
     // Delete all messages from the conversation but keep the conversation
     const { error } = await supabase
@@ -147,6 +161,7 @@ export function useAIConversation(userId: string | undefined) {
     createConversation,
     saveMessage,
     deleteConversation,
+    deleteAllConversations,
     clearConversation,
     startNewConversation,
     getCurrentConversationTitle,
