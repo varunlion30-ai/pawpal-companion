@@ -67,6 +67,7 @@ function ConversationList({
   setCurrentConversationId,
   startNewConversation,
   handleDeleteConversation,
+  handleDeleteAllConversations,
   onSelectConversation,
   t,
 }: {
@@ -75,12 +76,13 @@ function ConversationList({
   setCurrentConversationId: (id: string) => void;
   startNewConversation: () => void;
   handleDeleteConversation: (id: string) => void;
+  handleDeleteAllConversations: () => void;
   onSelectConversation?: () => void;
   t: (key: string) => string;
 }) {
   return (
     <>
-      <div className="p-3 border-b">
+      <div className="p-3 border-b space-y-2">
         <Button
           onClick={() => {
             startNewConversation();
@@ -93,6 +95,33 @@ function ConversationList({
           <Plus size={16} />
           {t("assistant.newChat")}
         </Button>
+        {conversations.length > 0 && (
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="destructive" size="sm" className="w-full">
+                <Trash2 size={14} />
+                {t("assistant.deleteAll")}
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>{t("assistant.deleteAllTitle")}</AlertDialogTitle>
+                <AlertDialogDescription>
+                  {t("assistant.deleteAllDescription")}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
+                <AlertDialogAction
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  onClick={handleDeleteAllConversations}
+                >
+                  {t("common.delete")}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        )}
       </div>
       <ScrollArea className="flex-1">
         <div className="p-2 space-y-1">
@@ -168,6 +197,7 @@ export default function Assistant() {
     createConversation,
     saveMessage,
     deleteConversation,
+    deleteAllConversations,
     clearConversation,
     startNewConversation,
     getCurrentConversationTitle,
@@ -345,6 +375,7 @@ export default function Assistant() {
               setCurrentConversationId={setCurrentConversationId}
               startNewConversation={startNewConversation}
               handleDeleteConversation={handleDeleteConversation}
+              handleDeleteAllConversations={deleteAllConversations}
               t={t}
             />
           </Card>
@@ -375,6 +406,7 @@ export default function Assistant() {
                       setCurrentConversationId={setCurrentConversationId}
                       startNewConversation={startNewConversation}
                       handleDeleteConversation={handleDeleteConversation}
+                      handleDeleteAllConversations={deleteAllConversations}
                       onSelectConversation={() => setMobileSheetOpen(false)}
                       t={t}
                     />
