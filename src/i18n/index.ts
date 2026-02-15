@@ -5,6 +5,18 @@ import es from './locales/es.json';
 import fr from './locales/fr.json';
 import de from './locales/de.json';
 import pt from './locales/pt.json';
+import hi from './locales/hi.json';
+import bn from './locales/bn.json';
+import ta from './locales/ta.json';
+import te from './locales/te.json';
+import ja from './locales/ja.json';
+import ko from './locales/ko.json';
+import zh from './locales/zh.json';
+import ar from './locales/ar.json';
+import it from './locales/it.json';
+import ru from './locales/ru.json';
+import nl from './locales/nl.json';
+import sv from './locales/sv.json';
 
 const savedLanguage = localStorage.getItem('pawpal-language') || 'en';
 
@@ -17,6 +29,18 @@ i18n
       fr: { translation: fr },
       de: { translation: de },
       pt: { translation: pt },
+      hi: { translation: hi },
+      bn: { translation: bn },
+      ta: { translation: ta },
+      te: { translation: te },
+      ja: { translation: ja },
+      ko: { translation: ko },
+      zh: { translation: zh },
+      ar: { translation: ar },
+      it: { translation: it },
+      ru: { translation: ru },
+      nl: { translation: nl },
+      sv: { translation: sv },
     },
     lng: savedLanguage,
     fallbackLng: 'en',
