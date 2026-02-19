@@ -228,6 +228,29 @@
     "reminderDue": "提醒到期",
     "healthUpdate": "需要更新健康记录"
   },
+  "auth": {
+    "welcomeBack": "欢迎回来！",
+    "joinPawPal": "加入PawPal",
+    "resetPassword": "重置密码",
+    "signInDesc": "登录以管理您的毛茸茸的朋友",
+    "signUpDesc": "创建账户开始照顾您的宠物",
+    "resetDesc": "输入您的邮箱，我们将发送重置链接",
+    "fullName": "全名",
+    "yourName": "您的姓名",
+    "email": "邮箱",
+    "password": "密码",
+    "forgotPassword": "忘记密码？",
+    "signIn": "登录",
+    "signingIn": "登录中...",
+    "createAccount": "创建账户",
+    "creatingAccount": "创建账户中...",
+    "sendResetLink": "发送重置链接",
+    "sending": "发送中...",
+    "noAccount": "没有账户？",
+    "hasAccount": "已有账户？",
+    "signUp": "注册",
+    "backToSignIn": "返回登录"
+  },
   "language": {
     "title": "语言",
     "select": "选择语言",
@@ -247,6 +270,7 @@
     "it": "意大利语",
     "ru": "俄语",
     "nl": "荷兰语",
-    "sv": "瑞典语"
+    "sv": "瑞典语",
+    "kn": "卡纳达语"
   }
 }

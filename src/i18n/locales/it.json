@@ -228,6 +228,29 @@
     "reminderDue": "Promemoria scaduto",
     "healthUpdate": "Aggiornamento registro sanitario necessario"
   },
+  "auth": {
+    "welcomeBack": "Bentornato!",
+    "joinPawPal": "Unisciti a PawPal",
+    "resetPassword": "Reimposta Password",
+    "signInDesc": "Accedi per gestire i tuoi amici pelosi",
+    "signUpDesc": "Crea un account per iniziare a prenderti cura dei tuoi animali",
+    "resetDesc": "Inserisci la tua email e ti invieremo un link per reimpostare",
+    "fullName": "Nome Completo",
+    "yourName": "Il tuo nome",
+    "email": "Email",
+    "password": "Password",
+    "forgotPassword": "Password dimenticata?",
+    "signIn": "Accedi",
+    "signingIn": "Accesso in corso...",
+    "createAccount": "Crea Account",
+    "creatingAccount": "Creazione account...",
+    "sendResetLink": "Invia Link",
+    "sending": "Invio in corso...",
+    "noAccount": "Non hai un account?",
+    "hasAccount": "Hai già un account?",
+    "signUp": "Registrati",
+    "backToSignIn": "Torna al login"
+  },
   "language": {
     "title": "Lingua",
     "select": "Seleziona lingua",
@@ -247,6 +270,7 @@
     "it": "Italiano",
     "ru": "Russo",
     "nl": "Olandese",
-    "sv": "Svedese"
+    "sv": "Svedese",
+    "kn": "Kannada"
   }
 }

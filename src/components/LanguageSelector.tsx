@@ -26,6 +26,7 @@ const languages = [
   { code: 'ru', name: 'Русский', flag: '🇷🇺' },
   { code: 'nl', name: 'Nederlands', flag: '🇳🇱' },
   { code: 'sv', name: 'Svenska', flag: '🇸🇪' },
+  { code: 'kn', name: 'ಕನ್ನಡ', flag: '🇮🇳' },
 ];
 
 export function LanguageSelector() {

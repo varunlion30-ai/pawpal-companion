@@ -228,6 +228,29 @@
     "reminderDue": "알림 만기",
     "healthUpdate": "건강 기록 업데이트 필요"
   },
+  "auth": {
+    "welcomeBack": "다시 오신 것을 환영합니다!",
+    "joinPawPal": "PawPal 가입",
+    "resetPassword": "비밀번호 재설정",
+    "signInDesc": "반려동물을 관리하려면 로그인하세요",
+    "signUpDesc": "반려동물 돌봄을 시작하려면 계정을 만드세요",
+    "resetDesc": "이메일을 입력하면 재설정 링크를 보내드리겠습니다",
+    "fullName": "전체 이름",
+    "yourName": "이름",
+    "email": "이메일",
+    "password": "비밀번호",
+    "forgotPassword": "비밀번호를 잊으셨나요?",
+    "signIn": "로그인",
+    "signingIn": "로그인 중...",
+    "createAccount": "계정 만들기",
+    "creatingAccount": "계정 만드는 중...",
+    "sendResetLink": "재설정 링크 보내기",
+    "sending": "보내는 중...",
+    "noAccount": "계정이 없으신가요?",
+    "hasAccount": "이미 계정이 있으신가요?",
+    "signUp": "가입하기",
+    "backToSignIn": "로그인으로 돌아가기"
+  },
   "language": {
     "title": "언어",
     "select": "언어 선택",
@@ -247,6 +270,7 @@
     "it": "이탈리아어",
     "ru": "러시아어",
     "nl": "네덜란드어",
-    "sv": "스웨덴어"
+    "sv": "스웨덴어",
+    "kn": "칸나다어"
   }
 }

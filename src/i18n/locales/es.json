@@ -228,6 +228,29 @@
     "reminderDue": "Recordatorio Pendiente",
     "healthUpdate": "Actualización de Registro de Salud Necesaria"
   },
+  "auth": {
+    "welcomeBack": "¡Bienvenido de nuevo!",
+    "joinPawPal": "Únete a PawPal",
+    "resetPassword": "Restablecer Contraseña",
+    "signInDesc": "Inicia sesión para cuidar a tus amigos peludos",
+    "signUpDesc": "Crea una cuenta para empezar a cuidar a tus mascotas",
+    "resetDesc": "Ingresa tu correo y te enviaremos un enlace de restablecimiento",
+    "fullName": "Nombre Completo",
+    "yourName": "Tu nombre",
+    "email": "Correo Electrónico",
+    "password": "Contraseña",
+    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "signIn": "Iniciar Sesión",
+    "signingIn": "Iniciando sesión...",
+    "createAccount": "Crear Cuenta",
+    "creatingAccount": "Creando cuenta...",
+    "sendResetLink": "Enviar Enlace",
+    "sending": "Enviando...",
+    "noAccount": "¿No tienes cuenta?",
+    "hasAccount": "¿Ya tienes cuenta?",
+    "signUp": "Regístrate",
+    "backToSignIn": "Volver a iniciar sesión"
+  },
   "language": {
     "title": "Idioma",
     "select": "Seleccionar Idioma",
@@ -235,6 +258,19 @@
     "es": "Español",
     "fr": "Francés",
     "de": "Alemán",
-    "pt": "Portugués"
+    "pt": "Portugués",
+    "hi": "Hindi",
+    "bn": "Bengalí",
+    "ta": "Tamil",
+    "te": "Telugu",
+    "ja": "Japonés",
+    "ko": "Coreano",
+    "zh": "Chino",
+    "ar": "Árabe",
+    "it": "Italiano",
+    "ru": "Ruso",
+    "nl": "Holandés",
+    "sv": "Sueco",
+    "kn": "Canarés"
   }
 }
