@@ -228,6 +228,29 @@
     "reminderDue": "Reminder Due",
     "healthUpdate": "Health Record Update Needed"
   },
+  "auth": {
+    "welcomeBack": "Welcome Back!",
+    "joinPawPal": "Join PawPal",
+    "resetPassword": "Reset Password",
+    "signInDesc": "Sign in to manage your furry friends",
+    "signUpDesc": "Create an account to start caring for your pets",
+    "resetDesc": "Enter your email and we'll send you a reset link",
+    "fullName": "Full Name",
+    "yourName": "Your name",
+    "email": "Email",
+    "password": "Password",
+    "forgotPassword": "Forgot password?",
+    "signIn": "Sign In",
+    "signingIn": "Signing in...",
+    "createAccount": "Create Account",
+    "creatingAccount": "Creating account...",
+    "sendResetLink": "Send Reset Link",
+    "sending": "Sending...",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "signUp": "Sign up",
+    "backToSignIn": "Back to sign in"
+  },
   "language": {
     "title": "Language",
     "select": "Select Language",
@@ -247,6 +270,7 @@
     "it": "Italian",
     "ru": "Russian",
     "nl": "Dutch",
-    "sv": "Swedish"
+    "sv": "Swedish",
+    "kn": "Kannada"
   }
 }

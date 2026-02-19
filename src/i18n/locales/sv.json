@@ -228,6 +228,29 @@
     "reminderDue": "Påminnelse förfaller",
     "healthUpdate": "Hälsopost uppdatering behövs"
   },
+  "auth": {
+    "welcomeBack": "Välkommen tillbaka!",
+    "joinPawPal": "Gå med i PawPal",
+    "resetPassword": "Återställ lösenord",
+    "signInDesc": "Logga in för att hantera dina pälsiga vänner",
+    "signUpDesc": "Skapa ett konto för att börja ta hand om dina husdjur",
+    "resetDesc": "Ange din e-post så skickar vi en återställningslänk",
+    "fullName": "Fullständigt namn",
+    "yourName": "Ditt namn",
+    "email": "E-post",
+    "password": "Lösenord",
+    "forgotPassword": "Glömt lösenordet?",
+    "signIn": "Logga in",
+    "signingIn": "Loggar in...",
+    "createAccount": "Skapa konto",
+    "creatingAccount": "Skapar konto...",
+    "sendResetLink": "Skicka återställningslänk",
+    "sending": "Skickar...",
+    "noAccount": "Inget konto?",
+    "hasAccount": "Har du redan ett konto?",
+    "signUp": "Registrera",
+    "backToSignIn": "Tillbaka till inloggning"
+  },
   "language": {
     "title": "Språk",
     "select": "Välj språk",
@@ -247,6 +270,7 @@
     "it": "Italienska",
     "ru": "Ryska",
     "nl": "Nederländska",
-    "sv": "Svenska"
+    "sv": "Svenska",
+    "kn": "Kannada"
   }
 }

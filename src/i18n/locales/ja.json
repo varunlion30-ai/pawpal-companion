@@ -228,6 +228,29 @@
     "reminderDue": "リマインダー期限",
     "healthUpdate": "健康記録の更新が必要"
   },
+  "auth": {
+    "welcomeBack": "おかえりなさい！",
+    "joinPawPal": "PawPalに参加",
+    "resetPassword": "パスワードをリセット",
+    "signInDesc": "ペットの管理にサインインしてください",
+    "signUpDesc": "ペットのケアを始めるためにアカウントを作成してください",
+    "resetDesc": "メールアドレスを入力すると、リセットリンクを送信します",
+    "fullName": "氏名",
+    "yourName": "あなたの名前",
+    "email": "メールアドレス",
+    "password": "パスワード",
+    "forgotPassword": "パスワードを忘れましたか？",
+    "signIn": "サインイン",
+    "signingIn": "サインイン中...",
+    "createAccount": "アカウント作成",
+    "creatingAccount": "アカウント作成中...",
+    "sendResetLink": "リセットリンクを送信",
+    "sending": "送信中...",
+    "noAccount": "アカウントをお持ちでないですか？",
+    "hasAccount": "すでにアカウントをお持ちですか？",
+    "signUp": "サインアップ",
+    "backToSignIn": "サインインに戻る"
+  },
   "language": {
     "title": "言語",
     "select": "言語を選択",
@@ -247,6 +270,7 @@
     "it": "イタリア語",
     "ru": "ロシア語",
     "nl": "オランダ語",
-    "sv": "スウェーデン語"
+    "sv": "スウェーデン語",
+    "kn": "カンナダ語"
   }
 }

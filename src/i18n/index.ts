@@ -17,6 +17,7 @@ import it from './locales/it.json';
 import ru from './locales/ru.json';
 import nl from './locales/nl.json';
 import sv from './locales/sv.json';
+import kn from './locales/kn.json';
 
 const savedLanguage = localStorage.getItem('pawpal-language') || 'en';
 
@@ -41,6 +42,7 @@ i18n
       ru: { translation: ru },
       nl: { translation: nl },
       sv: { translation: sv },
+      kn: { translation: kn },
     },
     lng: savedLanguage,
     fallbackLng: 'en',

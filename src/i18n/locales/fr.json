@@ -228,6 +228,29 @@
     "reminderDue": "Rappel Dû",
     "healthUpdate": "Mise à Jour du Dossier de Santé Nécessaire"
   },
+  "auth": {
+    "welcomeBack": "Bon retour !",
+    "joinPawPal": "Rejoindre PawPal",
+    "resetPassword": "Réinitialiser le mot de passe",
+    "signInDesc": "Connectez-vous pour gérer vos amis à fourrure",
+    "signUpDesc": "Créez un compte pour commencer à prendre soin de vos animaux",
+    "resetDesc": "Entrez votre e-mail et nous vous enverrons un lien de réinitialisation",
+    "fullName": "Nom complet",
+    "yourName": "Votre nom",
+    "email": "E-mail",
+    "password": "Mot de passe",
+    "forgotPassword": "Mot de passe oublié ?",
+    "signIn": "Se connecter",
+    "signingIn": "Connexion en cours...",
+    "createAccount": "Créer un compte",
+    "creatingAccount": "Création du compte...",
+    "sendResetLink": "Envoyer le lien",
+    "sending": "Envoi en cours...",
+    "noAccount": "Pas de compte ?",
+    "hasAccount": "Déjà un compte ?",
+    "signUp": "S'inscrire",
+    "backToSignIn": "Retour à la connexion"
+  },
   "language": {
     "title": "Langue",
     "select": "Sélectionner la Langue",
@@ -235,6 +258,19 @@
     "es": "Espagnol",
     "fr": "Français",
     "de": "Allemand",
-    "pt": "Portugais"
+    "pt": "Portugais",
+    "hi": "Hindi",
+    "bn": "Bengali",
+    "ta": "Tamoul",
+    "te": "Télougou",
+    "ja": "Japonais",
+    "ko": "Coréen",
+    "zh": "Chinois",
+    "ar": "Arabe",
+    "it": "Italien",
+    "ru": "Russe",
+    "nl": "Néerlandais",
+    "sv": "Suédois",
+    "kn": "Kannada"
   }
 }

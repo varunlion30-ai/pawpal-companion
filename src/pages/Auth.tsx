@@ -10,6 +10,7 @@ import { PawIcon, PawPrintPattern } from "@/components/icons/PawIcon";
 import { toast } from "sonner";
 import { Eye, EyeOff, Mail, Lock, User, ArrowRight, ArrowLeft } from "lucide-react";
 import { z } from "zod";
+import { useTranslation } from "react-i18next";
 
 const authSchema = z.object({
   email: z.string().email("Please enter a valid email"),
@@ -24,6 +25,7 @@ const resetSchema = z.object({
 type AuthMode = "login" | "signup" | "forgot";
 
 export default function Auth() {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const [mode, setMode] = useState<AuthMode>(
     searchParams.get("mode") === "signup" ? "signup" : "login"
@@ -118,17 +120,17 @@ export default function Auth() {
 
   const getTitle = () => {
     switch (mode) {
-      case "signup": return "Join PawPal";
-      case "forgot": return "Reset Password";
-      default: return "Welcome Back!";
+      case "signup": return t("auth.joinPawPal");
+      case "forgot": return t("auth.resetPassword");
+      default: return t("auth.welcomeBack");
     }
   };
 
   const getDescription = () => {
     switch (mode) {
-      case "signup": return "Create an account to start caring for your pets";
-      case "forgot": return "Enter your email and we'll send you a reset link";
-      default: return "Sign in to manage your furry friends";
+      case "signup": return t("auth.signUpDesc");
+      case "forgot": return t("auth.resetDesc");
+      default: return t("auth.signInDesc");
     }
   };
 
@@ -160,12 +162,12 @@ export default function Auth() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === "signup" && (
               <div className="space-y-2">
-                <Label htmlFor="fullName">Full Name</Label>
+                <Label htmlFor="fullName">{t("auth.fullName")}</Label>
                 <div className="relative">
                   <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
                     id="fullName"
-                    placeholder="Your name"
+                    placeholder={t("auth.yourName")}
                     value={fullName}
                     onChange={(e) => setFullName(e.target.value)}
                     className="pl-10"
@@ -178,7 +180,7 @@ export default function Auth() {
             )}
             
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">{t("auth.email")}</Label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
@@ -197,7 +199,7 @@ export default function Auth() {
 
             {mode !== "forgot" && (
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">{t("auth.password")}</Label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -229,7 +231,7 @@ export default function Auth() {
                   onClick={() => setMode("forgot")}
                   className="text-sm text-primary hover:underline"
                 >
-                  Forgot password?
+                  {t("auth.forgotPassword")}
                 </button>
               </div>
             )}
@@ -244,11 +246,11 @@ export default function Auth() {
               {loading ? (
                 <span className="flex items-center gap-2">
                   <span className="animate-spin">🐾</span>
-                  {mode === "forgot" ? "Sending..." : mode === "login" ? "Signing in..." : "Creating account..."}
+                  {mode === "forgot" ? t("auth.sending") : mode === "login" ? t("auth.signingIn") : t("auth.creatingAccount")}
                 </span>
               ) : (
                 <span className="flex items-center gap-2">
-                  {mode === "forgot" ? "Send Reset Link" : mode === "login" ? "Sign In" : "Create Account"}
+                  {mode === "forgot" ? t("auth.sendResetLink") : mode === "login" ? t("auth.signIn") : t("auth.createAccount")}
                   <ArrowRight size={18} />
                 </span>
               )}
@@ -263,17 +265,17 @@ export default function Auth() {
                 className="text-sm text-primary font-semibold hover:underline flex items-center justify-center gap-1 mx-auto"
               >
                 <ArrowLeft size={14} />
-                Back to sign in
+                {t("auth.backToSignIn")}
               </button>
             ) : (
               <p className="text-sm text-muted-foreground">
-                {mode === "login" ? "Don't have an account?" : "Already have an account?"}{" "}
+                {mode === "login" ? t("auth.noAccount") : t("auth.hasAccount")}{" "}
                 <button
                   type="button"
                   onClick={() => setMode(mode === "login" ? "signup" : "login")}
                   className="text-primary font-semibold hover:underline"
                 >
-                  {mode === "login" ? "Sign up" : "Sign in"}
+                  {mode === "login" ? t("auth.signUp") : t("auth.signIn")}
                 </button>
               </p>
             )}

@@ -228,6 +228,29 @@
     "reminderDue": "Herinnering vervallen",
     "healthUpdate": "Gezondheidsrecord-update nodig"
   },
+  "auth": {
+    "welcomeBack": "Welkom terug!",
+    "joinPawPal": "Word lid van PawPal",
+    "resetPassword": "Wachtwoord resetten",
+    "signInDesc": "Log in om je harige vrienden te beheren",
+    "signUpDesc": "Maak een account aan om voor je huisdieren te zorgen",
+    "resetDesc": "Voer je e-mail in en we sturen je een resetlink",
+    "fullName": "Volledige naam",
+    "yourName": "Je naam",
+    "email": "E-mail",
+    "password": "Wachtwoord",
+    "forgotPassword": "Wachtwoord vergeten?",
+    "signIn": "Inloggen",
+    "signingIn": "Inloggen...",
+    "createAccount": "Account aanmaken",
+    "creatingAccount": "Account aanmaken...",
+    "sendResetLink": "Resetlink versturen",
+    "sending": "Versturen...",
+    "noAccount": "Geen account?",
+    "hasAccount": "Al een account?",
+    "signUp": "Registreren",
+    "backToSignIn": "Terug naar inloggen"
+  },
   "language": {
     "title": "Taal",
     "select": "Taal selecteren",
@@ -247,6 +270,7 @@
     "it": "Italiaans",
     "ru": "Russisch",
     "nl": "Nederlands",
-    "sv": "Zweeds"
+    "sv": "Zweeds",
+    "kn": "Kannada"
   }
 }
