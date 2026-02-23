@@ -602,6 +602,15 @@ export default function Assistant() {
                   </div>
                 )}
                 <div ref={messagesEndRef} />
+                {showScrollButton && (
+                  <Button
+                    onClick={scrollToBottom}
+                    size="icon"
+                    className="sticky bottom-2 left-1/2 -translate-x-1/2 rounded-full h-9 w-9 shadow-lg opacity-90 hover:opacity-100 z-10"
+                  >
+                    <ArrowDown size={16} />
+                  </Button>
+                )}
               </div>
 
               {/* Input Area */}
