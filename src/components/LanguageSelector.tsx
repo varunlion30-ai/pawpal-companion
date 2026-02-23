@@ -1,6 +1,7 @@
+import { useState, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Globe } from 'lucide-react';
-import {
+import { Globe, ArrowDown } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
