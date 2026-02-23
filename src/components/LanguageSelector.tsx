@@ -1,5 +1,7 @@
+import { useState, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Globe } from 'lucide-react';
+import { Globe, ArrowDown } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,6 +39,15 @@ export function LanguageSelector() {
     localStorage.setItem('pawpal-language', lng);
   };
 
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [showScroll, setShowScroll] = useState(false);
+
+  const handleScroll = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    setShowScroll(el.scrollHeight - el.scrollTop - el.clientHeight > 40);
+  }, []);
+
   const currentLang = languages.find((l) => l.code === i18n.language) || languages[0];
 
   return (
@@ -48,7 +59,7 @@ export function LanguageSelector() {
           <span className="sm:hidden">{currentLang.flag}</span>
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end">
+      <DropdownMenuContent align="end" className="max-h-64 overflow-y-auto relative" ref={scrollRef} onScroll={handleScroll}>
         {languages.map((lang) => (
           <DropdownMenuItem
             key={lang.code}
@@ -59,6 +70,24 @@ export function LanguageSelector() {
             {lang.name}
           </DropdownMenuItem>
         ))}
+        <AnimatePresence>
+          {showScroll && (
+            <motion.div
+              initial={{ opacity: 0, scale: 0.8 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.8 }}
+              transition={{ duration: 0.2 }}
+              className="sticky bottom-1 flex justify-center"
+            >
+              <button
+                onClick={() => scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' })}
+                className="rounded-full h-7 w-7 bg-primary text-primary-foreground flex items-center justify-center shadow-lg opacity-90 hover:opacity-100"
+              >
+                <ArrowDown size={14} />
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </DropdownMenuContent>
     </DropdownMenu>
   );

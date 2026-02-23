@@ -1,4 +1,4 @@
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
@@ -13,7 +13,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { PawIcon } from "@/components/icons/PawIcon";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
-import { Plus, Heart, Edit2, Trash2, ChevronRight, Smile, Frown, Meh, AlertCircle, Zap, Moon, Upload, ImageIcon, X } from "lucide-react";
+import { Plus, Heart, Edit2, Trash2, ChevronRight, Smile, Frown, Meh, AlertCircle, Zap, Moon, Upload, ImageIcon, X, ArrowUp } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import { format } from "date-fns";
 
 interface Pet {
@@ -298,6 +299,16 @@ export default function Pets() {
     );
   };
 
+  const [showScrollTop, setShowScrollTop] = useState(false);
+
+  useEffect(() => {
+    const handleWindowScroll = () => {
+      setShowScrollTop(window.scrollY > 300);
+    };
+    window.addEventListener('scroll', handleWindowScroll);
+    return () => window.removeEventListener('scroll', handleWindowScroll);
+  }, []);
+
   if (loading || !user) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
@@ -310,7 +321,7 @@ export default function Pets() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background relative">
       <Navbar />
 
       <main className="container py-8">
@@ -393,7 +404,7 @@ export default function Pets() {
                           <SelectTrigger>
                             <SelectValue placeholder={t('pets.breed')} />
                           </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent className="max-h-56">
                             {breedOptions[species].map((b) => (
                               <SelectItem key={b} value={b}>{b}</SelectItem>
                             ))}
@@ -717,6 +728,26 @@ export default function Pets() {
           </DialogContent>
         </Dialog>
       </main>
+
+      <AnimatePresence>
+        {showScrollTop && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.8, y: 10 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="fixed bottom-6 right-6 z-50"
+          >
+            <Button
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              size="icon"
+              className="rounded-full h-10 w-10 shadow-lg opacity-90 hover:opacity-100"
+            >
+              <ArrowUp size={18} />
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
