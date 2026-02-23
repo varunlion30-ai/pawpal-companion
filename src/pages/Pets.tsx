@@ -404,7 +404,7 @@ export default function Pets() {
                           <SelectTrigger>
                             <SelectValue placeholder={t('pets.breed')} />
                           </SelectTrigger>
-                          <SelectContent>
+                          <SelectContent className="max-h-56">
                             {breedOptions[species].map((b) => (
                               <SelectItem key={b} value={b}>{b}</SelectItem>
                             ))}
