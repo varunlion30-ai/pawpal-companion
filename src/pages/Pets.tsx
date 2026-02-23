@@ -728,6 +728,26 @@ export default function Pets() {
           </DialogContent>
         </Dialog>
       </main>
+
+      <AnimatePresence>
+        {showScrollTop && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.8, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.8, y: 10 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            className="fixed bottom-6 right-6 z-50"
+          >
+            <Button
+              onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+              size="icon"
+              className="rounded-full h-10 w-10 shadow-lg opacity-90 hover:opacity-100"
+            >
+              <ArrowUp size={18} />
+            </Button>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
