@@ -32,6 +32,7 @@ import {
   ZoomOut,
   Menu,
   Eraser,
+  ArrowDown,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
