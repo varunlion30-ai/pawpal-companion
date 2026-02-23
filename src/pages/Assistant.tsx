@@ -31,7 +31,8 @@ import {
   ZoomIn,
   ZoomOut,
   Menu,
-  Eraser,
+  Maximize2,
+  Minimize2,
   ArrowDown,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -210,6 +211,7 @@ export default function Assistant() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
   const [fontSize, setFontSize] = useState(14);
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
@@ -367,10 +369,10 @@ export default function Assistant() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      <Navbar />
+    <div className={cn("bg-background flex flex-col", isFullscreen ? "fixed inset-0 z-50" : "min-h-screen")}>
+      {!isFullscreen && <Navbar />}
 
-      <main className="flex-1 container py-6 flex gap-4 max-h-[calc(100vh-4rem)]">
+      <main className={cn("flex-1 flex gap-4", isFullscreen ? "p-4 max-h-screen" : "container py-6 max-h-[calc(100vh-4rem)]")}>
         {/* Desktop Sidebar Toggle Button */}
         <Button
           variant="ghost"
@@ -447,32 +449,6 @@ export default function Assistant() {
                 conversationTitle={getCurrentConversationTitle()}
               />
 
-              {/* Clear Chat */}
-              {messages.length > 0 && currentConversationId && (
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="outline" size="sm">
-                      <Eraser size={14} />
-                      {t("assistant.clear")}
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>{t("assistant.clearConversation")}</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        {t("assistant.clearDescription")}
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-                      <AlertDialogAction onClick={() => clearConversation(currentConversationId)}>
-                        {t("assistant.clearMessages")}
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              )}
-
               {/* Zoom Controls */}
               <div className="hidden sm:flex items-center gap-1 border rounded-lg p-1">
                 <Button
@@ -495,6 +471,16 @@ export default function Assistant() {
                   <ZoomIn size={14} />
                 </Button>
               </div>
+
+              {/* Fullscreen / Minimize */}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                onClick={() => setIsFullscreen(!isFullscreen)}
+              >
+                {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+              </Button>
 
               <Button
                 onClick={startNewConversation}
