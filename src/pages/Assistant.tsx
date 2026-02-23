@@ -35,6 +35,7 @@ import {
   ArrowDown,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -602,15 +603,25 @@ export default function Assistant() {
                   </div>
                 )}
                 <div ref={messagesEndRef} />
-                {showScrollButton && (
-                  <Button
-                    onClick={scrollToBottom}
-                    size="icon"
-                    className="sticky bottom-2 left-1/2 -translate-x-1/2 rounded-full h-9 w-9 shadow-lg opacity-90 hover:opacity-100 z-10"
-                  >
-                    <ArrowDown size={16} />
-                  </Button>
-                )}
+                <AnimatePresence>
+                  {showScrollButton && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.8, y: 10 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.8, y: 10 }}
+                      transition={{ duration: 0.2, ease: "easeOut" }}
+                      className="sticky bottom-2 flex justify-center z-10"
+                    >
+                      <Button
+                        onClick={scrollToBottom}
+                        size="icon"
+                        className="rounded-full h-9 w-9 shadow-lg opacity-90 hover:opacity-100"
+                      >
+                        <ArrowDown size={16} />
+                      </Button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
 
               {/* Input Area */}
