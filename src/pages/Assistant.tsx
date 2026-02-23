@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { useAuth } from "@/hooks/useAuth";
@@ -32,6 +32,7 @@ import {
   ZoomOut,
   Menu,
   Eraser,
+  ArrowDown,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -210,6 +211,8 @@ export default function Assistant() {
   const [fontSize, setFontSize] = useState(14);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
+  const [showScrollButton, setShowScrollButton] = useState(false);
 
   const handleZoomIn = () => setFontSize(prev => Math.min(prev + 2, 24));
   const handleZoomOut = () => setFontSize(prev => Math.max(prev - 2, 10));
@@ -223,6 +226,17 @@ export default function Assistant() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  const handleScroll = useCallback(() => {
+    const container = chatContainerRef.current;
+    if (!container) return;
+    const { scrollTop, scrollHeight, clientHeight } = container;
+    setShowScrollButton(scrollHeight - scrollTop - clientHeight > 100);
+  }, []);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
 
   const streamChat = async (userMessages: Message[], conversationId: string) => {
     const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/pet-assistant`;
@@ -506,7 +520,7 @@ export default function Assistant() {
           <Card className="flex-1 flex flex-col min-h-0 overflow-hidden">
             <CardContent className="flex-1 flex flex-col p-4 overflow-hidden">
               {/* Messages */}
-              <div className="flex-1 overflow-y-auto space-y-4 pr-2">
+              <div className="flex-1 overflow-y-auto space-y-4 pr-2 relative" ref={chatContainerRef} onScroll={handleScroll}>
                 {messages.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-center py-8">
                     <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-4">
@@ -588,6 +602,15 @@ export default function Assistant() {
                   </div>
                 )}
                 <div ref={messagesEndRef} />
+                {showScrollButton && (
+                  <Button
+                    onClick={scrollToBottom}
+                    size="icon"
+                    className="sticky bottom-2 left-1/2 -translate-x-1/2 rounded-full h-9 w-9 shadow-lg opacity-90 hover:opacity-100 z-10"
+                  >
+                    <ArrowDown size={16} />
+                  </Button>
+                )}
               </div>
 
               {/* Input Area */}
