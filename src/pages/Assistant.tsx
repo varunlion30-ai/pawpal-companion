@@ -449,32 +449,6 @@ export default function Assistant() {
                 conversationTitle={getCurrentConversationTitle()}
               />
 
-              {/* Clear Chat */}
-              {messages.length > 0 && currentConversationId && (
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="outline" size="sm">
-                      <Eraser size={14} />
-                      {t("assistant.clear")}
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>{t("assistant.clearConversation")}</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        {t("assistant.clearDescription")}
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
-                      <AlertDialogAction onClick={() => clearConversation(currentConversationId)}>
-                        {t("assistant.clearMessages")}
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              )}
-
               {/* Zoom Controls */}
               <div className="hidden sm:flex items-center gap-1 border rounded-lg p-1">
                 <Button
@@ -497,6 +471,16 @@ export default function Assistant() {
                   <ZoomIn size={14} />
                 </Button>
               </div>
+
+              {/* Fullscreen / Minimize */}
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8"
+                onClick={() => setIsFullscreen(!isFullscreen)}
+              >
+                {isFullscreen ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
+              </Button>
 
               <Button
                 onClick={startNewConversation}
