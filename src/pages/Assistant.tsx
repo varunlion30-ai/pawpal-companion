@@ -369,10 +369,10 @@ export default function Assistant() {
   }
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      <Navbar />
+    <div className={cn("bg-background flex flex-col", isFullscreen ? "fixed inset-0 z-50" : "min-h-screen")}>
+      {!isFullscreen && <Navbar />}
 
-      <main className="flex-1 container py-6 flex gap-4 max-h-[calc(100vh-4rem)]">
+      <main className={cn("flex-1 flex gap-4", isFullscreen ? "p-4 max-h-screen" : "container py-6 max-h-[calc(100vh-4rem)]")}>
         {/* Desktop Sidebar Toggle Button */}
         <Button
           variant="ghost"
