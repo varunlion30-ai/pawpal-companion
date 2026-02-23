@@ -520,7 +520,7 @@ export default function Assistant() {
           <Card className="flex-1 flex flex-col min-h-0 overflow-hidden">
             <CardContent className="flex-1 flex flex-col p-4 overflow-hidden">
               {/* Messages */}
-              <div className="flex-1 overflow-y-auto space-y-4 pr-2">
+              <div className="flex-1 overflow-y-auto space-y-4 pr-2 relative" ref={chatContainerRef} onScroll={handleScroll}>
                 {messages.length === 0 ? (
                   <div className="h-full flex flex-col items-center justify-center text-center py-8">
                     <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-4">
