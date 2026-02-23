@@ -210,6 +210,8 @@ export default function Assistant() {
   const [fontSize, setFontSize] = useState(14);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
+  const [showScrollButton, setShowScrollButton] = useState(false);
 
   const handleZoomIn = () => setFontSize(prev => Math.min(prev + 2, 24));
   const handleZoomOut = () => setFontSize(prev => Math.max(prev - 2, 10));
