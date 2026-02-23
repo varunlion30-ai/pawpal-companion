@@ -13,7 +13,8 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { PawIcon } from "@/components/icons/PawIcon";
 import { toast } from "sonner";
 import { useTranslation } from "react-i18next";
-import { Plus, Heart, Edit2, Trash2, ChevronRight, Smile, Frown, Meh, AlertCircle, Zap, Moon, Upload, ImageIcon, X } from "lucide-react";
+import { Plus, Heart, Edit2, Trash2, ChevronRight, Smile, Frown, Meh, AlertCircle, Zap, Moon, Upload, ImageIcon, X, ArrowUp } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import { format } from "date-fns";
 
 interface Pet {
