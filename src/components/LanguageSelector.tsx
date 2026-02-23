@@ -38,6 +38,15 @@ export function LanguageSelector() {
     localStorage.setItem('pawpal-language', lng);
   };
 
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [showScroll, setShowScroll] = useState(false);
+
+  const handleScroll = useCallback(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    setShowScroll(el.scrollHeight - el.scrollTop - el.clientHeight > 40);
+  }, []);
+
   const currentLang = languages.find((l) => l.code === i18n.language) || languages[0];
 
   return (
