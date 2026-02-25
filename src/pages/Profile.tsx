@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PawIcon } from "@/components/icons/PawIcon";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 import { ProfilePhotoUpload } from "@/components/ProfilePhotoUpload";
 import { ChangePasswordDialog } from "@/components/ChangePasswordDialog";
 import { ChangeEmailDialog } from "@/components/ChangeEmailDialog";
@@ -42,6 +43,7 @@ interface ProfileData {
 export default function Profile() {
   const { user, loading, signOut } = useAuth();
   const navigate = useNavigate();
+  const { t } = useTranslation();
   const [profileData, setProfileData] = useState<ProfileData>({
     full_name: "",
     location: "",
@@ -50,7 +52,6 @@ export default function Profile() {
   const [saving, setSaving] = useState(false);
   const [dataLoading, setDataLoading] = useState(true);
 
-  // Notification preferences (placeholder for future implementation)
   const [emailNotifications, setEmailNotifications] = useState(true);
   const [reminderNotifications, setReminderNotifications] = useState(true);
   const [mfaEnabled, setMfaEnabled] = useState(false);
@@ -100,7 +101,6 @@ export default function Profile() {
           avatar_url: data.avatar_url || user?.user_metadata?.avatar_url || "",
         });
       } else {
-        // Use user metadata if no profile exists
         setProfileData({
           full_name: user?.user_metadata?.full_name || "",
           location: "",
@@ -119,7 +119,6 @@ export default function Profile() {
 
     setSaving(true);
     try {
-      // Check if profile exists
       const { data: existing } = await supabase
         .from("profiles")
         .select("id")
@@ -127,7 +126,6 @@ export default function Profile() {
         .maybeSingle();
 
       if (existing) {
-        // Update existing profile
         const { error } = await supabase
           .from("profiles")
           .update({
@@ -139,7 +137,6 @@ export default function Profile() {
 
         if (error) throw error;
       } else {
-        // Create new profile
         const { error } = await supabase.from("profiles").insert({
           user_id: user.id,
           full_name: profileData.full_name,
@@ -150,15 +147,14 @@ export default function Profile() {
         if (error) throw error;
       }
 
-      // Also update user metadata
       await supabase.auth.updateUser({
         data: { full_name: profileData.full_name },
       });
 
-      toast.success("Profile updated successfully!");
+      toast.success(t('profile.profileUpdated'));
     } catch (error: any) {
       console.error("Error saving profile:", error);
-      toast.error("Failed to save profile. Please try again.");
+      toast.error(t('profile.failedSave'));
     } finally {
       setSaving(false);
     }
@@ -174,7 +170,7 @@ export default function Profile() {
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
           <PawIcon className="text-primary animate-paw-bounce mx-auto mb-4" size={48} />
-          <p className="text-muted-foreground">Loading your profile...</p>
+          <p className="text-muted-foreground">{t('profile.loadingProfile')}</p>
         </div>
       </div>
     );
@@ -185,28 +181,25 @@ export default function Profile() {
       <Navbar />
 
       <main className="container py-8 max-w-3xl">
-        {/* Page Header */}
         <div className="mb-8">
-          <h1 className="text-3xl font-bold font-quicksand mb-2">Profile Settings</h1>
+          <h1 className="text-3xl font-bold font-quicksand mb-2">{t('profile.title')}</h1>
           <p className="text-muted-foreground">
-            Manage your account settings and preferences
+            {t('profile.manageAccount')}
           </p>
         </div>
 
         <div className="space-y-6">
-          {/* Profile Information */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <User className="text-primary" size={20} />
-                Personal Information
+                {t('profile.personalInfo')}
               </CardTitle>
               <CardDescription>
-                Update your personal details and profile picture
+                {t('profile.updateDetails')}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
-              {/* Avatar Upload */}
               <ProfilePhotoUpload
                 currentUrl={profileData.avatar_url}
                 fallbackText={profileData.full_name?.[0]?.toUpperCase() || user.email?.[0].toUpperCase() || "U"}
@@ -214,15 +207,14 @@ export default function Profile() {
                 onUploadComplete={(url) => setProfileData({ ...profileData, avatar_url: url })}
               />
 
-              {/* Name */}
               <div className="space-y-2">
                 <Label htmlFor="name" className="flex items-center gap-2">
                   <User size={14} />
-                  Full Name
+                  {t('profile.fullName')}
                 </Label>
                 <Input
                   id="name"
-                  placeholder="Your name"
+                  placeholder={t('profile.yourName')}
                   value={profileData.full_name || ""}
                   onChange={(e) =>
                     setProfileData({ ...profileData, full_name: e.target.value })
@@ -230,11 +222,10 @@ export default function Profile() {
                 />
               </div>
 
-              {/* Email */}
               <div className="space-y-2">
                 <Label htmlFor="email" className="flex items-center gap-2">
                   <Mail size={14} />
-                  Email Address
+                  {t('profile.emailAddress')}
                 </Label>
                 <div className="flex gap-2">
                   <Input
@@ -248,15 +239,14 @@ export default function Profile() {
                 </div>
               </div>
 
-              {/* Location */}
               <div className="space-y-2">
                 <Label htmlFor="location" className="flex items-center gap-2">
                   <MapPin size={14} />
-                  Location
+                  {t('profile.location')}
                 </Label>
                 <Input
                   id="location"
-                  placeholder="City, Country"
+                  placeholder={t('profile.cityCountry')}
                   value={profileData.location || ""}
                   onChange={(e) =>
                     setProfileData({ ...profileData, location: e.target.value })
@@ -266,28 +256,27 @@ export default function Profile() {
 
               <Button onClick={handleSaveProfile} disabled={saving} className="w-full sm:w-auto">
                 <Save size={16} />
-                {saving ? "Saving..." : "Save Changes"}
+                {saving ? t('common.saving') : t('profile.saveChanges')}
               </Button>
             </CardContent>
           </Card>
 
-          {/* Notifications */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Bell className="text-mint" size={20} />
-                Notifications
+                {t('profile.notifications')}
               </CardTitle>
               <CardDescription>
-                Manage how you receive updates about your pets
+                {t('profile.manageUpdates')}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <Label>Email Notifications</Label>
+                  <Label>{t('profile.emailNotifications')}</Label>
                   <p className="text-sm text-muted-foreground">
-                    Receive updates and reminders via email
+                    {t('profile.emailNotificationsDesc')}
                   </p>
                 </div>
                 <Switch
@@ -297,9 +286,9 @@ export default function Profile() {
               </div>
               <div className="flex items-center justify-between">
                 <div className="space-y-0.5">
-                  <Label>Reminder Alerts</Label>
+                  <Label>{t('profile.reminderAlerts')}</Label>
                   <p className="text-sm text-muted-foreground">
-                    Get notified about upcoming pet care tasks
+                    {t('profile.reminderAlertsDesc')}
                   </p>
                 </div>
                 <Switch
@@ -308,20 +297,19 @@ export default function Profile() {
                 />
               </div>
               <p className="text-xs text-muted-foreground pt-2">
-                Note: Push notifications are available on the Reminders page!
+                {t('profile.pushNote')}
               </p>
             </CardContent>
           </Card>
 
-          {/* Appearance */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Palette className="text-peach" size={20} />
-                Appearance
+                {t('profile.appearance')}
               </CardTitle>
               <CardDescription>
-                Customize how the app looks
+                {t('profile.customizeAppearance')}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -329,41 +317,40 @@ export default function Profile() {
             </CardContent>
           </Card>
 
-          {/* Security */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Shield className="text-lavender" size={20} />
-                Security
+                {t('profile.security')}
               </CardTitle>
               <CardDescription>
-                Manage your account security settings
+                {t('profile.securityDesc')}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex items-center justify-between p-4 rounded-xl bg-muted/50">
                 <div>
-                  <p className="font-medium">Password</p>
+                  <p className="font-medium">{t('profile.password')}</p>
                   <p className="text-sm text-muted-foreground">
-                    Update your password to keep your account secure
+                    {t('profile.passwordDesc')}
                   </p>
                 </div>
                 <ChangePasswordDialog />
               </div>
               <div className="flex items-center justify-between p-4 rounded-xl bg-muted/50">
                 <div>
-                  <p className="font-medium">Two-Factor Authentication</p>
+                  <p className="font-medium">{t('profile.twoFactor')}</p>
                   <p className="text-sm text-muted-foreground">
-                    Add an extra layer of security with 2FA
+                    {t('profile.twoFactorDesc')}
                   </p>
                 </div>
                 <TwoFactorSetup isEnabled={mfaEnabled} onStatusChange={checkMfaStatus} />
               </div>
               <div className="flex items-center justify-between p-4 rounded-xl bg-muted/50">
                 <div>
-                  <p className="font-medium">Active Sessions</p>
+                  <p className="font-medium">{t('profile.sessions')}</p>
                   <p className="text-sm text-muted-foreground">
-                    View and manage your active login sessions
+                    {t('profile.activeSessionsDesc')}
                   </p>
                 </div>
                 <SessionManagement />
@@ -372,10 +359,10 @@ export default function Profile() {
                 <div>
                   <p className="font-medium flex items-center gap-2">
                     <Fingerprint size={16} />
-                    Biometric Authentication
+                    {t('profile.biometric')}
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    Use fingerprint or face recognition for quick login
+                    {t('profile.biometricDesc')}
                   </p>
                 </div>
                 <BiometricAuth userId={user.id} />
@@ -384,10 +371,10 @@ export default function Profile() {
                 <div>
                   <p className="font-medium flex items-center gap-2">
                     <History size={16} />
-                    Login Activity
+                    {t('profile.loginActivity')}
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    View recent sign-in attempts and locations
+                    {t('profile.loginActivityDesc')}
                   </p>
                 </div>
                 <LoginActivityLog />
@@ -395,36 +382,35 @@ export default function Profile() {
             </CardContent>
           </Card>
 
-          {/* Danger Zone */}
           <Card className="border-destructive/50">
             <CardHeader>
               <CardTitle className="flex items-center gap-2 text-destructive">
                 <Trash2 size={20} />
-                Danger Zone
+                {t('profile.dangerZone')}
               </CardTitle>
               <CardDescription>
-                Irreversible actions for your account
+                {t('profile.dangerZoneDesc')}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl bg-destructive/5">
                 <div>
-                  <p className="font-medium">Sign Out</p>
+                  <p className="font-medium">{t('common.signOut')}</p>
                   <p className="text-sm text-muted-foreground">
-                    Sign out of your account on this device
+                    {t('profile.signOutDesc')}
                   </p>
                 </div>
                 <Button variant="outline" onClick={handleSignOut}>
                   <LogOut size={16} />
-                  Sign Out
+                  {t('common.signOut')}
                 </Button>
               </div>
 
               <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl bg-destructive/5">
                 <div>
-                  <p className="font-medium text-destructive">Delete Account</p>
+                  <p className="font-medium text-destructive">{t('profile.deleteAccount')}</p>
                   <p className="text-sm text-muted-foreground">
-                    Permanently delete your account and all data
+                    {t('profile.deleteAccountDesc')}
                   </p>
                 </div>
                 <DeleteAccountDialog />

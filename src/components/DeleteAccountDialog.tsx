@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +18,7 @@ import { toast } from "sonner";
 import { Trash2, Loader2, AlertTriangle } from "lucide-react";
 
 export function DeleteAccountDialog() {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [confirmation, setConfirmation] = useState("");
   const [loading, setLoading] = useState(false);
@@ -24,7 +26,7 @@ export function DeleteAccountDialog() {
 
   const handleDeleteAccount = async () => {
     if (confirmation !== "DELETE") {
-      toast.error("Please type DELETE to confirm");
+      toast.error(t('deleteAccount.typeConfirm'));
       return;
     }
 
@@ -33,7 +35,7 @@ export function DeleteAccountDialog() {
       const { data: { session } } = await supabase.auth.getSession();
       
       if (!session) {
-        toast.error("You must be logged in to delete your account");
+        toast.error(t('deleteAccount.mustBeLoggedIn'));
         return;
       }
 
@@ -44,15 +46,15 @@ export function DeleteAccountDialog() {
       });
 
       if (response.error) {
-        throw new Error(response.error.message || "Failed to delete account");
+        throw new Error(response.error.message || t('deleteAccount.failedDelete'));
       }
 
-      toast.success("Your account has been deleted");
+      toast.success(t('deleteAccount.success'));
       await supabase.auth.signOut();
       navigate("/");
     } catch (error: any) {
       console.error("Error deleting account:", error);
-      toast.error(error.message || "Failed to delete account. Please try again.");
+      toast.error(error.message || t('deleteAccount.failedDelete'));
     } finally {
       setLoading(false);
     }
@@ -63,38 +65,38 @@ export function DeleteAccountDialog() {
       <AlertDialogTrigger asChild>
         <Button variant="destructive">
           <Trash2 size={16} />
-          Delete Account
+          {t('deleteAccount.button')}
         </Button>
       </AlertDialogTrigger>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle className="flex items-center gap-2 text-destructive">
             <AlertTriangle size={20} />
-            Delete Your Account?
+            {t('deleteAccount.title')}
           </AlertDialogTitle>
           <AlertDialogDescription className="space-y-3">
             <p>
-              This action is <strong>permanent and cannot be undone</strong>. 
-              All your data will be permanently deleted, including:
+              {t('deleteAccount.warning')}{' '}
+              {t('deleteAccount.dataDeleted')}
             </p>
             <ul className="list-disc list-inside text-sm space-y-1">
-              <li>Your profile and settings</li>
-              <li>All your pets and their information</li>
-              <li>Health records and weight logs</li>
-              <li>Reminders and nutrition logs</li>
-              <li>AI conversation history</li>
-              <li>All uploaded photos</li>
+              <li>{t('deleteAccount.profileSettings')}</li>
+              <li>{t('deleteAccount.allPets')}</li>
+              <li>{t('deleteAccount.healthRecords')}</li>
+              <li>{t('deleteAccount.remindersNutrition')}</li>
+              <li>{t('deleteAccount.aiHistory')}</li>
+              <li>{t('deleteAccount.uploadedPhotos')}</li>
             </ul>
           </AlertDialogDescription>
         </AlertDialogHeader>
 
         <div className="space-y-2 py-4">
           <Label htmlFor="confirm-delete" className="text-sm font-medium">
-            Type <span className="font-bold text-destructive">DELETE</span> to confirm:
+            {t('deleteAccount.typeDelete').replace('<strong>', '').replace('</strong>', '')}
           </Label>
           <Input
             id="confirm-delete"
-            placeholder="Type DELETE here"
+            placeholder={t('deleteAccount.typePlaceholder')}
             value={confirmation}
             onChange={(e) => setConfirmation(e.target.value)}
             className="border-destructive/50 focus:border-destructive"
@@ -110,7 +112,7 @@ export function DeleteAccountDialog() {
             }}
             disabled={loading}
           >
-            Cancel
+            {t('common.cancel')}
           </Button>
           <Button
             variant="destructive"
@@ -120,12 +122,12 @@ export function DeleteAccountDialog() {
             {loading ? (
               <>
                 <Loader2 className="animate-spin" size={16} />
-                Deleting...
+                {t('deleteAccount.deleting')}
               </>
             ) : (
               <>
                 <Trash2 size={16} />
-                Permanently Delete
+                {t('deleteAccount.permanentlyDelete')}
               </>
             )}
           </Button>

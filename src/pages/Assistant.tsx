@@ -338,7 +338,7 @@ export default function Assistant() {
         ...prev,
         {
           role: "assistant",
-          content: "I'm sorry, I had trouble processing your request. Please try again! 🐾",
+          content: t("assistant.errorMessage"),
         },
       ]);
     } finally {
@@ -362,7 +362,7 @@ export default function Assistant() {
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="text-center">
           <PawIcon className="text-primary animate-paw-bounce mx-auto mb-4" size={48} />
-          <p className="text-muted-foreground">Loading...</p>
+          <p className="text-muted-foreground">{t('common.loading')}</p>
         </div>
       </div>
     );
@@ -617,7 +617,7 @@ export default function Assistant() {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   onKeyDown={handleKeyDown}
-                  placeholder="Ask about pet care, diet, behavior..."
+                  placeholder={t("assistant.placeholder")}
                   className="min-h-[48px] max-h-[120px] resize-none"
                   disabled={isLoading}
                 />
