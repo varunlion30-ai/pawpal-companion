@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,7 +19,6 @@ import { z } from "zod";
 const emailSchema = z.string().email("Please enter a valid email address");
 
 export function ChangeEmailDialog({ currentEmail }: { currentEmail: string }) {
-  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [newEmail, setNewEmail] = useState("");
   const [loading, setLoading] = useState(false);
@@ -40,7 +38,7 @@ export function ChangeEmailDialog({ currentEmail }: { currentEmail: string }) {
     }
 
     if (newEmail === currentEmail) {
-      setError(t('changeEmail.differentEmail'));
+      setError("New email must be different from current email");
       return;
     }
 
@@ -52,11 +50,11 @@ export function ChangeEmailDialog({ currentEmail }: { currentEmail: string }) {
 
       if (error) throw error;
 
-      toast.success(t('changeEmail.success'));
+      toast.success("Confirmation email sent to your new address. Please check your inbox.");
       setOpen(false);
       setNewEmail("");
     } catch (error: any) {
-      toast.error(error.message || t('common.error'));
+      toast.error(error.message || "Failed to update email");
     } finally {
       setLoading(false);
     }
@@ -67,38 +65,38 @@ export function ChangeEmailDialog({ currentEmail }: { currentEmail: string }) {
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
           <Mail size={14} />
-          {t('changeEmail.button')}
+          Change Email
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t('changeEmail.title')}</DialogTitle>
+          <DialogTitle>Change Email Address</DialogTitle>
           <DialogDescription>
-            {t('changeEmail.description')}
+            A confirmation link will be sent to your new email address.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label>{t('changeEmail.currentEmail')}</Label>
+            <Label>Current Email</Label>
             <Input value={currentEmail} disabled className="bg-muted" />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="new-email">{t('changeEmail.newEmail')}</Label>
+            <Label htmlFor="new-email">New Email</Label>
             <Input
               id="new-email"
               type="email"
               value={newEmail}
               onChange={(e) => setNewEmail(e.target.value)}
-              placeholder={t('changeEmail.placeholder')}
+              placeholder="Enter new email address"
             />
             {error && <p className="text-xs text-destructive">{error}</p>}
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-              {t('common.cancel')}
+              Cancel
             </Button>
             <Button type="submit" disabled={loading}>
-              {loading ? t('changeEmail.sending') : t('changeEmail.sendConfirmation')}
+              {loading ? "Sending..." : "Send Confirmation"}
             </Button>
           </DialogFooter>
         </form>

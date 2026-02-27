@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useTranslation } from "react-i18next";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,7 +25,6 @@ const passwordSchema = z.object({
 });
 
 export function ChangePasswordDialog() {
-  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -61,12 +59,12 @@ export function ChangePasswordDialog() {
 
       if (error) throw error;
 
-      toast.success(t('changePassword.success'));
+      toast.success("Password updated successfully!");
       setOpen(false);
       setNewPassword("");
       setConfirmPassword("");
     } catch (error: any) {
-      toast.error(error.message || t('common.error'));
+      toast.error(error.message || "Failed to update password");
     } finally {
       setLoading(false);
     }
@@ -77,26 +75,26 @@ export function ChangePasswordDialog() {
       <DialogTrigger asChild>
         <Button variant="outline">
           <Lock size={16} />
-          {t('changePassword.button')}
+          Change Password
         </Button>
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{t('changePassword.title')}</DialogTitle>
+          <DialogTitle>Change Password</DialogTitle>
           <DialogDescription>
-            {t('changePassword.description')}
+            Enter your new password below.
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label htmlFor="new-password">{t('changePassword.newPassword')}</Label>
+            <Label htmlFor="new-password">New Password</Label>
             <div className="relative">
               <Input
                 id="new-password"
                 type={showPassword ? "text" : "password"}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                placeholder={t('changePassword.placeholder')}
+                placeholder="Enter new password"
                 className="pr-10"
               />
               <button
@@ -112,13 +110,13 @@ export function ChangePasswordDialog() {
             )}
           </div>
           <div className="space-y-2">
-            <Label htmlFor="confirm-password">{t('changePassword.confirmPassword')}</Label>
+            <Label htmlFor="confirm-password">Confirm Password</Label>
             <Input
               id="confirm-password"
               type={showPassword ? "text" : "password"}
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder={t('changePassword.confirmPlaceholder')}
+              placeholder="Confirm new password"
             />
             {errors.confirmPassword && (
               <p className="text-xs text-destructive">{errors.confirmPassword}</p>
@@ -126,10 +124,10 @@ export function ChangePasswordDialog() {
           </div>
           <DialogFooter>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
-              {t('common.cancel')}
+              Cancel
             </Button>
             <Button type="submit" disabled={loading}>
-              {loading ? t('changePassword.updating') : t('changePassword.updatePassword')}
+              {loading ? "Updating..." : "Update Password"}
             </Button>
           </DialogFooter>
         </form>
