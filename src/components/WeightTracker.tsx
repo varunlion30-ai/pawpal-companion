@@ -26,7 +26,7 @@ interface WeightLog {
   weight_kg: number;
   height_cm: number | null;
   bmi: number | null;
-  body_condition_score: number | null;
+  body_condition_score?: number | null;
   log_date: string;
   notes: string | null;
 }
