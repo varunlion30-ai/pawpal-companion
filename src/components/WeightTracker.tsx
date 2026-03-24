@@ -6,10 +6,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Scale, Plus, TrendingUp, TrendingDown, Minus, Trash2 } from "lucide-react";
-import { format, subMonths } from "date-fns";
+import { Slider } from "@/components/ui/slider";
+import { Progress } from "@/components/ui/progress";
+import { Scale, Plus, TrendingUp, TrendingDown, Minus, Trash2, Info } from "lucide-react";
+import { format } from "date-fns";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from "recharts";
 import { toast } from "sonner";
+import { useTranslation } from "react-i18next";
 
 interface Pet {
   id: string;
@@ -23,6 +26,7 @@ interface WeightLog {
   weight_kg: number;
   height_cm: number | null;
   bmi: number | null;
+  body_condition_score: number | null;
   log_date: string;
   notes: string | null;
 }
@@ -31,22 +35,85 @@ interface WeightTrackerProps {
   pets: Pet[];
 }
 
-// BMI reference ranges for pets (simplified)
+// Species-specific BCS descriptions (1-9 scale)
+const getBCSInfo = (score: number, species: string) => {
+  const descriptions: Record<string, Record<number, { label: string; descKey: string; color: string }>> = {
+    dog: {
+      1: { label: "bcs.emaciated", descKey: "bcs.dogDesc1", color: "text-destructive" },
+      2: { label: "bcs.veryThin", descKey: "bcs.dogDesc2", color: "text-destructive" },
+      3: { label: "bcs.thin", descKey: "bcs.dogDesc3", color: "hsl(var(--warning))" },
+      4: { label: "bcs.slightlyThin", descKey: "bcs.dogDesc4", color: "hsl(var(--warning))" },
+      5: { label: "bcs.ideal", descKey: "bcs.dogDesc5", color: "text-green-500" },
+      6: { label: "bcs.slightlyOverweight", descKey: "bcs.dogDesc6", color: "hsl(var(--warning))" },
+      7: { label: "bcs.overweight", descKey: "bcs.dogDesc7", color: "text-orange-500" },
+      8: { label: "bcs.obese", descKey: "bcs.dogDesc8", color: "text-destructive" },
+      9: { label: "bcs.severelyObese", descKey: "bcs.dogDesc9", color: "text-destructive" },
+    },
+    cat: {
+      1: { label: "bcs.emaciated", descKey: "bcs.catDesc1", color: "text-destructive" },
+      2: { label: "bcs.veryThin", descKey: "bcs.catDesc2", color: "text-destructive" },
+      3: { label: "bcs.thin", descKey: "bcs.catDesc3", color: "hsl(var(--warning))" },
+      4: { label: "bcs.slightlyThin", descKey: "bcs.catDesc4", color: "hsl(var(--warning))" },
+      5: { label: "bcs.ideal", descKey: "bcs.catDesc5", color: "text-green-500" },
+      6: { label: "bcs.slightlyOverweight", descKey: "bcs.catDesc6", color: "hsl(var(--warning))" },
+      7: { label: "bcs.overweight", descKey: "bcs.catDesc7", color: "text-orange-500" },
+      8: { label: "bcs.obese", descKey: "bcs.catDesc8", color: "text-destructive" },
+      9: { label: "bcs.severelyObese", descKey: "bcs.catDesc9", color: "text-destructive" },
+    },
+  };
+
+  const speciesDescriptions = descriptions[species] || descriptions.dog;
+  return speciesDescriptions[score] || speciesDescriptions[5];
+};
+
+const getBCSColor = (score: number): string => {
+  if (score <= 2) return "text-destructive";
+  if (score <= 3) return "text-amber-500";
+  if (score === 4) return "text-yellow-500";
+  if (score === 5) return "text-green-500";
+  if (score === 6) return "text-yellow-500";
+  if (score <= 7) return "text-orange-500";
+  return "text-destructive";
+};
+
+const getBCSProgressColor = (score: number): string => {
+  if (score <= 2) return "bg-destructive";
+  if (score <= 3) return "bg-amber-500";
+  if (score === 4 || score === 6) return "bg-yellow-500";
+  if (score === 5) return "bg-green-500";
+  if (score === 7) return "bg-orange-500";
+  return "bg-destructive";
+};
+
+// Species-specific emoji
+const getSpeciesEmoji = (species: string): string => {
+  const emojis: Record<string, string> = {
+    dog: "🐕",
+    cat: "🐱",
+    bird: "🐦",
+    fish: "🐠",
+    rabbit: "🐰",
+    hamster: "🐹",
+  };
+  return emojis[species] || "🐾";
+};
+
+// BMI reference ranges for pets
 const getBMIStatus = (bmi: number, species: string) => {
   if (species === "cat") {
-    if (bmi < 18) return { status: "Underweight", color: "text-amber-500" };
-    if (bmi <= 25) return { status: "Ideal", color: "text-green-500" };
-    if (bmi <= 30) return { status: "Overweight", color: "text-orange-500" };
-    return { status: "Obese", color: "text-red-500" };
+    if (bmi < 18) return { statusKey: "bcs.underweight", color: "text-amber-500" };
+    if (bmi <= 25) return { statusKey: "bcs.idealBMI", color: "text-green-500" };
+    if (bmi <= 30) return { statusKey: "bcs.overweightBMI", color: "text-orange-500" };
+    return { statusKey: "bcs.obeseBMI", color: "text-destructive" };
   }
-  // Dogs and others
-  if (bmi < 15) return { status: "Underweight", color: "text-amber-500" };
-  if (bmi <= 24) return { status: "Ideal", color: "text-green-500" };
-  if (bmi <= 30) return { status: "Overweight", color: "text-orange-500" };
-  return { status: "Obese", color: "text-red-500" };
+  if (bmi < 15) return { statusKey: "bcs.underweight", color: "text-amber-500" };
+  if (bmi <= 24) return { statusKey: "bcs.idealBMI", color: "text-green-500" };
+  if (bmi <= 30) return { statusKey: "bcs.overweightBMI", color: "text-orange-500" };
+  return { statusKey: "bcs.obeseBMI", color: "text-destructive" };
 };
 
 export function WeightTracker({ pets }: WeightTrackerProps) {
+  const { t } = useTranslation();
   const [weightLogs, setWeightLogs] = useState<WeightLog[]>([]);
   const [selectedPet, setSelectedPet] = useState<string>(pets[0]?.id || "");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -55,6 +122,7 @@ export function WeightTracker({ pets }: WeightTrackerProps) {
   // Form state
   const [weight, setWeight] = useState("");
   const [height, setHeight] = useState("");
+  const [bcs, setBcs] = useState<number>(5);
   const [logDate, setLogDate] = useState(format(new Date(), "yyyy-MM-dd"));
   const [notes, setNotes] = useState("");
 
@@ -77,21 +145,20 @@ export function WeightTracker({ pets }: WeightTrackerProps) {
       setWeightLogs(data || []);
     } catch (error) {
       console.error("Error fetching weight logs:", error);
-      toast.error("Failed to load weight data");
+      toast.error(t("weightTracker.failedLoad"));
     } finally {
       setLoading(false);
     }
   };
 
   const calculateBMI = (weightKg: number, heightCm: number): number => {
-    // Simplified pet BMI: weight(kg) / (height(cm)/100)^2
     const heightM = heightCm / 100;
     return Math.round((weightKg / (heightM * heightM)) * 10) / 10;
   };
 
   const handleSubmit = async () => {
     if (!weight || !selectedPet) {
-      toast.error("Please enter weight and select a pet");
+      toast.error(t("weightTracker.enterWeightError"));
       return;
     }
 
@@ -105,33 +172,35 @@ export function WeightTracker({ pets }: WeightTrackerProps) {
         weight_kg: weightKg,
         height_cm: heightCm,
         bmi,
+        body_condition_score: bcs,
         log_date: logDate,
         notes: notes || null,
       });
 
       if (error) throw error;
-      toast.success("Weight logged!");
+      toast.success(t("weightTracker.weightLogged"));
       setDialogOpen(false);
       setWeight("");
       setHeight("");
+      setBcs(5);
       setNotes("");
       fetchWeightLogs();
     } catch (error) {
       console.error("Error saving weight:", error);
-      toast.error("Failed to save weight");
+      toast.error(t("weightTracker.failedSave"));
     }
   };
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this weight entry?")) return;
+    if (!confirm(t("weightTracker.deleteConfirm"))) return;
     
     try {
       const { error } = await supabase.from("weight_logs").delete().eq("id", id);
       if (error) throw error;
-      toast.success("Entry deleted");
+      toast.success(t("weightTracker.entryDeleted"));
       fetchWeightLogs();
     } catch (error) {
-      toast.error("Failed to delete");
+      toast.error(t("weightTracker.failedDelete"));
     }
   };
 
@@ -146,32 +215,34 @@ export function WeightTracker({ pets }: WeightTrackerProps) {
     date: format(new Date(log.log_date), "MMM d"),
     weight: log.weight_kg,
     bmi: log.bmi,
+    bcs: log.body_condition_score,
   }));
 
-  // Get average weight for reference line
   const avgWeight = weightLogs.length > 0 
     ? Math.round((weightLogs.reduce((sum, log) => sum + log.weight_kg, 0) / weightLogs.length) * 10) / 10
     : 0;
 
-  if (pets.length === 0) {
-    return null;
-  }
+  const speciesEmoji = currentPet ? getSpeciesEmoji(currentPet.species) : "🐾";
+
+  if (pets.length === 0) return null;
 
   return (
     <Card>
       <CardHeader className="flex flex-row items-center justify-between pb-2">
         <CardTitle className="text-lg font-quicksand flex items-center gap-2">
           <Scale className="text-primary" size={20} />
-          Weight Tracker
+          {t("weightTracker.title")}
         </CardTitle>
         <div className="flex gap-2">
           <Select value={selectedPet} onValueChange={setSelectedPet}>
             <SelectTrigger className="w-[140px]">
-              <SelectValue placeholder="Select pet" />
+              <SelectValue placeholder={t("weightTracker.selectPet")} />
             </SelectTrigger>
             <SelectContent>
               {pets.map(pet => (
-                <SelectItem key={pet.id} value={pet.id}>{pet.name}</SelectItem>
+                <SelectItem key={pet.id} value={pet.id}>
+                  {getSpeciesEmoji(pet.species)} {pet.name}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -179,30 +250,32 @@ export function WeightTracker({ pets }: WeightTrackerProps) {
             <DialogTrigger asChild>
               <Button size="sm" variant="hero">
                 <Plus size={16} />
-                Log Weight
+                {t("weightTracker.logWeight")}
               </Button>
             </DialogTrigger>
             <DialogContent className="max-w-sm">
               <DialogHeader>
-                <DialogTitle>Log Weight</DialogTitle>
+                <DialogTitle>{t("weightTracker.logWeight")} {speciesEmoji}</DialogTitle>
               </DialogHeader>
               <div className="space-y-4 mt-4">
                 <div>
-                  <Label>Pet</Label>
+                  <Label>{t("weightTracker.pet")}</Label>
                   <Select value={selectedPet} onValueChange={setSelectedPet}>
                     <SelectTrigger>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
                       {pets.map(pet => (
-                        <SelectItem key={pet.id} value={pet.id}>{pet.name}</SelectItem>
+                        <SelectItem key={pet.id} value={pet.id}>
+                          {getSpeciesEmoji(pet.species)} {pet.name}
+                        </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label>Weight (kg) *</Label>
+                    <Label>{t("weightTracker.weightKg")} *</Label>
                     <Input
                       type="number"
                       step="0.1"
@@ -212,7 +285,7 @@ export function WeightTracker({ pets }: WeightTrackerProps) {
                     />
                   </div>
                   <div>
-                    <Label>Height (cm)</Label>
+                    <Label>{t("weightTracker.heightCm")}</Label>
                     <Input
                       type="number"
                       placeholder="45"
@@ -221,8 +294,40 @@ export function WeightTracker({ pets }: WeightTrackerProps) {
                     />
                   </div>
                 </div>
+
+                {/* Body Condition Score */}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2">
+                    <Label>{t("bcs.title")}</Label>
+                    <span className={`text-sm font-bold ${getBCSColor(bcs)}`}>
+                      {bcs}/9
+                    </span>
+                  </div>
+                  <Slider
+                    value={[bcs]}
+                    onValueChange={(v) => setBcs(v[0])}
+                    min={1}
+                    max={9}
+                    step={1}
+                    className="w-full"
+                  />
+                  <div className="flex justify-between text-[10px] text-muted-foreground">
+                    <span>{t("bcs.thin")}</span>
+                    <span>{t("bcs.ideal")}</span>
+                    <span>{t("bcs.obese")}</span>
+                  </div>
+                  {currentPet && (
+                    <div className="flex items-start gap-2 p-2 bg-muted/50 rounded-lg">
+                      <Info size={14} className="text-muted-foreground mt-0.5 shrink-0" />
+                      <p className="text-xs text-muted-foreground">
+                        {t(getBCSInfo(bcs, currentPet.species).descKey)}
+                      </p>
+                    </div>
+                  )}
+                </div>
+
                 <div>
-                  <Label>Date</Label>
+                  <Label>{t("weightTracker.date")}</Label>
                   <Input
                     type="date"
                     value={logDate}
@@ -230,15 +335,15 @@ export function WeightTracker({ pets }: WeightTrackerProps) {
                   />
                 </div>
                 <div>
-                  <Label>Notes</Label>
+                  <Label>{t("weightTracker.notes")}</Label>
                   <Input
-                    placeholder="Any observations..."
+                    placeholder={t("weightTracker.notesPlaceholder")}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
                   />
                 </div>
                 <Button onClick={handleSubmit} className="w-full">
-                  Save Weight
+                  {t("weightTracker.saveWeight")}
                 </Button>
               </div>
             </DialogContent>
@@ -247,16 +352,16 @@ export function WeightTracker({ pets }: WeightTrackerProps) {
       </CardHeader>
       <CardContent>
         {/* Stats Row */}
-        <div className="grid grid-cols-3 gap-4 mb-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
           <div className="text-center p-3 bg-muted/50 rounded-lg">
             <p className="text-2xl font-bold text-foreground">
               {latestLog ? `${latestLog.weight_kg} kg` : "—"}
             </p>
-            <p className="text-xs text-muted-foreground">Current Weight</p>
+            <p className="text-xs text-muted-foreground">{t("weightTracker.currentWeight")}</p>
           </div>
           <div className="text-center p-3 bg-muted/50 rounded-lg">
             <div className="flex items-center justify-center gap-1">
-              {weightChange !== null && (
+              {weightChange !== null ? (
                 <>
                   {weightChange > 0 ? (
                     <TrendingUp className="text-orange-500" size={18} />
@@ -271,10 +376,11 @@ export function WeightTracker({ pets }: WeightTrackerProps) {
                     {weightChange > 0 ? "+" : ""}{weightChange} kg
                   </span>
                 </>
+              ) : (
+                <span className="text-lg font-bold text-muted-foreground">—</span>
               )}
-              {weightChange === null && <span className="text-lg font-bold text-muted-foreground">—</span>}
             </div>
-            <p className="text-xs text-muted-foreground">Change</p>
+            <p className="text-xs text-muted-foreground">{t("weightTracker.change")}</p>
           </div>
           <div className="text-center p-3 bg-muted/50 rounded-lg">
             {latestLog?.bmi && currentPet ? (
@@ -283,13 +389,31 @@ export function WeightTracker({ pets }: WeightTrackerProps) {
                   {latestLog.bmi}
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  {getBMIStatus(latestLog.bmi, currentPet.species).status}
+                  {t(getBMIStatus(latestLog.bmi, currentPet.species).statusKey)}
                 </p>
               </>
             ) : (
               <>
                 <p className="text-lg font-bold text-muted-foreground">—</p>
-                <p className="text-xs text-muted-foreground">BMI (needs height)</p>
+                <p className="text-xs text-muted-foreground">{t("weightTracker.bmiNeedsHeight")}</p>
+              </>
+            )}
+          </div>
+          {/* BCS Card */}
+          <div className="text-center p-3 bg-muted/50 rounded-lg">
+            {latestLog?.body_condition_score ? (
+              <>
+                <p className={`text-lg font-bold ${getBCSColor(latestLog.body_condition_score)}`}>
+                  {latestLog.body_condition_score}/9
+                </p>
+                <p className="text-xs text-muted-foreground">
+                  {t(getBCSInfo(latestLog.body_condition_score, currentPet?.species || "dog").label)}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-lg font-bold text-muted-foreground">—</p>
+                <p className="text-xs text-muted-foreground">{t("bcs.title")}</p>
               </>
             )}
           </div>
@@ -301,16 +425,8 @@ export function WeightTracker({ pets }: WeightTrackerProps) {
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                <XAxis 
-                  dataKey="date" 
-                  tick={{ fontSize: 12 }} 
-                  className="text-muted-foreground"
-                />
-                <YAxis 
-                  tick={{ fontSize: 12 }} 
-                  domain={['dataMin - 1', 'dataMax + 1']}
-                  className="text-muted-foreground"
-                />
+                <XAxis dataKey="date" tick={{ fontSize: 12 }} className="text-muted-foreground" />
+                <YAxis tick={{ fontSize: 12 }} domain={['dataMin - 1', 'dataMax + 1']} className="text-muted-foreground" />
                 <Tooltip 
                   contentStyle={{ 
                     backgroundColor: 'hsl(var(--card))', 
@@ -318,7 +434,7 @@ export function WeightTracker({ pets }: WeightTrackerProps) {
                     borderRadius: '8px'
                   }}
                 />
-                <ReferenceLine y={avgWeight} stroke="hsl(var(--primary))" strokeDasharray="5 5" label={{ value: 'Avg', fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} />
+                <ReferenceLine y={avgWeight} stroke="hsl(var(--primary))" strokeDasharray="5 5" label={{ value: t("weightTracker.avg"), fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} />
                 <Line 
                   type="monotone" 
                   dataKey="weight" 
@@ -333,8 +449,8 @@ export function WeightTracker({ pets }: WeightTrackerProps) {
         ) : (
           <div className="h-32 flex items-center justify-center text-muted-foreground text-sm bg-muted/30 rounded-lg mb-4">
             {weightLogs.length === 0 
-              ? "No weight data yet. Log your pet's first weight!"
-              : "Log more entries to see the trend chart"
+              ? t("weightTracker.noDataYet")
+              : t("weightTracker.logMoreEntries")
             }
           </div>
         )}
@@ -342,12 +458,17 @@ export function WeightTracker({ pets }: WeightTrackerProps) {
         {/* Recent Logs */}
         {weightLogs.length > 0 && (
           <div className="space-y-2">
-            <p className="text-sm font-medium text-muted-foreground">Recent Entries</p>
+            <p className="text-sm font-medium text-muted-foreground">{t("weightTracker.recentEntries")}</p>
             {weightLogs.slice(-5).reverse().map(log => (
               <div key={log.id} className="flex items-center justify-between text-sm p-2 bg-muted/30 rounded">
-                <div>
+                <div className="flex items-center gap-2">
                   <span className="font-medium">{log.weight_kg} kg</span>
-                  {log.bmi && <span className="text-muted-foreground ml-2">BMI: {log.bmi}</span>}
+                  {log.bmi && <span className="text-muted-foreground">BMI: {log.bmi}</span>}
+                  {log.body_condition_score && (
+                    <span className={`text-xs font-medium px-1.5 py-0.5 rounded ${getBCSProgressColor(log.body_condition_score)} text-white`}>
+                      BCS {log.body_condition_score}
+                    </span>
+                  )}
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-muted-foreground">{format(new Date(log.log_date), "MMM d, yyyy")}</span>
