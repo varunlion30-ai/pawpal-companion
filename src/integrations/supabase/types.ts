@@ -545,6 +545,7 @@ export type Database = {
       weight_logs: {
         Row: {
           bmi: number | null
+          body_condition_score: number | null
           created_at: string
           height_cm: number | null
           id: string
@@ -555,6 +556,7 @@ export type Database = {
         }
         Insert: {
           bmi?: number | null
+          body_condition_score?: number | null
           created_at?: string
           height_cm?: number | null
           id?: string
@@ -565,6 +567,7 @@ export type Database = {
         }
         Update: {
           bmi?: number | null
+          body_condition_score?: number | null
           created_at?: string
           height_cm?: number | null
           id?: string
