@@ -112,6 +112,29 @@ const getBMIStatus = (bmi: number, species: string) => {
   return { statusKey: "bcs.obeseBMI", color: "text-destructive" };
 };
 
+// Species-specific care tips based on BCS
+const getCareTips = (score: number, species: string): { dietKey: string; activityKey: string; careKey: string } => {
+  if (score <= 3) {
+    return {
+      dietKey: `bcsTips.${species}.underweight.diet`,
+      activityKey: `bcsTips.${species}.underweight.activity`,
+      careKey: `bcsTips.${species}.underweight.care`,
+    };
+  }
+  if (score <= 6) {
+    return {
+      dietKey: `bcsTips.${species}.ideal.diet`,
+      activityKey: `bcsTips.${species}.ideal.activity`,
+      careKey: `bcsTips.${species}.ideal.care`,
+    };
+  }
+  return {
+    dietKey: `bcsTips.${species}.overweight.diet`,
+    activityKey: `bcsTips.${species}.overweight.activity`,
+    careKey: `bcsTips.${species}.overweight.care`,
+  };
+};
+
 export function WeightTracker({ pets }: WeightTrackerProps) {
   const { t } = useTranslation();
   const [weightLogs, setWeightLogs] = useState<WeightLog[]>([]);
