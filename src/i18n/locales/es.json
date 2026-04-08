@@ -297,8 +297,8 @@
     "failedSave": "Error al guardar peso",
     "deleteConfirm": "¿Eliminar esta entrada de peso?",
     "entryDeleted": "Entrada eliminada",
-    "failedDelete": ""failedDelete": "Error al eliminar""
-    "weightTrend": "Weight Trend"
+    "failedDelete": "Error al eliminar",
+    "weightTrend": "Tendencia de peso"
   },
   "bcs": {
     "title": "Puntuación de Condición Corporal",
