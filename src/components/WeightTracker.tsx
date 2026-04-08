@@ -442,6 +442,46 @@ export function WeightTracker({ pets }: WeightTrackerProps) {
           </div>
         </div>
 
+        {/* Species-specific Care Tips */}
+        {latestLog?.body_condition_score && currentPet && (
+          <div className="mb-6 p-4 rounded-xl bg-muted/30 border border-border/50">
+            <div className="flex items-center gap-2 mb-3">
+              <Lightbulb className="text-primary" size={18} />
+              <h4 className="font-semibold text-sm">{t("bcsTips.title")} {getSpeciesEmoji(currentPet.species)}</h4>
+            </div>
+            <div className="grid sm:grid-cols-3 gap-3">
+              {(() => {
+                const tips = getCareTips(latestLog.body_condition_score, currentPet.species === "cat" ? "cat" : "dog");
+                return (
+                  <>
+                    <div className="flex items-start gap-2 p-2.5 bg-background rounded-lg">
+                      <Utensils className="text-primary mt-0.5 shrink-0" size={14} />
+                      <div>
+                        <p className="text-xs font-medium text-foreground mb-0.5">{t("bcsTips.diet")}</p>
+                        <p className="text-xs text-muted-foreground">{t(tips.dietKey)}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-2 p-2.5 bg-background rounded-lg">
+                      <Dumbbell className="text-primary mt-0.5 shrink-0" size={14} />
+                      <div>
+                        <p className="text-xs font-medium text-foreground mb-0.5">{t("bcsTips.activity")}</p>
+                        <p className="text-xs text-muted-foreground">{t(tips.activityKey)}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-2 p-2.5 bg-background rounded-lg">
+                      <Heart className="text-primary mt-0.5 shrink-0" size={14} />
+                      <div>
+                        <p className="text-xs font-medium text-foreground mb-0.5">{t("bcsTips.care")}</p>
+                        <p className="text-xs text-muted-foreground">{t(tips.careKey)}</p>
+                      </div>
+                    </div>
+                  </>
+                );
+              })()}
+            </div>
+          </div>
+        )}
+
         {/* Weight Chart */}
         {chartData.length > 1 ? (
           <>
