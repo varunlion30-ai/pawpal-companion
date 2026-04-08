@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
 import { Progress } from "@/components/ui/progress";
-import { Scale, Plus, TrendingUp, TrendingDown, Minus, Trash2, Info } from "lucide-react";
+import { Scale, Plus, TrendingUp, TrendingDown, Minus, Trash2, Info, Lightbulb, Utensils, Dumbbell, Heart } from "lucide-react";
 import { format } from "date-fns";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from "recharts";
 import { toast } from "sonner";
@@ -110,6 +110,29 @@ const getBMIStatus = (bmi: number, species: string) => {
   if (bmi <= 24) return { statusKey: "bcs.idealBMI", color: "text-green-500" };
   if (bmi <= 30) return { statusKey: "bcs.overweightBMI", color: "text-orange-500" };
   return { statusKey: "bcs.obeseBMI", color: "text-destructive" };
+};
+
+// Species-specific care tips based on BCS
+const getCareTips = (score: number, species: string): { dietKey: string; activityKey: string; careKey: string } => {
+  if (score <= 3) {
+    return {
+      dietKey: `bcsTips.${species}.underweight.diet`,
+      activityKey: `bcsTips.${species}.underweight.activity`,
+      careKey: `bcsTips.${species}.underweight.care`,
+    };
+  }
+  if (score <= 6) {
+    return {
+      dietKey: `bcsTips.${species}.ideal.diet`,
+      activityKey: `bcsTips.${species}.ideal.activity`,
+      careKey: `bcsTips.${species}.ideal.care`,
+    };
+  }
+  return {
+    dietKey: `bcsTips.${species}.overweight.diet`,
+    activityKey: `bcsTips.${species}.overweight.activity`,
+    careKey: `bcsTips.${species}.overweight.care`,
+  };
 };
 
 export function WeightTracker({ pets }: WeightTrackerProps) {
@@ -418,6 +441,46 @@ export function WeightTracker({ pets }: WeightTrackerProps) {
             )}
           </div>
         </div>
+
+        {/* Species-specific Care Tips */}
+        {latestLog?.body_condition_score && currentPet && (
+          <div className="mb-6 p-4 rounded-xl bg-muted/30 border border-border/50">
+            <div className="flex items-center gap-2 mb-3">
+              <Lightbulb className="text-primary" size={18} />
+              <h4 className="font-semibold text-sm">{t("bcsTips.title")} {getSpeciesEmoji(currentPet.species)}</h4>
+            </div>
+            <div className="grid sm:grid-cols-3 gap-3">
+              {(() => {
+                const tips = getCareTips(latestLog.body_condition_score, currentPet.species === "cat" ? "cat" : "dog");
+                return (
+                  <>
+                    <div className="flex items-start gap-2 p-2.5 bg-background rounded-lg">
+                      <Utensils className="text-primary mt-0.5 shrink-0" size={14} />
+                      <div>
+                        <p className="text-xs font-medium text-foreground mb-0.5">{t("bcsTips.diet")}</p>
+                        <p className="text-xs text-muted-foreground">{t(tips.dietKey)}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-2 p-2.5 bg-background rounded-lg">
+                      <Dumbbell className="text-primary mt-0.5 shrink-0" size={14} />
+                      <div>
+                        <p className="text-xs font-medium text-foreground mb-0.5">{t("bcsTips.activity")}</p>
+                        <p className="text-xs text-muted-foreground">{t(tips.activityKey)}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-start gap-2 p-2.5 bg-background rounded-lg">
+                      <Heart className="text-primary mt-0.5 shrink-0" size={14} />
+                      <div>
+                        <p className="text-xs font-medium text-foreground mb-0.5">{t("bcsTips.care")}</p>
+                        <p className="text-xs text-muted-foreground">{t(tips.careKey)}</p>
+                      </div>
+                    </div>
+                  </>
+                );
+              })()}
+            </div>
+          </div>
+        )}
 
         {/* Weight Chart */}
         {chartData.length > 1 ? (

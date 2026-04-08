@@ -272,5 +272,45 @@
     "nl": "Nederlands",
     "sv": "Zweeds",
     "kn": "Kannada"
+  },
+  "bcsTips": {
+    "title": "Care Tips Based on BCS",
+    "diet": "Diet",
+    "activity": "Activity",
+    "care": "General Care",
+    "dog": {
+      "underweight": {
+        "diet": "Increase calorie-dense food. Add protein-rich meals and consider smaller, more frequent feedings.",
+        "activity": "Reduce intense exercise. Gentle walks and light play are recommended until weight improves.",
+        "care": "Visit your vet to rule out underlying conditions. Monitor weight weekly."
+      },
+      "ideal": {
+        "diet": "Maintain current balanced diet. Ensure proper portions for breed and age.",
+        "activity": "Continue regular exercise: daily walks, play sessions, and mental stimulation.",
+        "care": "Regular vet checkups. Keep up dental care and grooming routine."
+      },
+      "overweight": {
+        "diet": "Reduce portions by 10-15%. Switch to low-calorie food. Limit treats to under 10% of daily intake.",
+        "activity": "Gradually increase exercise. Add extra walks and active play. Swimming is great for joint-friendly exercise.",
+        "care": "Consult your vet for a weight loss plan. Monitor progress bi-weekly."
+      }
+    },
+    "cat": {
+      "underweight": {
+        "diet": "Offer high-calorie wet food. Feed smaller portions more frequently throughout the day.",
+        "activity": "Encourage gentle play with feather toys. Avoid strenuous activity until weight improves.",
+        "care": "Schedule a vet visit to check for parasites or illness. Monitor food intake closely."
+      },
+      "ideal": {
+        "diet": "Maintain current feeding schedule. Mix wet and dry food for balanced nutrition.",
+        "activity": "Provide interactive toys, climbing structures, and daily play sessions of 15-20 minutes.",
+        "care": "Annual vet checkups. Keep litter box clean and provide fresh water daily."
+      },
+      "overweight": {
+        "diet": "Reduce portion sizes gradually. Use puzzle feeders to slow eating. Switch to weight management formula.",
+        "activity": "Increase playtime with laser pointers and wand toys. Add vertical spaces to encourage climbing.",
+        "care": "Consult vet for safe weight loss plan. Avoid crash dieting which can cause liver issues in cats."
+      }
+    }
   }
 }
