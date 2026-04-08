@@ -421,31 +421,68 @@ export function WeightTracker({ pets }: WeightTrackerProps) {
 
         {/* Weight Chart */}
         {chartData.length > 1 ? (
-          <div className="h-48 mb-4">
-            <ResponsiveContainer width="100%" height="100%">
-              <LineChart data={chartData}>
-                <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
-                <XAxis dataKey="date" tick={{ fontSize: 12 }} className="text-muted-foreground" />
-                <YAxis tick={{ fontSize: 12 }} domain={['dataMin - 1', 'dataMax + 1']} className="text-muted-foreground" />
-                <Tooltip 
-                  contentStyle={{ 
-                    backgroundColor: 'hsl(var(--card))', 
-                    border: '1px solid hsl(var(--border))',
-                    borderRadius: '8px'
-                  }}
-                />
-                <ReferenceLine y={avgWeight} stroke="hsl(var(--primary))" strokeDasharray="5 5" label={{ value: t("weightTracker.avg"), fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} />
-                <Line 
-                  type="monotone" 
-                  dataKey="weight" 
-                  stroke="hsl(var(--primary))" 
-                  strokeWidth={2}
-                  dot={{ fill: 'hsl(var(--primary))', strokeWidth: 2 }}
-                  activeDot={{ r: 6 }}
-                />
-              </LineChart>
-            </ResponsiveContainer>
-          </div>
+          <>
+            <p className="text-sm font-medium text-muted-foreground mb-2">{t("weightTracker.weightTrend")}</p>
+            <div className="h-48 mb-6">
+              <ResponsiveContainer width="100%" height="100%">
+                <LineChart data={chartData}>
+                  <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                  <XAxis dataKey="date" tick={{ fontSize: 12 }} className="text-muted-foreground" />
+                  <YAxis tick={{ fontSize: 12 }} domain={['dataMin - 1', 'dataMax + 1']} className="text-muted-foreground" />
+                  <Tooltip 
+                    contentStyle={{ 
+                      backgroundColor: 'hsl(var(--card))', 
+                      border: '1px solid hsl(var(--border))',
+                      borderRadius: '8px'
+                    }}
+                  />
+                  <ReferenceLine y={avgWeight} stroke="hsl(var(--primary))" strokeDasharray="5 5" label={{ value: t("weightTracker.avg"), fill: 'hsl(var(--muted-foreground))', fontSize: 10 }} />
+                  <Line 
+                    type="monotone" 
+                    dataKey="weight" 
+                    stroke="hsl(var(--primary))" 
+                    strokeWidth={2}
+                    dot={{ fill: 'hsl(var(--primary))', strokeWidth: 2 }}
+                    activeDot={{ r: 6 }}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+
+            {/* BCS Trend Chart */}
+            {chartData.some(d => d.bcs != null) && (
+              <>
+                <p className="text-sm font-medium text-muted-foreground mb-2">{t("bcs.trendTitle")}</p>
+                <div className="h-48 mb-4">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={chartData.filter(d => d.bcs != null)}>
+                      <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                      <XAxis dataKey="date" tick={{ fontSize: 12 }} className="text-muted-foreground" />
+                      <YAxis tick={{ fontSize: 12 }} domain={[1, 9]} ticks={[1, 3, 5, 7, 9]} className="text-muted-foreground" />
+                      <Tooltip 
+                        contentStyle={{ 
+                          backgroundColor: 'hsl(var(--card))', 
+                          border: '1px solid hsl(var(--border))',
+                          borderRadius: '8px'
+                        }}
+                        formatter={(value: number) => [`${value}/9`, t("bcs.title")]}
+                      />
+                      <ReferenceLine y={5} stroke="hsl(142, 71%, 45%)" strokeDasharray="5 5" label={{ value: t("bcs.ideal"), fill: 'hsl(142, 71%, 45%)', fontSize: 10 }} />
+                      <Line 
+                        type="monotone" 
+                        dataKey="bcs" 
+                        name={t("bcs.title")}
+                        stroke="hsl(262, 83%, 58%)" 
+                        strokeWidth={2}
+                        dot={{ fill: 'hsl(262, 83%, 58%)', strokeWidth: 2 }}
+                        activeDot={{ r: 6 }}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+              </>
+            )}
+          </>
         ) : (
           <div className="h-32 flex items-center justify-center text-muted-foreground text-sm bg-muted/30 rounded-lg mb-4">
             {weightLogs.length === 0 

@@ -297,7 +297,8 @@
     "failedSave": "Error al guardar peso",
     "deleteConfirm": "¿Eliminar esta entrada de peso?",
     "entryDeleted": "Entrada eliminada",
-    "failedDelete": "Error al eliminar"
+    "failedDelete": "Error al eliminar",
+    "weightTrend": "Tendencia de peso"
   },
   "bcs": {
     "title": "Puntuación de Condición Corporal",
@@ -331,6 +332,7 @@
     "catDesc6": "Costillas palpables con ligero exceso de grasa.",
     "catDesc7": "Costillas difíciles de palpar. Apariencia redondeada.",
     "catDesc8": "Costillas no palpables. Cintura no visible. Barriga colgante.",
-    "catDesc9": "Depósitos pesados de grasa. Barriga severamente caída. Dificultad para moverse."
+    "catDesc9": "Depósitos pesados de grasa. Barriga severamente caída. Dificultad para moverse.",
+    "trendTitle": "Tendencia de puntuación corporal"
   }
 }

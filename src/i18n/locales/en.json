@@ -297,10 +297,12 @@
     "failedSave": "Failed to save weight",
     "deleteConfirm": "Delete this weight entry?",
     "entryDeleted": "Entry deleted",
-    "failedDelete": "Failed to delete"
+    "failedDelete": "Failed to delete",
+    "weightTrend": "Weight Trend"
   },
   "bcs": {
     "title": "Body Condition Score",
+    "trendTitle": "Body Condition Score Trend",
     "emaciated": "Emaciated",
     "veryThin": "Very Thin",
     "thin": "Thin",
