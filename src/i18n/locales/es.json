@@ -334,5 +334,45 @@
     "catDesc8": "Costillas no palpables. Cintura no visible. Barriga colgante.",
     "catDesc9": "Depósitos pesados de grasa. Barriga severamente caída. Dificultad para moverse.",
     "trendTitle": "Tendencia de puntuación corporal"
+  },
+  "bcsTips": {
+    "title": "Consejos de cuidado según BCS",
+    "diet": "Dieta",
+    "activity": "Actividad",
+    "care": "Cuidado general",
+    "dog": {
+      "underweight": {
+        "diet": "Aumente alimentos ricos en calorías. Añada comidas ricas en proteínas.",
+        "activity": "Reduzca el ejercicio intenso. Se recomiendan paseos suaves.",
+        "care": "Visite al veterinario para descartar condiciones subyacentes."
+      },
+      "ideal": {
+        "diet": "Mantenga la dieta equilibrada actual. Asegure porciones adecuadas.",
+        "activity": "Continue el ejercicio regular: paseos diarios y sesiones de juego.",
+        "care": "Chequeos veterinarios regulares. Mantenga el cuidado dental."
+      },
+      "overweight": {
+        "diet": "Reduzca las porciones 10-15%. Cambie a comida baja en calorías.",
+        "activity": "Aumente gradualmente el ejercicio. Añada paseos extra.",
+        "care": "Consulte al veterinario para un plan de pérdida de peso."
+      }
+    },
+    "cat": {
+      "underweight": {
+        "diet": "Ofrezca comida húmeda alta en calorías. Alimente porciones pequeñas más frecuentes.",
+        "activity": "Fomente el juego suave con juguetes de plumas.",
+        "care": "Programe una visita al veterinario para verificar parásitos o enfermedades."
+      },
+      "ideal": {
+        "diet": "Mantenga el horario de alimentación actual. Mezcle comida húmeda y seca.",
+        "activity": "Proporcione juguetes interactivos y sesiones de juego diarias.",
+        "care": "Chequeos veterinarios anuales. Proporcione agua fresca diariamente."
+      },
+      "overweight": {
+        "diet": "Reduzca las porciones gradualmente. Cambie a fórmula de control de peso.",
+        "activity": "Aumente el tiempo de juego con punteros láser y juguetes.",
+        "care": "Consulte al veterinario para un plan seguro de pérdida de peso."
+      }
+    }
   }
 }
