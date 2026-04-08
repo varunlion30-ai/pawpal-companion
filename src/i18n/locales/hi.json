@@ -297,7 +297,8 @@
     "failedSave": "वजन सहेजने में विफल",
     "deleteConfirm": "यह वजन एंट्री हटाएं?",
     "entryDeleted": "एंट्री हटाई गई",
-    "failedDelete": "हटाने में विफल"
+    "failedDelete": ""failedDelete": "हटाने में विफल""
+    "weightTrend": "Weight Trend"
   },
   "bcs": {
     "title": "शारीरिक स्थिति स्कोर",
