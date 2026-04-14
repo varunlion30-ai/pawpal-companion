@@ -188,7 +188,7 @@ function ConversationList({
 }
 
 export default function Assistant() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const {
@@ -250,7 +250,7 @@ export default function Assistant() {
         "Content-Type": "application/json",
         Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
       },
-      body: JSON.stringify({ messages: userMessages }),
+      body: JSON.stringify({ messages: userMessages, language: i18n.language }),
     });
 
     if (!resp.ok) {
