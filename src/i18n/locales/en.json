@@ -340,6 +340,7 @@
     "diet": "Diet",
     "activity": "Activity",
     "care": "General Care",
+    "researchTitle": "Learn More & Research",
     "dog": {
       "underweight": {
         "diet": "Increase calorie-dense food. Add protein-rich meals and consider smaller, more frequent feedings.",
@@ -372,6 +373,57 @@
         "diet": "Reduce portion sizes gradually. Use puzzle feeders to slow eating. Switch to weight management formula.",
         "activity": "Increase playtime with laser pointers and wand toys. Add vertical spaces to encourage climbing.",
         "care": "Consult vet for safe weight loss plan. Avoid crash dieting which can cause liver issues in cats."
+      }
+    },
+    "bird": {
+      "underweight": {
+        "diet": "Increase seed mix and add high-energy foods like millet sprays. Offer egg food and sprouted seeds for extra protein.",
+        "activity": "Limit flying exercise. Ensure warm environment to reduce calorie expenditure. Allow rest periods.",
+        "care": "Visit an avian vet immediately. Check for parasites, infections, or crop issues. Monitor droppings daily."
+      },
+      "ideal": {
+        "diet": "Maintain balanced pellet-based diet with fresh fruits and vegetables. Offer variety for enrichment.",
+        "activity": "Provide daily out-of-cage time for flying. Offer foraging toys and puzzle feeders for mental stimulation.",
+        "care": "Annual avian vet checkup. Keep cage clean, provide cuttlebone for calcium, and ensure proper lighting."
+      },
+      "overweight": {
+        "diet": "Reduce seed intake and increase pellets. Limit high-fat seeds like sunflower. Add more fresh vegetables.",
+        "activity": "Encourage more flying time outside the cage. Use foraging toys to increase movement during feeding.",
+        "care": "Consult an avian vet for a diet plan. Monitor for fatty liver disease symptoms. Weigh weekly."
+      }
+    },
+    "rabbit": {
+      "underweight": {
+        "diet": "Increase unlimited timothy hay. Add alfalfa hay for extra calories. Gradually increase pellet portions.",
+        "activity": "Allow gentle exercise but avoid forcing activity. Provide comfortable resting areas.",
+        "care": "Visit a rabbit-savvy vet to check for dental issues or GI stasis. Monitor cecotrope production."
+      },
+      "ideal": {
+        "diet": "Unlimited timothy hay, measured pellets, and daily fresh leafy greens. Limit fruit treats.",
+        "activity": "Provide at least 3-4 hours of free-roaming exercise daily. Add tunnels and toys for enrichment.",
+        "care": "Bi-annual vet checkups. Keep nails trimmed, check teeth regularly, and maintain clean living space."
+      },
+      "overweight": {
+        "diet": "Reduce pellets and eliminate sugary treats. Focus on unlimited hay and leafy greens. No fruit until weight improves.",
+        "activity": "Increase exercise time. Create obstacle courses and foraging activities. Encourage natural behaviors.",
+        "care": "Consult a rabbit-savvy vet. Check for sore hocks from excess weight. Monitor mobility closely."
+      }
+    },
+    "hamster": {
+      "underweight": {
+        "diet": "Increase protein-rich foods like mealworms and boiled egg. Add sunflower seeds and nuts in small amounts.",
+        "activity": "Reduce wheel time temporarily. Ensure cage is warm and comfortable. Provide nesting material.",
+        "care": "Visit a small animal vet to rule out wet tail or diabetes. Check teeth for overgrowth. Monitor daily."
+      },
+      "ideal": {
+        "diet": "Balanced commercial hamster mix with occasional fresh vegetables. Small protein treats 2-3 times per week.",
+        "activity": "Provide a running wheel (appropriate size) and daily handling. Add tunnels and chew toys.",
+        "care": "Regular health checks at home. Monitor teeth, eyes, and fur condition. Keep bedding clean and dry."
+      },
+      "overweight": {
+        "diet": "Reduce seed mix portions. Cut out sunflower seeds and fatty treats. Increase fresh vegetable offerings.",
+        "activity": "Ensure wheel is available 24/7. Add more climbing and burrowing opportunities. Increase cage size if possible.",
+        "care": "Check with vet for diabetes risk. Monitor water intake. Weigh weekly on a small scale."
       }
     }
   }
