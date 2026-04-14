@@ -484,6 +484,10 @@ export default function Assistant() {
                   {t("assistant.subtitle")}
                 </p>
               </div>
+              <Badge variant="secondary" className="hidden sm:flex items-center gap-1 text-xs">
+                <Globe size={12} />
+                {languageNames[i18n.language] || i18n.language}
+              </Badge>
             </div>
 
             <div className="flex items-center gap-2">
