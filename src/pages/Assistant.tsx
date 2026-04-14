@@ -262,6 +262,29 @@ export default function Assistant() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
+  const handleCopy = (text: string, index: number) => {
+    navigator.clipboard.writeText(text);
+    setCopiedIndex(index);
+    setTimeout(() => setCopiedIndex(null), 2000);
+  };
+
+  const handleEditStart = (index: number, content: string) => {
+    setEditingIndex(index);
+    setEditText(content);
+  };
+
+  const handleEditSend = async () => {
+    if (editingIndex === null || !editText.trim()) return;
+    // Remove all messages from editingIndex onwards and resend
+    const trimmedMessages = messages.slice(0, editingIndex);
+    setMessages(trimmedMessages);
+    setEditingIndex(null);
+    
+    const text = editText.trim();
+    setEditText("");
+    await handleSend(text);
+  };
+
   const streamChat = async (userMessages: Message[], conversationId: string) => {
     const CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/pet-assistant`;
 
