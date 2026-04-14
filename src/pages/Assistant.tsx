@@ -34,8 +34,13 @@ import {
   Maximize2,
   Minimize2,
   ArrowDown,
+  Copy,
+  Check,
+  Pencil,
+  Globe,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertDialog,
@@ -48,6 +53,12 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { ExportChatHistory } from "@/components/ExportChatHistory";
 
 interface Message {
