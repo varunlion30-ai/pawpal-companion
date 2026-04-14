@@ -188,7 +188,7 @@ function ConversationList({
 }
 
 export default function Assistant() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const {
