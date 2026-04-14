@@ -8,7 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
 import { Progress } from "@/components/ui/progress";
-import { Scale, Plus, TrendingUp, TrendingDown, Minus, Trash2, Info, Lightbulb, Utensils, Dumbbell, Heart } from "lucide-react";
+import { Scale, Plus, TrendingUp, TrendingDown, Minus, Trash2, Info, Lightbulb, Utensils, Dumbbell, Heart, ExternalLink } from "lucide-react";
 import { format } from "date-fns";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from "recharts";
 import { toast } from "sonner";
@@ -451,7 +451,8 @@ export function WeightTracker({ pets }: WeightTrackerProps) {
             </div>
             <div className="grid sm:grid-cols-3 gap-3">
               {(() => {
-                const tips = getCareTips(latestLog.body_condition_score, currentPet.species === "cat" ? "cat" : "dog");
+                const speciesKey = ["dog", "cat", "bird", "rabbit", "hamster"].includes(currentPet.species) ? currentPet.species : "dog";
+                const tips = getCareTips(latestLog.body_condition_score, speciesKey);
                 return (
                   <>
                     <div className="flex items-start gap-2 p-2.5 bg-background rounded-lg">
@@ -478,6 +479,56 @@ export function WeightTracker({ pets }: WeightTrackerProps) {
                   </>
                 );
               })()}
+            </div>
+
+            {/* Research Links */}
+            <div className="mt-3 pt-3 border-t border-border/30">
+              <p className="text-xs font-medium text-muted-foreground mb-2 flex items-center gap-1">
+                <ExternalLink size={12} /> {t("bcsTips.researchTitle")}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {(() => {
+                  const speciesKey = currentPet ? (["dog", "cat", "bird", "rabbit", "hamster"].includes(currentPet.species) ? currentPet.species : "dog") : "dog";
+                  const links: Record<string, { label: string; url: string }[]> = {
+                    dog: [
+                      { label: "PetMD", url: "https://www.petmd.com/dog" },
+                      { label: "AKC Health", url: "https://www.akc.org/expert-advice/health/" },
+                      { label: "AVMA", url: "https://www.avma.org/resources/pet-owners" },
+                    ],
+                    cat: [
+                      { label: "PetMD", url: "https://www.petmd.com/cat" },
+                      { label: "Cornell Feline Health", url: "https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center" },
+                      { label: "ASPCA", url: "https://www.aspca.org/pet-care/cat-care" },
+                    ],
+                    bird: [
+                      { label: "Association of Avian Vets", url: "https://www.aav.org/page/petowners" },
+                      { label: "PetMD Birds", url: "https://www.petmd.com/bird" },
+                      { label: "Lafeber Vet", url: "https://lafeber.com/vet/" },
+                    ],
+                    rabbit: [
+                      { label: "House Rabbit Society", url: "https://rabbit.org" },
+                      { label: "PetMD Rabbits", url: "https://www.petmd.com/rabbit" },
+                      { label: "RWAF", url: "https://rabbitwelfare.co.uk" },
+                    ],
+                    hamster: [
+                      { label: "PetMD Hamsters", url: "https://www.petmd.com/exotic/care-and-nutrition" },
+                      { label: "Hamster Society", url: "https://hamster-society.com" },
+                      { label: "RSPCA Small Pets", url: "https://www.rspca.org.uk/adviceandwelfare/pets" },
+                    ],
+                  };
+                  return (links[speciesKey] || links.dog).map((link) => (
+                    <a
+                      key={link.url}
+                      href={link.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-xs px-2 py-1 rounded-md bg-primary/10 text-primary hover:bg-primary/20 transition-colors"
+                    >
+                      {link.label} <ExternalLink size={10} />
+                    </a>
+                  ));
+                })()}
+              </div>
             </div>
           </div>
         )}
