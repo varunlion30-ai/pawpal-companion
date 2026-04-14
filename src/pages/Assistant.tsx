@@ -234,6 +234,9 @@ export default function Assistant() {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const [showScrollButton, setShowScrollButton] = useState(false);
+  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
+  const [editingIndex, setEditingIndex] = useState<number | null>(null);
+  const [editText, setEditText] = useState("");
 
   const handleZoomIn = () => setFontSize(prev => Math.min(prev + 2, 24));
   const handleZoomOut = () => setFontSize(prev => Math.max(prev - 2, 10));
