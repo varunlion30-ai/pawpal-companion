@@ -595,7 +595,7 @@ export default function Assistant() {
                     <div
                       key={i}
                       className={cn(
-                        "flex gap-3 animate-fade-in-up",
+                        "group/msg flex gap-3 animate-fade-in-up",
                         message.role === "user" ? "justify-end" : "justify-start"
                       )}
                     >
@@ -604,15 +604,80 @@ export default function Assistant() {
                           <Bot className="text-primary" size={16} />
                         </div>
                       )}
-                      <div
-                        className={cn(
-                          "max-w-[80%] rounded-2xl px-4 py-3",
-                          message.role === "user"
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-muted"
+                      <div className="flex flex-col gap-1 max-w-[80%]">
+                        {editingIndex === i ? (
+                          <div className="space-y-2">
+                            <Textarea
+                              value={editText}
+                              onChange={(e) => setEditText(e.target.value)}
+                              className="min-h-[60px] resize-none"
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter" && !e.shiftKey) {
+                                  e.preventDefault();
+                                  handleEditSend();
+                                }
+                              }}
+                            />
+                            <div className="flex gap-1">
+                              <Button size="sm" onClick={handleEditSend} className="text-xs h-7">
+                                <Send size={12} />
+                                {t("assistant.editAndResend")}
+                              </Button>
+                              <Button size="sm" variant="ghost" onClick={() => setEditingIndex(null)} className="text-xs h-7">
+                                {t("common.cancel")}
+                              </Button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div
+                            className={cn(
+                              "rounded-2xl px-4 py-3",
+                              message.role === "user"
+                                ? "bg-primary text-primary-foreground"
+                                : "bg-muted"
+                            )}
+                          >
+                            <p className="whitespace-pre-wrap" style={{ fontSize: `${fontSize}px` }}>{message.content}</p>
+                          </div>
                         )}
-                      >
-                        <p className="whitespace-pre-wrap" style={{ fontSize: `${fontSize}px` }}>{message.content}</p>
+                        {editingIndex !== i && (
+                          <div className="flex gap-0.5 opacity-0 group-hover/msg:opacity-100 transition-opacity">
+                            <TooltipProvider delayDuration={300}>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Button
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-6 w-6"
+                                    onClick={() => handleCopy(message.content, i)}
+                                  >
+                                    {copiedIndex === i ? <Check size={12} className="text-green-500" /> : <Copy size={12} />}
+                                  </Button>
+                                </TooltipTrigger>
+                                <TooltipContent side="bottom" className="text-xs">
+                                  {copiedIndex === i ? t("assistant.copied") : t("assistant.copy")}
+                                </TooltipContent>
+                              </Tooltip>
+                              {message.role === "user" && (
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      className="h-6 w-6"
+                                      onClick={() => handleEditStart(i, message.content)}
+                                    >
+                                      <Pencil size={12} />
+                                    </Button>
+                                  </TooltipTrigger>
+                                  <TooltipContent side="bottom" className="text-xs">
+                                    {t("assistant.editMessage")}
+                                  </TooltipContent>
+                                </Tooltip>
+                              )}
+                            </TooltipProvider>
+                          </div>
+                        )}
                       </div>
                       {message.role === "user" && (
                         <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center shrink-0">
