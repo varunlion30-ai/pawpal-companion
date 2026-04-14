@@ -172,7 +172,12 @@
     "autoSave": "会話は自動的に保存されます",
     "tryAsking": "聞いてみましょう：",
     "export": "エクスポート",
-    "clear": "クリア"
+    "clear": "Clear",
+    "languageLabel": "Responding in",
+    "copied": "Copied!",
+    "copy": "Copy",
+    "editMessage": "Edit",
+    "editAndResend": "Edit & Resend"
   },
   "profile": {
     "title": "プロフィール設定",

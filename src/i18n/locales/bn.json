@@ -172,7 +172,12 @@
     "autoSave": "আপনার কথোপকথন স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়",
     "tryAsking": "জিজ্ঞাসা করে দেখুন:",
     "export": "রপ্তানি",
-    "clear": "পরিষ্কার"
+    "clear": "Clear",
+    "languageLabel": "Responding in",
+    "copied": "Copied!",
+    "copy": "Copy",
+    "editMessage": "Edit",
+    "editAndResend": "Edit & Resend"
   },
   "profile": {
     "title": "প্রোফাইল সেটিংস",

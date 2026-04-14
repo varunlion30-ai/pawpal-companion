@@ -172,7 +172,12 @@
     "autoSave": "Ваши беседы сохраняются автоматически",
     "tryAsking": "Попробуйте спросить:",
     "export": "Экспорт",
-    "clear": "Очистить"
+    "clear": "Clear",
+    "languageLabel": "Responding in",
+    "copied": "Copied!",
+    "copy": "Copy",
+    "editMessage": "Edit",
+    "editAndResend": "Edit & Resend"
   },
   "profile": {
     "title": "Настройки профиля",

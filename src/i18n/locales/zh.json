@@ -172,7 +172,12 @@
     "autoSave": "您的对话会自动保存",
     "tryAsking": "试试问：",
     "export": "导出",
-    "clear": "清除"
+    "clear": "Clear",
+    "languageLabel": "Responding in",
+    "copied": "Copied!",
+    "copy": "Copy",
+    "editMessage": "Edit",
+    "editAndResend": "Edit & Resend"
   },
   "profile": {
     "title": "个人资料设置",

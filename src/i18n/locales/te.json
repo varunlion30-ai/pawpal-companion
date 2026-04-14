@@ -172,7 +172,12 @@
     "autoSave": "మీ సంభాషణలు స్వయంచాలకంగా సేవ్ అవుతాయి",
     "tryAsking": "అడిగి చూడండి:",
     "export": "ఎగుమతి",
-    "clear": "క్లియర్"
+    "clear": "Clear",
+    "languageLabel": "Responding in",
+    "copied": "Copied!",
+    "copy": "Copy",
+    "editMessage": "Edit",
+    "editAndResend": "Edit & Resend"
   },
   "profile": {
     "title": "ప్రొఫైల్ సెట్టింగ్‌లు",

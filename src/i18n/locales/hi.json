@@ -172,7 +172,12 @@
     "autoSave": "आपकी बातचीत अपने आप सहेजी जाती हैं",
     "tryAsking": "पूछकर देखें:",
     "export": "निर्यात",
-    "clear": "साफ़ करें"
+    "clear": "Clear",
+    "languageLabel": "Responding in",
+    "copied": "Copied!",
+    "copy": "Copy",
+    "editMessage": "Edit",
+    "editAndResend": "Edit & Resend"
   },
   "profile": {
     "title": "प्रोफ़ाइल सेटिंग्स",
