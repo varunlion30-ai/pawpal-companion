@@ -66,6 +66,13 @@ interface Message {
   content: string;
 }
 
+const languageNames: Record<string, string> = {
+  en: "English", es: "Español", fr: "Français", de: "Deutsch", pt: "Português",
+  hi: "हिन्दी", bn: "বাংলা", ta: "தமிழ்", te: "తెలుగు", ja: "日本語",
+  ko: "한국어", zh: "中文", ar: "العربية", it: "Italiano", ru: "Русский",
+  nl: "Nederlands", sv: "Svenska", kn: "ಕನ್ನಡ",
+};
+
 const suggestedQuestions = [
   "What should I feed my puppy? 🐶",
   "How do I train my cat? 🐱",
