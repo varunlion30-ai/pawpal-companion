@@ -373,6 +373,58 @@
         "activity": "Aumente el tiempo de juego con punteros láser y juguetes.",
         "care": "Consulte al veterinario para un plan seguro de pérdida de peso."
       }
+    },
+    "researchTitle": "Learn More & Research",
+    "bird": {
+      "underweight": {
+        "diet": "Increase seed mix and add high-energy foods like millet sprays. Offer egg food and sprouted seeds for extra protein.",
+        "activity": "Limit flying exercise. Ensure warm environment to reduce calorie expenditure.",
+        "care": "Visit an avian vet immediately. Check for parasites or infections. Monitor droppings daily."
+      },
+      "ideal": {
+        "diet": "Maintain balanced pellet-based diet with fresh fruits and vegetables.",
+        "activity": "Provide daily out-of-cage flying time. Offer foraging toys for mental stimulation.",
+        "care": "Annual avian vet checkup. Provide cuttlebone for calcium and proper lighting."
+      },
+      "overweight": {
+        "diet": "Reduce seed intake. Limit high-fat seeds like sunflower. Add more fresh vegetables.",
+        "activity": "Encourage more flying time. Use foraging toys to increase movement.",
+        "care": "Consult avian vet for a diet plan. Monitor for fatty liver disease. Weigh weekly."
+      }
+    },
+    "rabbit": {
+      "underweight": {
+        "diet": "Increase unlimited timothy hay. Add alfalfa hay for extra calories.",
+        "activity": "Allow gentle exercise. Provide comfortable resting areas.",
+        "care": "Visit a rabbit-savvy vet to check for dental issues or GI stasis."
+      },
+      "ideal": {
+        "diet": "Unlimited timothy hay, measured pellets, and daily fresh leafy greens.",
+        "activity": "Provide 3-4 hours of free-roaming exercise daily. Add tunnels and toys.",
+        "care": "Bi-annual vet checkups. Keep nails trimmed and check teeth regularly."
+      },
+      "overweight": {
+        "diet": "Reduce pellets and eliminate sugary treats. Focus on hay and leafy greens.",
+        "activity": "Increase exercise time. Create obstacle courses and foraging activities.",
+        "care": "Consult a rabbit-savvy vet. Check for sore hocks from excess weight."
+      }
+    },
+    "hamster": {
+      "underweight": {
+        "diet": "Increase protein-rich foods like mealworms. Add sunflower seeds in small amounts.",
+        "activity": "Reduce wheel time temporarily. Keep cage warm and comfortable.",
+        "care": "Visit a small animal vet to rule out wet tail or diabetes."
+      },
+      "ideal": {
+        "diet": "Balanced commercial hamster mix with occasional fresh vegetables.",
+        "activity": "Provide a running wheel and daily handling. Add tunnels and chew toys.",
+        "care": "Regular home health checks. Monitor teeth, eyes, and fur condition."
+      },
+      "overweight": {
+        "diet": "Reduce seed mix. Cut out fatty treats. Increase fresh vegetable offerings.",
+        "activity": "Ensure wheel is available. Add climbing and burrowing opportunities.",
+        "care": "Check with vet for diabetes risk. Monitor water intake. Weigh weekly."
+      }
     }
   }
 }
