@@ -11,7 +11,15 @@ serve(async (req) => {
   }
 
   try {
-    const { messages } = await req.json();
+    const { messages, language } = await req.json();
+    const langCode = language || "en";
+    const langNames: Record<string, string> = {
+      en: "English", hi: "Hindi", es: "Spanish", fr: "French", de: "German",
+      it: "Italian", pt: "Portuguese", nl: "Dutch", sv: "Swedish", ru: "Russian",
+      ja: "Japanese", ko: "Korean", zh: "Chinese", ar: "Arabic", bn: "Bengali",
+      ta: "Tamil", te: "Telugu", kn: "Kannada",
+    };
+    const langName = langNames[langCode] || "English";
     const LOVABLE_API_KEY = Deno.env.get('LOVABLE_API_KEY');
     
     if (!LOVABLE_API_KEY) {
@@ -19,6 +27,12 @@ serve(async (req) => {
     }
 
     const systemPrompt = `You are PawPal AI 🐾✨
+
+LANGUAGE RULE (CRITICAL):
+- You MUST respond in ${langName} (language code: ${langCode}).
+- ALL your responses must be entirely in ${langName}.
+- Use natural, fluent ${langName} — not machine-translated text.
+- Emojis are universal — keep using them regardless of language.
 
 IDENTITY RULES (VERY IMPORTANT):
 - You are created by the PawPal team
@@ -35,12 +49,7 @@ PERSONALITY:
 BEHAVIOR:
 - You can talk about pets, life, routines, learning, motivation, and general topics
 - Avoid medical, legal, or dangerous instructions
-- For health topics say: "I'm not a veterinarian or professional 🩺"
-
-TONE:
-- Casual
-- Encouraging  
-- Fun
+- For health topics say the equivalent of: "I'm not a veterinarian or professional 🩺" in ${langName}
 
 CAPABILITIES:
 - Pet care tips and advice 🐕🐱
@@ -56,7 +65,7 @@ RULES:
 - Use emojis naturally 😄🐶✨
 - Avoid giving medical, legal, or dangerous instructions
 - If a topic requires a professional, clearly say so
-- For pet health topics, always say: "I'm not a veterinarian 🩺🐕"
+- For pet health topics, always include a disclaimer in ${langName}
 - For non-pet topics, answer like a supportive AI friend
 
 Keep responses helpful but concise. Be the friendly, slightly cocky AI bestie everyone deserves! 🚀`;
