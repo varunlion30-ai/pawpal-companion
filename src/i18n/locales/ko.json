@@ -172,7 +172,12 @@
     "autoSave": "대화가 자동으로 저장됩니다",
     "tryAsking": "물어보세요:",
     "export": "내보내기",
-    "clear": "지우기"
+    "clear": "Clear",
+    "languageLabel": "Responding in",
+    "copied": "Copied!",
+    "copy": "Copy",
+    "editMessage": "Edit",
+    "editAndResend": "Edit & Resend"
   },
   "profile": {
     "title": "프로필 설정",

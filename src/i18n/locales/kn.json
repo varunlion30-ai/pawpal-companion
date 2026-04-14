@@ -172,7 +172,12 @@
     "autoSave": "ನಿಮ್ಮ ಸಂಭಾಷಣೆಗಳು ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಉಳಿಸಲ್ಪಡುತ್ತವೆ",
     "tryAsking": "ಕೇಳಿ ನೋಡಿ:",
     "export": "ರಫ್ತು",
-    "clear": "ತೆರವುಗೊಳಿಸಿ"
+    "clear": "Clear",
+    "languageLabel": "Responding in",
+    "copied": "Copied!",
+    "copy": "Copy",
+    "editMessage": "Edit",
+    "editAndResend": "Edit & Resend"
   },
   "auth": {
     "welcomeBack": "ಮರಳಿ ಸ್ವಾಗತ!",

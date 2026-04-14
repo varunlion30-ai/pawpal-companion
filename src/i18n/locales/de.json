@@ -172,7 +172,12 @@
     "autoSave": "Ihre Unterhaltungen werden automatisch gespeichert",
     "tryAsking": "Versuchen Sie zu fragen:",
     "export": "Exportieren",
-    "clear": "Leeren"
+    "clear": "Clear",
+    "languageLabel": "Responding in",
+    "copied": "Copied!",
+    "copy": "Copy",
+    "editMessage": "Edit",
+    "editAndResend": "Edit & Resend"
   },
   "profile": {
     "title": "Profil-Einstellungen",

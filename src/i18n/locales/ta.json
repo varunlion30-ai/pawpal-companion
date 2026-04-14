@@ -172,7 +172,12 @@
     "autoSave": "உங்கள் உரையாடல்கள் தானாக சேமிக்கப்படும்",
     "tryAsking": "கேட்டு பாருங்கள்:",
     "export": "ஏற்றுமதி",
-    "clear": "அழி"
+    "clear": "Clear",
+    "languageLabel": "Responding in",
+    "copied": "Copied!",
+    "copy": "Copy",
+    "editMessage": "Edit",
+    "editAndResend": "Edit & Resend"
   },
   "profile": {
     "title": "சுயவிவர அமைப்புகள்",

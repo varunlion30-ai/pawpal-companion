@@ -172,7 +172,12 @@
     "autoSave": "يتم حفظ محادثاتك تلقائياً",
     "tryAsking": "جرب أن تسأل:",
     "export": "تصدير",
-    "clear": "مسح"
+    "clear": "Clear",
+    "languageLabel": "Responding in",
+    "copied": "Copied!",
+    "copy": "Copy",
+    "editMessage": "Edit",
+    "editAndResend": "Edit & Resend"
   },
   "profile": {
     "title": "إعدادات الملف الشخصي",

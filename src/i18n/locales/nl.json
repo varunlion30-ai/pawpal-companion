@@ -172,7 +172,12 @@
     "autoSave": "Je gesprekken worden automatisch opgeslagen",
     "tryAsking": "Probeer te vragen:",
     "export": "Exporteren",
-    "clear": "Wissen"
+    "clear": "Clear",
+    "languageLabel": "Responding in",
+    "copied": "Copied!",
+    "copy": "Copy",
+    "editMessage": "Edit",
+    "editAndResend": "Edit & Resend"
   },
   "profile": {
     "title": "Profielinstellingen",
