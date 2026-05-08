@@ -13,7 +13,7 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('push', (event) => {
   console.log('Push notification received:', event);
   
-  let data = { title: 'PawPal Reminder', body: 'You have a pet care reminder!' };
+  let data = { title: 'KIZUNA Reminder', body: 'You have a pet care reminder!' };
   
   if (event.data) {
     try {

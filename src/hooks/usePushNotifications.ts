@@ -32,7 +32,7 @@ interface HealthRecord {
 }
 
 function getPreferences(): NotificationPreferences {
-  const saved = localStorage.getItem('pawpal-notification-preferences');
+  const saved = localStorage.getItem('kizuna-notification-preferences');
   return saved ? JSON.parse(saved) : {
     emailNotifications: true,
     pushNotifications: true,
