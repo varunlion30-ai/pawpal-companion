@@ -107,7 +107,7 @@ export default function Auth() {
             toast.error(error.message);
           }
         } else {
-          toast.success("Account created! Welcome to KIZUNA 🐾");
+          toast.success("Account created! Welcome to PawPal 🐾");
           navigate("/dashboard");
         }
       }
@@ -120,7 +120,7 @@ export default function Auth() {
 
   const getTitle = () => {
     switch (mode) {
-      case "signup": return t("auth.joinKIZUNA");
+      case "signup": return t("auth.joinPawPal");
       case "forgot": return t("auth.resetPassword");
       default: return t("auth.welcomeBack");
     }

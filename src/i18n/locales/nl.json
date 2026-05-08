@@ -167,7 +167,7 @@
     "clearDescription": "Alle berichten in dit gesprek worden verwijderd maar het blijft in je geschiedenis.",
     "clearMessages": "Berichten wissen",
     "disclaimer": "Ik ben een AI-assistent, geen dierenarts. Bij medische noodgevallen raadpleeg onmiddellijk een erkende dierenarts.",
-    "greeting": "Hallo! Ik ben KIZUNA AI 🐾✨",
+    "greeting": "Hallo! Ik ben PawPal AI 🐾✨",
     "greetingSubtitle": "Je vriendelijke AI-maatje voor alles over huisdieren en het leven! 🐶💙",
     "autoSave": "Je gesprekken worden automatisch opgeslagen",
     "tryAsking": "Probeer te vragen:",
@@ -235,7 +235,7 @@
   },
   "auth": {
     "welcomeBack": "Welkom terug!",
-    "joinKIZUNA": "Word lid van KIZUNA",
+    "joinPawPal": "Word lid van PawPal",
     "resetPassword": "Wachtwoord resetten",
     "signInDesc": "Log in om je harige vrienden te beheren",
     "signUpDesc": "Maak een account aan om voor je huisdieren te zorgen",

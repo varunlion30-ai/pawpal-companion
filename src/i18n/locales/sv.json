@@ -167,7 +167,7 @@
     "clearDescription": "Alla meddelanden i denna konversation kommer att tas bort men den behålls i din historik.",
     "clearMessages": "Rensa meddelanden",
     "disclaimer": "Jag är en AI-assistent, inte veterinär. Vid medicinska nödsituationer, kontakta omedelbart en legitimerad veterinär.",
-    "greeting": "Hej! Jag är KIZUNA AI 🐾✨",
+    "greeting": "Hej! Jag är PawPal AI 🐾✨",
     "greetingSubtitle": "Din vänliga AI-kompis för allt om husdjur och livet! 🐶💙",
     "autoSave": "Dina konversationer sparas automatiskt",
     "tryAsking": "Prova att fråga:",
@@ -235,7 +235,7 @@
   },
   "auth": {
     "welcomeBack": "Välkommen tillbaka!",
-    "joinKIZUNA": "Gå med i KIZUNA",
+    "joinPawPal": "Gå med i PawPal",
     "resetPassword": "Återställ lösenord",
     "signInDesc": "Logga in för att hantera dina pälsiga vänner",
     "signUpDesc": "Skapa ett konto för att börja ta hand om dina husdjur",

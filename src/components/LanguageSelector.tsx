@@ -36,7 +36,7 @@ export function LanguageSelector() {
 
   const changeLanguage = (lng: string) => {
     i18n.changeLanguage(lng);
-    localStorage.setItem('kizuna-language', lng);
+    localStorage.setItem('pawpal-language', lng);
   };
 
   const scrollRef = useRef<HTMLDivElement>(null);

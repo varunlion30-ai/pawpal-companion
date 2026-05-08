@@ -167,7 +167,7 @@
     "clearDescription": "Esto eliminará todos los mensajes pero mantendrá la conversación en tu historial.",
     "clearMessages": "Limpiar Mensajes",
     "disclaimer": "Soy un asistente de IA, no un veterinario. Para emergencias médicas o problemas de salud graves, consulta a un veterinario licenciado inmediatamente.",
-    "greeting": "¡Hola! Soy KIZUNA IA 🐾✨",
+    "greeting": "¡Hola! Soy PawPal IA 🐾✨",
     "greetingSubtitle": "¡Tu amigo de IA para todo sobre mascotas y la vida! ¡Pregúntame sobre cuidado de mascotas, motivación, rutinas diarias, o simplemente charla! 🐶💙",
     "autoSave": "Tus conversaciones se guardan automáticamente",
     "tryAsking": "Intenta preguntar:",
@@ -235,7 +235,7 @@
   },
   "auth": {
     "welcomeBack": "¡Bienvenido de nuevo!",
-    "joinKIZUNA": "Únete a KIZUNA",
+    "joinPawPal": "Únete a PawPal",
     "resetPassword": "Restablecer Contraseña",
     "signInDesc": "Inicia sesión para cuidar a tus amigos peludos",
     "signUpDesc": "Crea una cuenta para empezar a cuidar a tus mascotas",

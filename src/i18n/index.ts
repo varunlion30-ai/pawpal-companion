@@ -19,7 +19,7 @@ import nl from './locales/nl.json';
 import sv from './locales/sv.json';
 import kn from './locales/kn.json';
 
-const savedLanguage = localStorage.getItem('kizuna-language') || 'en';
+const savedLanguage = localStorage.getItem('pawpal-language') || 'en';
 
 i18n
   .use(initReactI18next)

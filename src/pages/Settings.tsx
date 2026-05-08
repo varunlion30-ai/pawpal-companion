@@ -40,7 +40,7 @@ export default function Settings() {
   const { t } = useTranslation();
   
   const [preferences, setPreferences] = useState<NotificationPreferences>(() => {
-    const saved = localStorage.getItem('kizuna-notification-preferences');
+    const saved = localStorage.getItem('pawpal-notification-preferences');
     return saved ? JSON.parse(saved) : {
       emailNotifications: true,
       pushNotifications: true,
@@ -61,7 +61,7 @@ export default function Settings() {
   const updatePreference = (key: keyof NotificationPreferences, value: boolean) => {
     const updated = { ...preferences, [key]: value };
     setPreferences(updated);
-    localStorage.setItem('kizuna-notification-preferences', JSON.stringify(updated));
+    localStorage.setItem('pawpal-notification-preferences', JSON.stringify(updated));
     toast.success(t('settings.preferencesSaved'));
   };
 

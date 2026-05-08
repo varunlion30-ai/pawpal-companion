@@ -167,7 +167,7 @@
     "clearDescription": "This will delete all messages in this conversation but keep it in your history.",
     "clearMessages": "Clear Messages",
     "disclaimer": "I'm an AI assistant, not a veterinarian. For medical emergencies or serious health concerns, please consult a licensed veterinarian immediately.",
-    "greeting": "Hey there! I'm KIZUNA AI 🐾✨",
+    "greeting": "Hey there! I'm PawPal AI 🐾✨",
     "greetingSubtitle": "Your friendly AI bestie for all things pets and life! Ask me about pet care, motivation, daily routines, or just chat! 🐶💙",
     "autoSave": "Your conversations are saved automatically",
     "tryAsking": "Try asking:",
@@ -235,7 +235,7 @@
   },
   "auth": {
     "welcomeBack": "Welcome Back!",
-    "joinKIZUNA": "Join KIZUNA",
+    "joinPawPal": "Join PawPal",
     "resetPassword": "Reset Password",
     "signInDesc": "Sign in to manage your furry friends",
     "signUpDesc": "Create an account to start caring for your pets",

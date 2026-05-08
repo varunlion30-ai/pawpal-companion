@@ -167,7 +167,7 @@
     "clearDescription": "Cela supprimera tous les messages mais gardera la conversation dans votre historique.",
     "clearMessages": "Effacer les Messages",
     "disclaimer": "Je suis un assistant IA, pas un vétérinaire. Pour les urgences médicales, consultez immédiatement un vétérinaire agréé.",
-    "greeting": "Bonjour! Je suis KIZUNA IA 🐾✨",
+    "greeting": "Bonjour! Je suis PawPal IA 🐾✨",
     "greetingSubtitle": "Votre ami IA pour tout sur les animaux et la vie! Posez-moi des questions sur les soins, la motivation, les routines quotidiennes, ou bavardez! 🐶💙",
     "autoSave": "Vos conversations sont enregistrées automatiquement",
     "tryAsking": "Essayez de demander:",
@@ -235,7 +235,7 @@
   },
   "auth": {
     "welcomeBack": "Bon retour !",
-    "joinKIZUNA": "Rejoindre KIZUNA",
+    "joinPawPal": "Rejoindre PawPal",
     "resetPassword": "Réinitialiser le mot de passe",
     "signInDesc": "Connectez-vous pour gérer vos amis à fourrure",
     "signUpDesc": "Créez un compte pour commencer à prendre soin de vos animaux",

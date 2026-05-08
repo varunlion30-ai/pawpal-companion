@@ -74,13 +74,13 @@ export function BiometricAuth({ userId }: BiometricAuthProps) {
       const publicKeyCredentialCreationOptions: PublicKeyCredentialCreationOptions = {
         challenge: challenge.buffer as ArrayBuffer,
         rp: {
-          name: "KIZUNA",
+          name: "PawPal",
           id: window.location.hostname,
         },
         user: {
           id: userIdBuffer,
-          name: "user@kizuna.app",
-          displayName: "KIZUNA User",
+          name: "user@pawpal.app",
+          displayName: "PawPal User",
         },
         pubKeyCredParams: [
           { alg: -7, type: "public-key" },  // ES256

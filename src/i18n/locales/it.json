@@ -167,7 +167,7 @@
     "clearDescription": "Tutti i messaggi in questa conversazione saranno eliminati ma rimarrà nella cronologia.",
     "clearMessages": "Cancella messaggi",
     "disclaimer": "Sono un assistente AI, non un veterinario. Per emergenze mediche, consultare immediatamente un veterinario autorizzato.",
-    "greeting": "Ciao! Sono KIZUNA AI 🐾✨",
+    "greeting": "Ciao! Sono PawPal AI 🐾✨",
     "greetingSubtitle": "Il tuo amichevole compagno AI per tutto ciò che riguarda animali e vita! 🐶💙",
     "autoSave": "Le tue conversazioni vengono salvate automaticamente",
     "tryAsking": "Prova a chiedere:",
@@ -235,7 +235,7 @@
   },
   "auth": {
     "welcomeBack": "Bentornato!",
-    "joinKIZUNA": "Unisciti a KIZUNA",
+    "joinPawPal": "Unisciti a PawPal",
     "resetPassword": "Reimposta Password",
     "signInDesc": "Accedi per gestire i tuoi amici pelosi",
     "signUpDesc": "Crea un account per iniziare a prenderti cura dei tuoi animali",
