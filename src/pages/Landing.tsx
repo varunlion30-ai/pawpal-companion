@@ -11,7 +11,7 @@ import {
   ArrowRight,
   Check,
 } from "lucide-react";
-import kizunaDog from "@/assets/kizuna-dog.png";
+import kizunaDog from "@/assets/pawpal-dog.png";
 
 const features = [
   {
@@ -224,7 +224,7 @@ export default function Landing() {
             <div className="flex items-center gap-2">
               <PawIcon className="text-primary" size={24} />
               <span className="font-quicksand font-bold text-lg">
-                Paw<span className="text-primary">Pal</span>
+                <span className="text-primary">KIZUNA</span>
               </span>
             </div>
             <p className="text-sm text-muted-foreground">
