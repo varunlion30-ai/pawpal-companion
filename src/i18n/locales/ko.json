@@ -167,7 +167,7 @@
     "clearDescription": "이 대화의 모든 메시지가 삭제되지만 기록에는 남습니다.",
     "clearMessages": "메시지 지우기",
     "disclaimer": "저는 AI 어시스턴트이며 수의사가 아닙니다. 의료 응급 상황에는 면허가 있는 수의사에게 문의하세요.",
-    "greeting": "안녕하세요! PawPal AI입니다 🐾✨",
+    "greeting": "안녕하세요! KIZUNA AI입니다 🐾✨",
     "greetingSubtitle": "반려동물과 생활에 대한 모든 것을 위한 친절한 AI 동반자! 🐶💙",
     "autoSave": "대화가 자동으로 저장됩니다",
     "tryAsking": "물어보세요:",
@@ -235,7 +235,7 @@
   },
   "auth": {
     "welcomeBack": "다시 오신 것을 환영합니다!",
-    "joinPawPal": "PawPal 가입",
+    "joinKIZUNA": "KIZUNA 가입",
     "resetPassword": "비밀번호 재설정",
     "signInDesc": "반려동물을 관리하려면 로그인하세요",
     "signUpDesc": "반려동물 돌봄을 시작하려면 계정을 만드세요",

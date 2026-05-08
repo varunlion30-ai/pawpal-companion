@@ -192,12 +192,12 @@ export function TwoFactorSetup({ isEnabled, onStatusChange }: TwoFactorSetupProp
   };
 
   const downloadBackupCodes = () => {
-    const content = `PawPal 2FA Backup Codes\n${"=".repeat(30)}\n\nKeep these codes safe. Each can only be used once.\n\n${backupCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}\n\nGenerated: ${new Date().toLocaleDateString()}`;
+    const content = `KIZUNA 2FA Backup Codes\n${"=".repeat(30)}\n\nKeep these codes safe. Each can only be used once.\n\n${backupCodes.map((c, i) => `${i + 1}. ${c}`).join("\n")}\n\nGenerated: ${new Date().toLocaleDateString()}`;
     const blob = new Blob([content], { type: "text/plain" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "pawpal-backup-codes.txt";
+    a.download = "kizuna-backup-codes.txt";
     a.click();
     URL.revokeObjectURL(url);
     toast.success("Backup codes downloaded!");

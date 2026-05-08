@@ -167,7 +167,7 @@
     "clearDescription": "这将删除此对话中的所有消息，但保留在历史记录中。",
     "clearMessages": "清除消息",
     "disclaimer": "我是AI助手，不是兽医。如遇医疗紧急情况，请立即咨询持证兽医。",
-    "greeting": "你好！我是PawPal AI 🐾✨",
+    "greeting": "你好！我是KIZUNA AI 🐾✨",
     "greetingSubtitle": "关于宠物和生活的一切，你的友好AI伙伴！🐶💙",
     "autoSave": "您的对话会自动保存",
     "tryAsking": "试试问：",
@@ -235,7 +235,7 @@
   },
   "auth": {
     "welcomeBack": "欢迎回来！",
-    "joinPawPal": "加入PawPal",
+    "joinKIZUNA": "加入KIZUNA",
     "resetPassword": "重置密码",
     "signInDesc": "登录以管理您的毛茸茸的朋友",
     "signUpDesc": "创建账户开始照顾您的宠物",

@@ -11,7 +11,7 @@ import {
   ArrowRight,
   Check,
 } from "lucide-react";
-import pawpalDog from "@/assets/pawpal-dog.png";
+import kizunaDog from "@/assets/pawpal-dog.png";
 
 const features = [
   {
@@ -97,7 +97,7 @@ export default function Landing() {
 
           {/* Subtitle */}
           <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-10 animate-fade-in-up stagger-2">
-            PawPal helps you manage your pets' health, happiness, and daily care with smart reminders, AI assistance, and beautiful tracking tools.
+            KIZUNA helps you manage your pets' health, happiness, and daily care with smart reminders, AI assistance, and beautiful tracking tools.
           </p>
 
           {/* CTA Buttons */}
@@ -133,7 +133,7 @@ export default function Landing() {
               Everything Your Pet Needs
             </h2>
             <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              From daily care to health emergencies, PawPal has you covered with powerful features designed for pet parents.
+              From daily care to health emergencies, KIZUNA has you covered with powerful features designed for pet parents.
             </p>
           </div>
 
@@ -162,7 +162,7 @@ export default function Landing() {
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
               <h2 className="text-3xl md:text-4xl font-bold font-quicksand mb-6">
-                Why Pet Parents Love PawPal
+                Why Pet Parents Love KIZUNA
               </h2>
               <ul className="space-y-4">
                 {benefits.map((benefit) => (
@@ -184,8 +184,8 @@ export default function Landing() {
             <div className="relative">
               <div className="aspect-square rounded-3xl gradient-hero p-8 flex items-center justify-center shadow-glow overflow-hidden">
                 <img 
-                  src={pawpalDog} 
-                  alt="PawPal friendly dog mascot" 
+                  src={kizunaDog} 
+                  alt="KIZUNA friendly dog mascot" 
                   className="w-full h-full object-contain animate-float"
                 />
               </div>
@@ -205,7 +205,7 @@ export default function Landing() {
               Ready to Be the Best Pet Parent?
             </h2>
             <p className="text-primary-foreground/80 text-lg mb-8">
-              Join thousands of pet parents who trust PawPal for their companions' care.
+              Join thousands of pet parents who trust KIZUNA for their companions' care.
             </p>
             <Button variant="secondary" size="xl" asChild>
               <Link to="/auth?mode=signup" className="gap-2">
@@ -224,11 +224,11 @@ export default function Landing() {
             <div className="flex items-center gap-2">
               <PawIcon className="text-primary" size={24} />
               <span className="font-quicksand font-bold text-lg">
-                Paw<span className="text-primary">Pal</span>
+                <span className="text-primary">KIZUNA</span>
               </span>
             </div>
             <p className="text-sm text-muted-foreground">
-              © 2024 PawPal. Made with ❤️ for pet lovers everywhere.
+              © 2024 KIZUNA. Made with ❤️ for pet lovers everywhere.
             </p>
           </div>
         </div>

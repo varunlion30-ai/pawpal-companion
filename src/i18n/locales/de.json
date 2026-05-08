@@ -167,7 +167,7 @@
     "clearDescription": "Dies löscht alle Nachrichten, behält aber die Unterhaltung im Verlauf.",
     "clearMessages": "Nachrichten Leeren",
     "disclaimer": "Ich bin ein KI-Assistent, kein Tierarzt. Bei medizinischen Notfällen konsultieren Sie sofort einen lizenzierten Tierarzt.",
-    "greeting": "Hallo! Ich bin PawPal KI 🐾✨",
+    "greeting": "Hallo! Ich bin KIZUNA KI 🐾✨",
     "greetingSubtitle": "Ihr KI-Freund für alles rund um Haustiere und das Leben! Fragen Sie mich über Tierpflege, Motivation, tägliche Routinen, oder chatten Sie einfach! 🐶💙",
     "autoSave": "Ihre Unterhaltungen werden automatisch gespeichert",
     "tryAsking": "Versuchen Sie zu fragen:",
@@ -235,7 +235,7 @@
   },
   "auth": {
     "welcomeBack": "Willkommen zurück!",
-    "joinPawPal": "PawPal beitreten",
+    "joinKIZUNA": "KIZUNA beitreten",
     "resetPassword": "Passwort zurücksetzen",
     "signInDesc": "Melden Sie sich an, um Ihre pelzigen Freunde zu verwalten",
     "signUpDesc": "Erstellen Sie ein Konto, um Ihre Haustiere zu betreuen",

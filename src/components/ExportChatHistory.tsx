@@ -32,7 +32,7 @@ export function ExportChatHistory({ messages, conversationTitle }: ExportChatHis
     content += "─".repeat(50) + "\n\n";
     
     messages.forEach((msg) => {
-      const role = msg.role === "user" ? "You" : "PawPal AI";
+      const role = msg.role === "user" ? "You" : "KIZUNA AI";
       content += `[${role}]\n${msg.content}\n\n`;
     });
     
@@ -46,7 +46,7 @@ export function ExportChatHistory({ messages, conversationTitle }: ExportChatHis
       const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
       const url = URL.createObjectURL(blob);
       
-      const filename = `pawpal-chat-${format(new Date(), "yyyy-MM-dd-HHmm")}.txt`;
+      const filename = `kizuna-chat-${format(new Date(), "yyyy-MM-dd-HHmm")}.txt`;
       
       const link = document.createElement("a");
       link.href = url;
@@ -96,7 +96,7 @@ export function ExportChatHistory({ messages, conversationTitle }: ExportChatHis
       `;
       
       messages.forEach((msg) => {
-        const role = msg.role === "user" ? "You" : "PawPal AI";
+        const role = msg.role === "user" ? "You" : "KIZUNA AI";
         htmlContent += `
           <div class="message ${msg.role}">
             <div class="role">${role}</div>
@@ -106,7 +106,7 @@ export function ExportChatHistory({ messages, conversationTitle }: ExportChatHis
       });
       
       htmlContent += `
-          <div class="footer">Exported from PawPal - Your AI Pet Companion</div>
+          <div class="footer">Exported from KIZUNA - Your AI Pet Companion</div>
         </body>
         </html>
       `;
