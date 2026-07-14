@@ -11,6 +11,8 @@ import { toast } from "sonner";
 import { Eye, EyeOff, Mail, Lock, User, ArrowRight, ArrowLeft } from "lucide-react";
 import { z } from "zod";
 import { useTranslation } from "react-i18next";
+import AuthDiagnostics from "@/components/AuthDiagnostics";
+import { describeError, logDiagnostic, maskEmail } from "@/lib/diagnostics";
 
 const authSchema = z.object({
   email: z.string().email("Please enter a valid email"),
