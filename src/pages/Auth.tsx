@@ -319,6 +319,7 @@ export default function Auth() {
           </div>
         </CardContent>
       </Card>
+      <AuthDiagnostics />
     </div>
   );
 }
