@@ -11,6 +11,8 @@ import { toast } from "sonner";
 import { Eye, EyeOff, Mail, Lock, User, ArrowRight, ArrowLeft } from "lucide-react";
 import { z } from "zod";
 import { useTranslation } from "react-i18next";
+import AuthDiagnostics from "@/components/AuthDiagnostics";
+import { describeError, logDiagnostic, maskEmail } from "@/lib/diagnostics";
 
 const authSchema = z.object({
   email: z.string().email("Please enter a valid email"),
@@ -75,6 +77,11 @@ export default function Auth() {
     if (!validateForm()) return;
 
     setLoading(true);
+    const scope = `auth.${mode}`;
+    const startedAt = performance.now();
+    logDiagnostic(scope, "Request started", {
+      meta: { mode, email: maskEmail(email), origin: window.location.origin },
+    });
 
     try {
       if (mode === "forgot") {
@@ -84,34 +91,64 @@ export default function Auth() {
         
         if (error) throw error;
         
+        logDiagnostic(scope, "Reset email sent", {
+          meta: { durationMs: Math.round(performance.now() - startedAt) },
+        });
         toast.success("Password reset email sent! Check your inbox.");
         setMode("login");
       } else if (mode === "login") {
         const { error } = await signIn(email, password);
         if (error) {
+          logDiagnostic(scope, "Sign-in failed", {
+            level: "error",
+            meta: {
+              durationMs: Math.round(performance.now() - startedAt),
+              error: describeError(error),
+            },
+          });
           if (error.message.includes("Invalid login")) {
             toast.error("Invalid email or password");
           } else {
             toast.error(error.message);
           }
         } else {
+          logDiagnostic(scope, "Sign-in succeeded", {
+            meta: { durationMs: Math.round(performance.now() - startedAt) },
+          });
           toast.success("Welcome back! 🐾");
           navigate("/dashboard");
         }
       } else {
         const { error } = await signUp(email, password, fullName);
         if (error) {
+          logDiagnostic(scope, "Sign-up failed", {
+            level: "error",
+            meta: {
+              durationMs: Math.round(performance.now() - startedAt),
+              error: describeError(error),
+            },
+          });
           if (error.message.includes("already registered")) {
             toast.error("This email is already registered. Try signing in instead.");
           } else {
             toast.error(error.message);
           }
         } else {
+          logDiagnostic(scope, "Sign-up succeeded", {
+            meta: { durationMs: Math.round(performance.now() - startedAt) },
+          });
           toast.success("Account created! Welcome to PawPal 🐾");
           navigate("/dashboard");
         }
       }
     } catch (error: any) {
+      logDiagnostic(scope, "Unexpected exception", {
+        level: "error",
+        meta: {
+          durationMs: Math.round(performance.now() - startedAt),
+          error: describeError(error),
+        },
+      });
       toast.error(error.message || "An unexpected error occurred");
     } finally {
       setLoading(false);
@@ -282,6 +319,7 @@ export default function Auth() {
           </div>
         </CardContent>
       </Card>
+      <AuthDiagnostics />
     </div>
   );
 }
