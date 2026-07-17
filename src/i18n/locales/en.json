@@ -254,7 +254,14 @@
     "noAccount": "Don't have an account?",
     "hasAccount": "Already have an account?",
     "signUp": "Sign up",
-    "backToSignIn": "Back to sign in"
+    "backToSignIn": "Back to sign in",
+    "invalidLogin": "Invalid email or password. If you just signed up, please confirm your email first.",
+    "welcomeBackToast": "Welcome back! 🐾",
+    "emailRegistered": "This email is already registered. Try signing in instead.",
+    "accountCreatedToast": "Account created! Welcome to PawPal 🐾",
+    "checkEmailToast": "Account created! Please check your email to confirm it before signing in.",
+    "verifyEmailTitle": "Confirm your email",
+    "verifyEmailDesc": "We sent a confirmation link to {{email}}. Open it first, then come back and sign in."
   },
   "language": {
     "title": "Language",

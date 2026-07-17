@@ -254,7 +254,14 @@
     "noAccount": "没有账户？",
     "hasAccount": "已有账户？",
     "signUp": "注册",
-    "backToSignIn": "返回登录"
+    "backToSignIn": "返回登录",
+    "invalidLogin": "邮箱或密码无效。如果你刚刚注册，请先确认邮箱。",
+    "welcomeBackToast": "欢迎回来！🐾",
+    "emailRegistered": "此邮箱已注册。请尝试登录。",
+    "accountCreatedToast": "账户已创建！欢迎来到 PawPal 🐾",
+    "checkEmailToast": "账户已创建！请先查看邮箱并确认后再登录。",
+    "verifyEmailTitle": "确认你的邮箱",
+    "verifyEmailDesc": "我们已向 {{email}} 发送确认链接。请先打开它，然后返回登录。"
   },
   "language": {
     "title": "语言",
