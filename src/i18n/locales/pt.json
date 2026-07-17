@@ -254,7 +254,14 @@
     "noAccount": "Não tem conta?",
     "hasAccount": "Já tem conta?",
     "signUp": "Cadastrar",
-    "backToSignIn": "Voltar ao login"
+    "backToSignIn": "Voltar ao login",
+    "invalidLogin": "E-mail ou senha inválidos. Se você acabou de se cadastrar, confirme seu e-mail primeiro.",
+    "welcomeBackToast": "Bem-vindo de volta! 🐾",
+    "emailRegistered": "Este e-mail já está cadastrado. Tente entrar.",
+    "accountCreatedToast": "Conta criada! Bem-vindo ao PawPal 🐾",
+    "checkEmailToast": "Conta criada! Confira seu e-mail para confirmá-la antes de entrar.",
+    "verifyEmailTitle": "Confirme seu e-mail",
+    "verifyEmailDesc": "Enviamos um link de confirmação para {{email}}. Abra-o primeiro, depois volte e entre."
   },
   "language": {
     "title": "Idioma",
