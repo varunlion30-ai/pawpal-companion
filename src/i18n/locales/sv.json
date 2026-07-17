@@ -254,7 +254,14 @@
     "noAccount": "Inget konto?",
     "hasAccount": "Har du redan ett konto?",
     "signUp": "Registrera",
-    "backToSignIn": "Tillbaka till inloggning"
+    "backToSignIn": "Tillbaka till inloggning",
+    "invalidLogin": "Ogiltig e-post eller lösenord. Om du nyss registrerade dig, bekräfta din e-post först.",
+    "welcomeBackToast": "Välkommen tillbaka! 🐾",
+    "emailRegistered": "Den här e-postadressen är redan registrerad. Försök logga in.",
+    "accountCreatedToast": "Konto skapat! Välkommen till PawPal 🐾",
+    "checkEmailToast": "Konto skapat! Kontrollera din e-post och bekräfta den innan du loggar in.",
+    "verifyEmailTitle": "Bekräfta din e-post",
+    "verifyEmailDesc": "Vi skickade en bekräftelselänk till {{email}}. Öppna den först, kom sedan tillbaka och logga in."
   },
   "language": {
     "title": "Språk",
