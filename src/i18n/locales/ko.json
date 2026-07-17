@@ -254,7 +254,14 @@
     "noAccount": "계정이 없으신가요?",
     "hasAccount": "이미 계정이 있으신가요?",
     "signUp": "가입하기",
-    "backToSignIn": "로그인으로 돌아가기"
+    "backToSignIn": "로그인으로 돌아가기",
+    "invalidLogin": "이메일 또는 비밀번호가 올바르지 않습니다. 방금 가입했다면 먼저 이메일을 확인하세요.",
+    "welcomeBackToast": "다시 오신 것을 환영합니다! 🐾",
+    "emailRegistered": "이미 등록된 이메일입니다. 로그인해 보세요.",
+    "accountCreatedToast": "계정이 생성되었습니다! PawPal에 오신 것을 환영합니다 🐾",
+    "checkEmailToast": "계정이 생성되었습니다! 로그인하기 전에 이메일을 확인하세요.",
+    "verifyEmailTitle": "이메일 확인",
+    "verifyEmailDesc": "{{email}}로 확인 링크를 보냈습니다. 먼저 열어본 후 다시 돌아와 로그인하세요."
   },
   "language": {
     "title": "언어",
