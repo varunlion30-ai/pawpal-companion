@@ -108,9 +108,6 @@ export default function Landing() {
                 <ArrowRight size={20} />
               </Link>
             </Button>
-            <Button variant="outline" size="xl" asChild>
-              <Link to="/auth">Sign In</Link>
-            </Button>
           </div>
 
           {/* Trust indicators */}
