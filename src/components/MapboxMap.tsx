@@ -96,6 +96,8 @@ export function MapboxMap({ vetLocations = [], className = "" }: MapboxMapProps)
         }
 
         mapboxgl.accessToken = data.token;
+        token.current = data.token;
+
 
         // Try to get user location
         if (navigator.geolocation) {
@@ -149,7 +151,7 @@ export function MapboxMap({ vetLocations = [], className = "" }: MapboxMapProps)
         .addTo(map.current);
 
       // Add vet location markers
-      vetLocations.forEach((vet) => {
+      [...vetLocations, ...fetchedPlaces].forEach((vet) => {
         if (vet.latitude && vet.longitude) {
           const color = vet.is_emergency ? "#ef4444" : "#22c55e";
           new mapboxgl.Marker({ color })
