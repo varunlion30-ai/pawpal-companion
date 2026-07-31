@@ -171,7 +171,10 @@ export function MapboxMap({ vetLocations = [], className = "" }: MapboxMapProps)
         }
       });
 
-      map.current.on("load", () => setLoading(false));
+      map.current.on("load", () => {
+        setLoading(false);
+        fetchAndStoreNearby(userLocation);
+      });
     } catch (err) {
       console.error("Map creation error:", err);
       setError("Failed to create map");
@@ -182,7 +185,8 @@ export function MapboxMap({ vetLocations = [], className = "" }: MapboxMapProps)
       map.current?.remove();
       map.current = null;
     };
-  }, [userLocation, vetLocations]);
+  }, [userLocation, vetLocations, fetchedPlaces]);
+
 
   if (error) {
     return (
