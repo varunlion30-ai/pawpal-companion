@@ -23,9 +23,63 @@ interface MapboxMapProps {
 export function MapboxMap({ vetLocations = [], className = "" }: MapboxMapProps) {
   const mapContainer = useRef<HTMLDivElement>(null);
   const map = useRef<mapboxgl.Map | null>(null);
+  const token = useRef<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [userLocation, setUserLocation] = useState<[number, number] | null>(null);
+  const [fetchedPlaces, setFetchedPlaces] = useState<VetLocation[]>([]);
+
+  // Fetch nearby vets from Mapbox and persist them for the signed-in user
+  const fetchAndStoreNearby = async (center: [number, number]) => {
+    if (!token.current) return;
+    try {
+      const url =
+        `https://api.mapbox.com/geocoding/v5/mapbox.places/veterinary.json` +
+        `?proximity=${center[0]},${center[1]}&limit=10&types=poi&access_token=${token.current}`;
+      const res = await fetch(url);
+      if (!res.ok) return;
+      const json = await res.json();
+      const features: any[] = json.features || [];
+
+      const places: VetLocation[] = features.map((f) => ({
+        id: f.id as string,
+        name: f.text as string,
+        address: (f.properties?.address || f.place_name) ?? null,
+        phone: f.properties?.tel ?? null,
+        latitude: f.center?.[1] ?? null,
+        longitude: f.center?.[0] ?? null,
+        is_emergency: /emergency|24/i.test(f.place_name || ""),
+        rating: null,
+      }));
+      setFetchedPlaces(places);
+
+      const { data: auth } = await supabase.auth.getUser();
+      const userId = auth.user?.id;
+      if (!userId || places.length === 0) return;
+
+      const rows = features.map((f, i) => ({
+        user_id: userId,
+        source: "mapbox",
+        external_id: f.id,
+        name: places[i].name,
+        category: f.properties?.category ?? null,
+        address: places[i].address,
+        phone: places[i].phone,
+        latitude: places[i].latitude,
+        longitude: places[i].longitude,
+        is_emergency: places[i].is_emergency,
+        raw: f,
+        fetched_at: new Date().toISOString(),
+      }));
+
+      await (supabase.from("nearby_places" as any) as any).upsert(rows, {
+        onConflict: "user_id,source,external_id",
+      });
+    } catch (err) {
+      console.error("Nearby places fetch/store error:", err);
+    }
+  };
+
 
   useEffect(() => {
     const initMap = async () => {
