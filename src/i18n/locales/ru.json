@@ -172,12 +172,7 @@
     "autoSave": "Ваши беседы сохраняются автоматически",
     "tryAsking": "Попробуйте спросить:",
     "export": "Экспорт",
-    "clear": "Clear",
-    "languageLabel": "Responding in",
-    "copied": "Copied!",
-    "copy": "Copy",
-    "editMessage": "Edit",
-    "editAndResend": "Edit & Resend"
+    "clear": "Очистить"
   },
   "profile": {
     "title": "Настройки профиля",
@@ -254,14 +249,7 @@
     "noAccount": "Нет аккаунта?",
     "hasAccount": "Уже есть аккаунт?",
     "signUp": "Зарегистрироваться",
-    "backToSignIn": "Вернуться к входу",
-    "invalidLogin": "Неверный email или пароль. Если вы только что зарегистрировались, сначала подтвердите email.",
-    "welcomeBackToast": "С возвращением! 🐾",
-    "emailRegistered": "Этот email уже зарегистрирован. Попробуйте войти.",
-    "accountCreatedToast": "Аккаунт создан! Добро пожаловать в PawPal 🐾",
-    "checkEmailToast": "Аккаунт создан! Проверьте email и подтвердите его перед входом.",
-    "verifyEmailTitle": "Подтвердите email",
-    "verifyEmailDesc": "Мы отправили ссылку подтверждения на {{email}}. Откройте её, затем вернитесь и войдите."
+    "backToSignIn": "Вернуться к входу"
   },
   "language": {
     "title": "Язык",

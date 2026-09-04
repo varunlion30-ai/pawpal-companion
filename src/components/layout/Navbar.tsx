@@ -171,6 +171,9 @@ export function Navbar() {
             </>
           ) : (
             <div className="flex items-center gap-2">
+              <Button variant="ghost" asChild>
+                <Link to="/auth">{t("common.signIn")}</Link>
+              </Button>
               <Button variant="hero" asChild>
                 <Link to="/auth?mode=signup">{t("common.getStarted")}</Link>
               </Button>

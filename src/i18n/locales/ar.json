@@ -172,12 +172,7 @@
     "autoSave": "يتم حفظ محادثاتك تلقائياً",
     "tryAsking": "جرب أن تسأل:",
     "export": "تصدير",
-    "clear": "Clear",
-    "languageLabel": "Responding in",
-    "copied": "Copied!",
-    "copy": "Copy",
-    "editMessage": "Edit",
-    "editAndResend": "Edit & Resend"
+    "clear": "مسح"
   },
   "profile": {
     "title": "إعدادات الملف الشخصي",
@@ -254,14 +249,7 @@
     "noAccount": "ليس لديك حساب؟",
     "hasAccount": "لديك حساب بالفعل؟",
     "signUp": "التسجيل",
-    "backToSignIn": "العودة لتسجيل الدخول",
-    "invalidLogin": "البريد الإلكتروني أو كلمة المرور غير صحيحة. إذا أنشأت حساباً للتو، يرجى تأكيد بريدك أولاً.",
-    "welcomeBackToast": "مرحباً بعودتك! 🐾",
-    "emailRegistered": "هذا البريد مسجل بالفعل. جرّب تسجيل الدخول بدلاً من ذلك.",
-    "accountCreatedToast": "تم إنشاء الحساب! أهلاً بك في PawPal 🐾",
-    "checkEmailToast": "تم إنشاء الحساب! يرجى التحقق من بريدك لتأكيده قبل تسجيل الدخول.",
-    "verifyEmailTitle": "أكد بريدك الإلكتروني",
-    "verifyEmailDesc": "أرسلنا رابط تأكيد إلى {{email}}. افتحه أولاً، ثم عُد وسجّل الدخول."
+    "backToSignIn": "العودة لتسجيل الدخول"
   },
   "language": {
     "title": "اللغة",

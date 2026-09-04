@@ -172,12 +172,7 @@
     "autoSave": "Vos conversations sont enregistrées automatiquement",
     "tryAsking": "Essayez de demander:",
     "export": "Exporter",
-    "clear": "Clear",
-    "languageLabel": "Responding in",
-    "copied": "Copied!",
-    "copy": "Copy",
-    "editMessage": "Edit",
-    "editAndResend": "Edit & Resend"
+    "clear": "Effacer"
   },
   "profile": {
     "title": "Paramètres du Profil",
@@ -254,14 +249,7 @@
     "noAccount": "Pas de compte ?",
     "hasAccount": "Déjà un compte ?",
     "signUp": "S'inscrire",
-    "backToSignIn": "Retour à la connexion",
-    "invalidLogin": "E-mail ou mot de passe invalide. Si vous venez de vous inscrire, confirmez d'abord votre e-mail.",
-    "welcomeBackToast": "Bon retour ! 🐾",
-    "emailRegistered": "Cet e-mail est déjà enregistré. Essayez de vous connecter.",
-    "accountCreatedToast": "Compte créé ! Bienvenue sur PawPal 🐾",
-    "checkEmailToast": "Compte créé ! Veuillez confirmer votre e-mail avant de vous connecter.",
-    "verifyEmailTitle": "Confirmez votre e-mail",
-    "verifyEmailDesc": "Nous avons envoyé un lien de confirmation à {{email}}. Ouvrez-le d'abord, puis revenez vous connecter."
+    "backToSignIn": "Retour à la connexion"
   },
   "language": {
     "title": "Langue",

@@ -172,12 +172,7 @@
     "autoSave": "Je gesprekken worden automatisch opgeslagen",
     "tryAsking": "Probeer te vragen:",
     "export": "Exporteren",
-    "clear": "Clear",
-    "languageLabel": "Responding in",
-    "copied": "Copied!",
-    "copy": "Copy",
-    "editMessage": "Edit",
-    "editAndResend": "Edit & Resend"
+    "clear": "Wissen"
   },
   "profile": {
     "title": "Profielinstellingen",
@@ -254,14 +249,7 @@
     "noAccount": "Geen account?",
     "hasAccount": "Al een account?",
     "signUp": "Registreren",
-    "backToSignIn": "Terug naar inloggen",
-    "invalidLogin": "Ongeldige e-mail of wachtwoord. Als je je net hebt geregistreerd, bevestig dan eerst je e-mail.",
-    "welcomeBackToast": "Welkom terug! 🐾",
-    "emailRegistered": "Deze e-mail is al geregistreerd. Probeer in te loggen.",
-    "accountCreatedToast": "Account aangemaakt! Welkom bij PawPal 🐾",
-    "checkEmailToast": "Account aangemaakt! Bevestig je e-mail voordat je inlogt.",
-    "verifyEmailTitle": "Bevestig je e-mail",
-    "verifyEmailDesc": "We hebben een bevestigingslink naar {{email}} gestuurd. Open die eerst en kom daarna terug om in te loggen."
+    "backToSignIn": "Terug naar inloggen"
   },
   "language": {
     "title": "Taal",

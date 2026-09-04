@@ -1,18 +1,19 @@
-import { Navigate } from "react-router-dom";
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
+import Landing from "./Landing";
 
 const Index = () => {
   const { user, loading } = useAuth();
+  const navigate = useNavigate();
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <span className="animate-spin text-3xl">🐾</span>
-      </div>
-    );
-  }
+  useEffect(() => {
+    if (!loading && user) {
+      navigate("/dashboard");
+    }
+  }, [user, loading, navigate]);
 
-  return <Navigate to={user ? "/dashboard" : "/auth"} replace />;
+  return <Landing />;
 };
 
 export default Index;

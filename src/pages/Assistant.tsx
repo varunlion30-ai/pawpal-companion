@@ -34,13 +34,8 @@ import {
   Maximize2,
   Minimize2,
   ArrowDown,
-  Copy,
-  Check,
-  Pencil,
-  Globe,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Badge } from "@/components/ui/badge";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertDialog,
@@ -53,25 +48,12 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
 import { ExportChatHistory } from "@/components/ExportChatHistory";
 
 interface Message {
   role: "user" | "assistant";
   content: string;
 }
-
-const languageNames: Record<string, string> = {
-  en: "English", es: "Español", fr: "Français", de: "Deutsch", pt: "Português",
-  hi: "हिन्दी", bn: "বাংলা", ta: "தமிழ்", te: "తెలుగు", ja: "日本語",
-  ko: "한국어", zh: "中文", ar: "العربية", it: "Italiano", ru: "Русский",
-  nl: "Nederlands", sv: "Svenska", kn: "ಕನ್ನಡ",
-};
 
 const suggestedQuestions = [
   "What should I feed my puppy? 🐶",
@@ -234,9 +216,6 @@ export default function Assistant() {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const chatContainerRef = useRef<HTMLDivElement>(null);
   const [showScrollButton, setShowScrollButton] = useState(false);
-  const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
-  const [editingIndex, setEditingIndex] = useState<number | null>(null);
-  const [editText, setEditText] = useState("");
 
   const handleZoomIn = () => setFontSize(prev => Math.min(prev + 2, 24));
   const handleZoomOut = () => setFontSize(prev => Math.max(prev - 2, 10));
@@ -260,29 +239,6 @@ export default function Assistant() {
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleCopy = (text: string, index: number) => {
-    navigator.clipboard.writeText(text);
-    setCopiedIndex(index);
-    setTimeout(() => setCopiedIndex(null), 2000);
-  };
-
-  const handleEditStart = (index: number, content: string) => {
-    setEditingIndex(index);
-    setEditText(content);
-  };
-
-  const handleEditSend = async () => {
-    if (editingIndex === null || !editText.trim()) return;
-    // Remove all messages from editingIndex onwards and resend
-    const trimmedMessages = messages.slice(0, editingIndex);
-    setMessages(trimmedMessages);
-    setEditingIndex(null);
-    
-    const text = editText.trim();
-    setEditText("");
-    await handleSend(text);
   };
 
   const streamChat = async (userMessages: Message[], conversationId: string) => {
@@ -484,10 +440,6 @@ export default function Assistant() {
                   {t("assistant.subtitle")}
                 </p>
               </div>
-              <Badge variant="secondary" className="hidden sm:flex items-center gap-1 text-xs">
-                <Globe size={12} />
-                {languageNames[i18n.language] || i18n.language}
-              </Badge>
             </div>
 
             <div className="flex items-center gap-2">
@@ -595,7 +547,7 @@ export default function Assistant() {
                     <div
                       key={i}
                       className={cn(
-                        "group/msg flex gap-3 animate-fade-in-up",
+                        "flex gap-3 animate-fade-in-up",
                         message.role === "user" ? "justify-end" : "justify-start"
                       )}
                     >
@@ -604,80 +556,15 @@ export default function Assistant() {
                           <Bot className="text-primary" size={16} />
                         </div>
                       )}
-                      <div className="flex flex-col gap-1 max-w-[80%]">
-                        {editingIndex === i ? (
-                          <div className="space-y-2">
-                            <Textarea
-                              value={editText}
-                              onChange={(e) => setEditText(e.target.value)}
-                              className="min-h-[60px] resize-none"
-                              onKeyDown={(e) => {
-                                if (e.key === "Enter" && !e.shiftKey) {
-                                  e.preventDefault();
-                                  handleEditSend();
-                                }
-                              }}
-                            />
-                            <div className="flex gap-1">
-                              <Button size="sm" onClick={handleEditSend} className="text-xs h-7">
-                                <Send size={12} />
-                                {t("assistant.editAndResend")}
-                              </Button>
-                              <Button size="sm" variant="ghost" onClick={() => setEditingIndex(null)} className="text-xs h-7">
-                                {t("common.cancel")}
-                              </Button>
-                            </div>
-                          </div>
-                        ) : (
-                          <div
-                            className={cn(
-                              "rounded-2xl px-4 py-3",
-                              message.role === "user"
-                                ? "bg-primary text-primary-foreground"
-                                : "bg-muted"
-                            )}
-                          >
-                            <p className="whitespace-pre-wrap" style={{ fontSize: `${fontSize}px` }}>{message.content}</p>
-                          </div>
+                      <div
+                        className={cn(
+                          "max-w-[80%] rounded-2xl px-4 py-3",
+                          message.role === "user"
+                            ? "bg-primary text-primary-foreground"
+                            : "bg-muted"
                         )}
-                        {editingIndex !== i && (
-                          <div className="flex gap-0.5 opacity-0 group-hover/msg:opacity-100 transition-opacity">
-                            <TooltipProvider delayDuration={300}>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Button
-                                    variant="ghost"
-                                    size="icon"
-                                    className="h-6 w-6"
-                                    onClick={() => handleCopy(message.content, i)}
-                                  >
-                                    {copiedIndex === i ? <Check size={12} className="text-green-500" /> : <Copy size={12} />}
-                                  </Button>
-                                </TooltipTrigger>
-                                <TooltipContent side="bottom" className="text-xs">
-                                  {copiedIndex === i ? t("assistant.copied") : t("assistant.copy")}
-                                </TooltipContent>
-                              </Tooltip>
-                              {message.role === "user" && (
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <Button
-                                      variant="ghost"
-                                      size="icon"
-                                      className="h-6 w-6"
-                                      onClick={() => handleEditStart(i, message.content)}
-                                    >
-                                      <Pencil size={12} />
-                                    </Button>
-                                  </TooltipTrigger>
-                                  <TooltipContent side="bottom" className="text-xs">
-                                    {t("assistant.editMessage")}
-                                  </TooltipContent>
-                                </Tooltip>
-                              )}
-                            </TooltipProvider>
-                          </div>
-                        )}
+                      >
+                        <p className="whitespace-pre-wrap" style={{ fontSize: `${fontSize}px` }}>{message.content}</p>
                       </div>
                       {message.role === "user" && (
                         <div className="w-8 h-8 rounded-full bg-secondary flex items-center justify-center shrink-0">

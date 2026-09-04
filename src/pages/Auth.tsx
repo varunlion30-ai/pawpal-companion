@@ -6,10 +6,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { PawIcon, PawPrintPattern } from "@/components/icons/PawIcon";
 import { toast } from "sonner";
-import { Eye, EyeOff, Mail, Lock, User, ArrowRight, ArrowLeft, MailCheck } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, User, ArrowRight, ArrowLeft } from "lucide-react";
 import { z } from "zod";
 import { useTranslation } from "react-i18next";
 
@@ -37,7 +36,6 @@ export default function Auth() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string; fullName?: string }>({});
-  const [verificationEmail, setVerificationEmail] = useState("");
 
   const { signIn, signUp, user } = useAuth();
   const navigate = useNavigate();
@@ -77,7 +75,6 @@ export default function Auth() {
     if (!validateForm()) return;
 
     setLoading(true);
-    setVerificationEmail("");
 
     try {
       if (mode === "forgot") {
@@ -93,36 +90,25 @@ export default function Auth() {
         const { error } = await signIn(email, password);
         if (error) {
           if (error.message.includes("Invalid login")) {
-            toast.error(t("auth.invalidLogin"));
+            toast.error("Invalid email or password");
           } else {
             toast.error(error.message);
           }
         } else {
-          toast.success(t("auth.welcomeBackToast"));
+          toast.success("Welcome back! 🐾");
           navigate("/dashboard");
         }
       } else {
-        const { data, error } = await signUp(email, password, fullName);
+        const { error } = await signUp(email, password, fullName);
         if (error) {
           if (error.message.includes("already registered")) {
-            toast.error(t("auth.emailRegistered"));
+            toast.error("This email is already registered. Try signing in instead.");
           } else {
             toast.error(error.message);
           }
         } else {
-          const needsEmailVerification = data.user && !data.session;
-
-          setPassword("");
-          setFullName("");
-          setMode("login");
-
-          if (needsEmailVerification) {
-            setVerificationEmail(email);
-            toast.success(t("auth.checkEmailToast"));
-          } else {
-            toast.success(t("auth.accountCreatedToast"));
-            navigate("/dashboard");
-          }
+          toast.success("Account created! Welcome to PawPal 🐾");
+          navigate("/dashboard");
         }
       }
     } catch (error: any) {
@@ -146,12 +132,6 @@ export default function Auth() {
       case "forgot": return t("auth.resetDesc");
       default: return t("auth.signInDesc");
     }
-  };
-
-  const switchMode = (nextMode: AuthMode) => {
-    setMode(nextMode);
-    setVerificationEmail("");
-    setErrors({});
   };
 
   return (
@@ -179,16 +159,6 @@ export default function Auth() {
         </CardHeader>
         
         <CardContent>
-          {verificationEmail && mode === "login" && (
-            <Alert className="mb-4 border-primary/30 bg-primary/5">
-              <MailCheck className="h-4 w-4" />
-              <AlertTitle>{t("auth.verifyEmailTitle")}</AlertTitle>
-              <AlertDescription>
-                {t("auth.verifyEmailDesc", { email: verificationEmail })}
-              </AlertDescription>
-            </Alert>
-          )}
-
           <form onSubmit={handleSubmit} className="space-y-4">
             {mode === "signup" && (
               <div className="space-y-2">
@@ -258,7 +228,7 @@ export default function Auth() {
               <div className="text-right">
                 <button
                   type="button"
-                  onClick={() => switchMode("forgot")}
+                  onClick={() => setMode("forgot")}
                   className="text-sm text-primary hover:underline"
                 >
                   {t("auth.forgotPassword")}
@@ -291,7 +261,7 @@ export default function Auth() {
             {mode === "forgot" ? (
               <button
                 type="button"
-                onClick={() => switchMode("login")}
+                onClick={() => setMode("login")}
                 className="text-sm text-primary font-semibold hover:underline flex items-center justify-center gap-1 mx-auto"
               >
                 <ArrowLeft size={14} />
@@ -302,7 +272,7 @@ export default function Auth() {
                 {mode === "login" ? t("auth.noAccount") : t("auth.hasAccount")}{" "}
                 <button
                   type="button"
-                  onClick={() => switchMode(mode === "login" ? "signup" : "login")}
+                  onClick={() => setMode(mode === "login" ? "signup" : "login")}
                   className="text-primary font-semibold hover:underline"
                 >
                   {mode === "login" ? t("auth.signUp") : t("auth.signIn")}

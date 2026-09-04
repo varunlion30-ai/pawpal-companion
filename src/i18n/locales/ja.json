@@ -172,12 +172,7 @@
     "autoSave": "会話は自動的に保存されます",
     "tryAsking": "聞いてみましょう：",
     "export": "エクスポート",
-    "clear": "Clear",
-    "languageLabel": "Responding in",
-    "copied": "Copied!",
-    "copy": "Copy",
-    "editMessage": "Edit",
-    "editAndResend": "Edit & Resend"
+    "clear": "クリア"
   },
   "profile": {
     "title": "プロフィール設定",
@@ -254,14 +249,7 @@
     "noAccount": "アカウントをお持ちでないですか？",
     "hasAccount": "すでにアカウントをお持ちですか？",
     "signUp": "サインアップ",
-    "backToSignIn": "サインインに戻る",
-    "invalidLogin": "メールアドレスまたはパスワードが正しくありません。登録直後の場合は、先にメールを確認してください。",
-    "welcomeBackToast": "おかえりなさい！ 🐾",
-    "emailRegistered": "このメールアドレスはすでに登録されています。サインインしてください。",
-    "accountCreatedToast": "アカウントが作成されました！PawPalへようこそ 🐾",
-    "checkEmailToast": "アカウントが作成されました！サインイン前にメールを確認してください。",
-    "verifyEmailTitle": "メールを確認してください",
-    "verifyEmailDesc": "{{email}} に確認リンクを送信しました。先に開いてから、戻ってサインインしてください。"
+    "backToSignIn": "サインインに戻る"
   },
   "language": {
     "title": "言語",
