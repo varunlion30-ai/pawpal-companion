@@ -14,7 +14,7 @@ import { ChangePasswordDialog } from "@/components/ChangePasswordDialog";
 import { ChangeEmailDialog } from "@/components/ChangeEmailDialog";
 import { TwoFactorSetup } from "@/components/TwoFactorSetup";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { DeleteAccountDialog } from "@/components/DeleteAccountDialog";
+
 import { SessionManagement } from "@/components/SessionManagement";
 import { LoginActivityLog } from "@/components/LoginActivityLog";
 import { BiometricAuth } from "@/components/BiometricAuth";
@@ -420,15 +420,6 @@ export default function Profile() {
                 </Button>
               </div>
 
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl bg-destructive/5">
-                <div>
-                  <p className="font-medium text-destructive">Delete Account</p>
-                  <p className="text-sm text-muted-foreground">
-                    Permanently delete your account and all data
-                  </p>
-                </div>
-                <DeleteAccountDialog />
-              </div>
             </CardContent>
           </Card>
         </div>
