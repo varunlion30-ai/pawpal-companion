@@ -14,7 +14,7 @@ import { ChangePasswordDialog } from "@/components/ChangePasswordDialog";
 import { ChangeEmailDialog } from "@/components/ChangeEmailDialog";
 import { TwoFactorSetup } from "@/components/TwoFactorSetup";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { DeleteAccountDialog } from "@/components/DeleteAccountDialog";
+
 import { SessionManagement } from "@/components/SessionManagement";
 import { LoginActivityLog } from "@/components/LoginActivityLog";
 import { BiometricAuth } from "@/components/BiometricAuth";
