@@ -53,16 +53,15 @@ export function SessionManagement() {
       // Get current session info
       const currentSessionData: Session = {
         id: "current",
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
+        created_at: currentSession.created_at,
+        updated_at: currentSession.expires_at ? new Date(currentSession.expires_at * 1000).toISOString() : new Date().toISOString(),
         user_agent: navigator.userAgent,
-        ip: "Your current location",
+        ip: "IP address unavailable in browser",
         isCurrent: true,
       };
 
-      // Note: Supabase doesn't expose all sessions via the client API
-      // In a production app, you'd use a backend function to list all sessions
-      // For now, we show the current session and simulated other sessions
+      // The browser client does not expose a trusted list of every device session.
+      // Do not fabricate additional sessions or IP addresses.
       setSessions([currentSessionData]);
     } catch (error) {
       console.error("Error loading sessions:", error);
@@ -141,7 +140,7 @@ export function SessionManagement() {
             Active Sessions
           </DialogTitle>
           <DialogDescription>
-            View and manage devices where you're currently signed in
+            View this browser session and revoke all sessions
           </DialogDescription>
         </DialogHeader>
 
@@ -195,7 +194,7 @@ export function SessionManagement() {
 
             <div className="pt-4 border-t space-y-3">
               <p className="text-xs text-muted-foreground">
-                If you don't recognize a session, revoke all sessions and change your password immediately.
+                This page shows the current browser session. A trusted per-device session list requires server-side session telemetry.
               </p>
               
               <AlertDialog>
