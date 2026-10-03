@@ -17,7 +17,6 @@ import { ThemeToggle } from "@/components/ThemeToggle";
 
 import { SessionManagement } from "@/components/SessionManagement";
 import { LoginActivityLog } from "@/components/LoginActivityLog";
-import { BiometricAuth } from "@/components/BiometricAuth";
 import {
   User,
   Mail,
@@ -28,7 +27,6 @@ import {
   Trash2,
   LogOut,
   Palette,
-  Fingerprint,
   History,
 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
@@ -381,18 +379,6 @@ export default function Profile() {
                   </p>
                 </div>
                 <SessionManagement />
-              </div>
-              <div className="flex items-center justify-between p-4 rounded-xl bg-muted/50">
-                <div>
-                  <p className="font-medium flex items-center gap-2">
-                    <Fingerprint size={16} />
-                    Biometric Authentication
-                  </p>
-                  <p className="text-sm text-muted-foreground">
-                    Use fingerprint or face recognition for quick login
-                  </p>
-                </div>
-                <BiometricAuth userId={user.id} />
               </div>
               <div className="flex items-center justify-between p-4 rounded-xl bg-muted/50">
                 <div>
