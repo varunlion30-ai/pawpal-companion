@@ -19,6 +19,7 @@ import Admin from "./pages/Admin";
 import Nutrition from "./pages/Nutrition";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
+import Onboarding from "./pages/Onboarding";
 
 const queryClient = new QueryClient();
 
@@ -33,6 +34,7 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
+            <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/pets" element={<Pets />} />
             <Route path="/pets/:id" element={<Pets />} />

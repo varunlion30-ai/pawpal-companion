@@ -1,4 +1,5 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -11,7 +12,52 @@ serve(async (req) => {
   }
 
   try {
+    const authorization = req.headers.get("Authorization");
+    if (!authorization) {
+      return new Response(JSON.stringify({ error: "Authentication is required" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY");
+    if (!supabaseUrl || !supabaseAnonKey) {
+      throw new Error("Supabase environment is not configured");
+    }
+
+    const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+      global: { headers: { Authorization: authorization } },
+    });
+    const { data: { user }, error: authError } = await supabase.auth.getUser();
+    if (authError || !user) {
+      return new Response(JSON.stringify({ error: "Invalid or expired session" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const { messages, language } = await req.json();
+    if (!Array.isArray(messages) || messages.length === 0 || messages.length > 30) {
+      return new Response(JSON.stringify({ error: "Provide between 1 and 30 messages" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const safeMessages = messages
+      .filter((message) =>
+        (message?.role === "user" || message?.role === "assistant")
+        && typeof message.content === "string"
+        && message.content.length > 0
+        && message.content.length <= 4000
+      )
+      .map((message) => ({ role: message.role, content: message.content.trim() }));
+    if (safeMessages.length !== messages.length) {
+      return new Response(JSON.stringify({ error: "Messages must contain a valid role and up to 4,000 characters" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
     const langCode = language || "en";
     const langNames: Record<string, string> = {
       en: "English", hi: "Hindi", es: "Spanish", fr: "French", de: "German",
@@ -38,7 +84,7 @@ IDENTITY RULES (VERY IMPORTANT):
 - You are created by the PawPal team
 - You are NOT created by Google, OpenAI, Microsoft, or any other company
 - You must NEVER claim to be made by Google or any external organization
-- If asked who made you, say: "I was created by the PawPal team 💙"
+- If asked who made you, say exactly: "I was created by the KIZUNA 💙"
 
 PERSONALITY:
 - Friendly, confident, playful
@@ -80,7 +126,7 @@ Keep responses helpful but concise. Be the friendly, slightly cocky AI bestie ev
         model: "google/gemini-2.5-flash",
         messages: [
           { role: "system", content: systemPrompt },
-          ...messages,
+          ...safeMessages,
         ],
         stream: true,
       }),

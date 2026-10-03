@@ -54,9 +54,11 @@ export function ProfilePhotoUpload({
 
     setUploading(true);
     try {
-      const fileExt = file.name.split(".").pop();
-      const fileName = `${userId}-${Date.now()}.${fileExt}`;
-      const filePath = `avatars/${fileName}`;
+      const fileExt = file.name.split(".").pop()?.toLowerCase() || "jpg";
+      // Storage policies scope every object to its owner's top-level folder.
+      // Keeping avatars in that folder also lets the user replace and remove
+      // their image without granting access to another user's files.
+      const filePath = `${userId}/avatars/${Date.now()}.${fileExt}`;
 
       const { error: uploadError } = await supabase.storage
         .from("pet-photos")
@@ -87,7 +89,8 @@ export function ProfilePhotoUpload({
       const urlParts = currentUrl.split("/pet-photos/");
       if (urlParts.length > 1) {
         const filePath = urlParts[1];
-        await supabase.storage.from("pet-photos").remove([filePath]);
+        const { error } = await supabase.storage.from("pet-photos").remove([filePath]);
+        if (error) throw error;
       }
       
       onDelete?.();

@@ -1,74 +1,94 @@
-# PawPal Companion
+# PawPal Companion 🐾
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![CI](https://github.com/varunlion30-ai/pawpal-companion/actions/workflows/ci.yml/badge.svg)](https://github.com/varunlion30-ai/pawpal-companion/actions)
+PawPal is a responsive React and Supabase pet-care companion. It includes a two-step owner-and-pet onboarding experience, secure email/password authentication, multi-pet profiles, health and Body Condition Score tracking, reminders, nutrition/activity logs, nearby vet services, adoption listings, and a multilingual PawPal AI assistant.
 
-PawPal Companion is a full‑stack pet companion web app scaffolded with TypeScript, Vite, Tailwind CSS, and Supabase. It includes an AI Pet Assistant, reminders & health tracking, nearby services (Mapbox), adoption flows, profile/auth, and admin pages.
+## Links
 
-Features
-- AI Pet Assistant (Lovable AI edge function)
-- Reminders & notifications
-- Health: weight tracking & BMI
-- Emergency / Nearby Services (Mapbox integration)
-- Adoption listings with breed info
-- Profile settings, photo upload, and auth flows
-- Admin routing and scaffolding
-- Supabase for auth, storage, and data
+- **Source code:** [github.com/varunlion30-ai/pawpal-companion](https://github.com/varunlion30-ai/pawpal-companion)
+- **Live demo:** Not deployed yet. A public URL can only be added after the frontend is deployed and its Supabase and Edge Function secrets are configured.
 
-Tech stack
-- Frontend: TypeScript, Vite, React, Tailwind CSS, shadcn-style components
-- Backend & services: Supabase (auth, storage, DB), edge function(s) for AI gateway
-- Map & location: Mapbox (placeholder integration)
-- Package manager: npm (bun.lock present)
+For a local demo, complete the setup below and open the Vite URL (normally [http://localhost:5173](http://localhost:5173)).
 
-Quick start
-1. Clone
-   git clone https://github.com/varunlion30-ai/pawpal-companion.git
-   cd pawpal-companion
+## Prerequisites
 
-2. Install
-   npm install
-   (or use bun install / pnpm install if preferred)
+- Node.js 22 LTS and npm 10+
+- A Supabase project and [Supabase CLI](https://supabase.com/docs/guides/cli)
+- A Lovable AI gateway key for the assistant
+- An optional Mapbox public token for the interactive map
 
-3. Environment
-Create a .env file (do NOT commit it). Example (.env.example):
+## Local setup
 
-VITE_MAPBOX_PUBLIC_TOKEN=pk.your_mapbox_token
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_ANON_KEY=public-anon-key
-SUPABASE_SERVICE_ROLE_KEY=service-role-key
-LOVABLE_API_KEY=sk.your_lovable_key
-VITE_SOME_OTHER_KEY=...
+```bash
+git clone https://github.com/varunlion30-ai/pawpal-companion.git
+cd pawpal-companion
+cp .env.example .env.local
+npm ci
+npm run dev
+```
 
-Notes:
-- Use VITE_ prefix for variables that must be exposed to the client (e.g., VITE_MAPBOX_PUBLIC_TOKEN).
-- Keep secrets (service role keys, private API keys) out of client-exposed variables and store them only in server/edge environment variables or GitHub/host provider secrets.
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local`. Do **not** put Lovable, Mapbox, service-role, or other private keys in a `VITE_` variable.
 
-4. Run (dev)
-   npm run dev
-   Open the URL printed by Vite (usually http://localhost:5173)
+## Supabase setup
 
-Scripts
-- npm run dev — start dev server
-- npm run build — build for production
-- npm run preview — preview the production build
+1. Link the CLI to the intended project: `supabase link --project-ref <project-ref>`.
+2. Apply the schema, RLS policies, storage policies, and seed vet data: `supabase db push`.
+3. Deploy the edge functions:
 
-Deployment
-- Deploy static frontend and ensure any edge functions are deployed to your provider.
-- Set required environment variables in your deployment environment (Supabase, Mapbox, AI keys).
+   ```bash
+   supabase functions deploy pet-assistant
+   supabase functions deploy get-mapbox-token
+   ```
 
-Security & maintenance
-- Do NOT commit .env or secrets. If secrets were committed, remove them from the repo history and rotate keys.
-- Run dependency audits: npm audit / GitHub Dependabot / Snyk.
-- Review Supabase RLS and storage rules for uploads.
+4. Configure function secrets (these are server-only):
 
-Contributing
-- Open issues or PRs to discuss changes.
-- Follow code style and run linting before submitting PRs.
-- Add tests for new features where applicable.
+   ```bash
+   supabase secrets set LOVABLE_API_KEY=your-lovable-key
+   supabase secrets set MAPBOX_PUBLIC_TOKEN=your-mapbox-public-token
+   supabase secrets set SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
+   ```
 
-License
-This project is licensed under the MIT License — see the LICENSE file for details.
+5. Deploy the authenticated account-deletion function: `supabase functions deploy delete-account`.
+6. In **Authentication → URL Configuration**, add the production origin and `http://localhost:5173` to Redirect URLs. This is required for email confirmation and password recovery.
+7. In **Authentication → Providers**, enable email/password sign-in. Configure SMTP before production so account confirmation and recovery emails are deliverable.
 
-Contact
-Owner: varunlion30-ai (https://github.com/varunlion30-ai)
+The migrations create the `pet-photos` bucket, RLS policies for user-owned data, the owner-scoped upload policy, chat tables, health/nutrition/activity tables, and the BCS constraint. Apply all migrations before using the application. The current Mapbox integration intentionally displays a graceful fallback if no map token is configured.
+
+## Verification checklist
+
+After deployment, verify the complete owner journey with a non-admin test account:
+
+1. Create an account and complete the confirmation email flow.
+2. Add a pet and upload a photo; confirm users cannot upload outside their own `<user-id>/` storage folder.
+3. Create feeding, medication, grooming, and vet reminders; allow browser notification permission and verify a reminder notification.
+4. Add two weight records and BCS values from 1–9; confirm the Health chart and BCS trend render.
+5. Request a password reset; follow the email link and set a new password on `/auth?mode=reset`.
+6. Send a PawPal AI message in each supported language and confirm health answers include the veterinary disclaimer.
+7. Check the Emergency page both with and without `MAPBOX_PUBLIC_TOKEN` configured.
+8. Confirm account deletion with the account email, then verify the auth user, row-level data, and their `pet-photos/<user-id>/` objects are gone.
+
+## Quality checks
+
+```bash
+npm run lint
+npm run build
+```
+
+GitHub Actions runs the same commands for pushes to `main` and pull requests. The frontend builds as a static Vite app; deploy `dist/` to your static host and keep Supabase Edge Functions deployed in the linked project.
+
+## Security notes
+
+- The AI and Mapbox-token functions require a verified Supabase access token.
+- All pet, health, reminder, mood, nutrition, and chat data is protected by PostgreSQL RLS.
+- Profile and pet photo objects must have the uploading user ID as their first storage path segment.
+- Rotate compromised keys immediately. Do not commit `.env.local` or any production secret.
+
+## Scripts
+
+- `npm run dev` — run the Vite development server.
+- `npm run lint` — run ESLint.
+- `npm run build` — create a production build in `dist/`.
+- `npm run preview` — serve the production build locally.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

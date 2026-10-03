@@ -22,34 +22,51 @@ const resetSchema = z.object({
   email: z.string().email("Please enter a valid email"),
 });
 
-type AuthMode = "login" | "signup" | "forgot";
+const recoverySchema = z.object({
+  password: z.string().min(8, "Password must be at least 8 characters"),
+  confirmPassword: z.string(),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Passwords don't match",
+  path: ["confirmPassword"],
+});
+
+type AuthMode = "login" | "signup" | "forgot" | "reset";
 
 export default function Auth() {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const [mode, setMode] = useState<AuthMode>(
-    searchParams.get("mode") === "signup" ? "signup" : "login"
+    searchParams.get("mode") === "signup"
+      ? "signup"
+      : searchParams.get("mode") === "reset"
+        ? "reset"
+        : "login"
   );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [fullName, setFullName] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [errors, setErrors] = useState<{ email?: string; password?: string; fullName?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string; password?: string; confirmPassword?: string; fullName?: string }>({});
 
   const { signIn, signUp, user } = useAuth();
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (user) {
+    // A password-recovery session authenticates the user, but it must remain
+    // on this page until they choose their new password.
+    if (user && mode !== "reset") {
       navigate("/dashboard");
     }
-  }, [user, navigate]);
+  }, [user, mode, navigate]);
 
   const validateForm = () => {
     try {
       if (mode === "forgot") {
         resetSchema.parse({ email });
+      } else if (mode === "reset") {
+        recoverySchema.parse({ password, confirmPassword });
       } else {
         authSchema.parse({ email, password, fullName: mode === "login" ? undefined : fullName });
       }
@@ -57,7 +74,7 @@ export default function Auth() {
       return true;
     } catch (error) {
       if (error instanceof z.ZodError) {
-        const fieldErrors: { email?: string; password?: string; fullName?: string } = {};
+        const fieldErrors: typeof errors = {};
         error.errors.forEach((err) => {
           if (err.path[0]) {
             fieldErrors[err.path[0] as keyof typeof fieldErrors] = err.message;
@@ -86,6 +103,15 @@ export default function Auth() {
         
         toast.success("Password reset email sent! Check your inbox.");
         setMode("login");
+      } else if (mode === "reset") {
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) throw error;
+
+        toast.success("Password updated. You can now sign in with your new password.");
+        setPassword("");
+        setConfirmPassword("");
+        await supabase.auth.signOut();
+        navigate("/auth", { replace: true });
       } else if (mode === "login") {
         const { error } = await signIn(email, password);
         if (error) {
@@ -108,7 +134,7 @@ export default function Auth() {
           }
         } else {
           toast.success("Account created! Welcome to PawPal 🐾");
-          navigate("/dashboard");
+          navigate("/onboarding");
         }
       }
     } catch (error: any) {
@@ -122,6 +148,7 @@ export default function Auth() {
     switch (mode) {
       case "signup": return t("auth.joinPawPal");
       case "forgot": return t("auth.resetPassword");
+      case "reset": return "Choose a new password";
       default: return t("auth.welcomeBack");
     }
   };
@@ -130,6 +157,7 @@ export default function Auth() {
     switch (mode) {
       case "signup": return t("auth.signUpDesc");
       case "forgot": return t("auth.resetDesc");
+      case "reset": return "Create a new password for your PawPal account.";
       default: return t("auth.signInDesc");
     }
   };
@@ -179,27 +207,29 @@ export default function Auth() {
               </div>
             )}
             
-            <div className="space-y-2">
-              <Label htmlFor="email">{t("auth.email")}</Label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="pl-10"
-                />
+            {mode !== "reset" && (
+              <div className="space-y-2">
+                <Label htmlFor="email">{t("auth.email")}</Label>
+                <div className="relative">
+                  <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input
+                    id="email"
+                    type="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="pl-10"
+                  />
+                </div>
+                {errors.email && (
+                  <p className="text-xs text-destructive">{errors.email}</p>
+                )}
               </div>
-              {errors.email && (
-                <p className="text-xs text-destructive">{errors.email}</p>
-              )}
-            </div>
+            )}
 
             {mode !== "forgot" && (
               <div className="space-y-2">
-                <Label htmlFor="password">{t("auth.password")}</Label>
+                <Label htmlFor="password">{mode === "reset" ? "New password" : t("auth.password")}</Label>
                 <div className="relative">
                   <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input
@@ -220,6 +250,22 @@ export default function Auth() {
                 </div>
                 {errors.password && (
                   <p className="text-xs text-destructive">{errors.password}</p>
+                )}
+              </div>
+            )}
+
+            {mode === "reset" && (
+              <div className="space-y-2">
+                <Label htmlFor="confirm-password">Confirm new password</Label>
+                <Input
+                  id="confirm-password"
+                  type={showPassword ? "text" : "password"}
+                  placeholder="••••••••"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                />
+                {errors.confirmPassword && (
+                  <p className="text-xs text-destructive">{errors.confirmPassword}</p>
                 )}
               </div>
             )}
@@ -246,11 +292,11 @@ export default function Auth() {
               {loading ? (
                 <span className="flex items-center gap-2">
                   <span className="animate-spin">🐾</span>
-                  {mode === "forgot" ? t("auth.sending") : mode === "login" ? t("auth.signingIn") : t("auth.creatingAccount")}
+                  {mode === "forgot" ? t("auth.sending") : mode === "reset" ? "Updating password..." : mode === "login" ? t("auth.signingIn") : t("auth.creatingAccount")}
                 </span>
               ) : (
                 <span className="flex items-center gap-2">
-                  {mode === "forgot" ? t("auth.sendResetLink") : mode === "login" ? t("auth.signIn") : t("auth.createAccount")}
+                  {mode === "forgot" ? t("auth.sendResetLink") : mode === "reset" ? "Update password" : mode === "login" ? t("auth.signIn") : t("auth.createAccount")}
                   <ArrowRight size={18} />
                 </span>
               )}
@@ -258,7 +304,7 @@ export default function Auth() {
           </form>
 
           <div className="mt-6 text-center space-y-2">
-            {mode === "forgot" ? (
+            {mode === "forgot" || mode === "reset" ? (
               <button
                 type="button"
                 onClick={() => setMode("login")}

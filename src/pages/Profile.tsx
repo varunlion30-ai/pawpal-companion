@@ -32,6 +32,17 @@ import {
   History,
 } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 interface ProfileData {
   full_name: string | null;
@@ -49,6 +60,8 @@ export default function Profile() {
   });
   const [saving, setSaving] = useState(false);
   const [dataLoading, setDataLoading] = useState(true);
+  const [deleteConfirmation, setDeleteConfirmation] = useState("");
+  const [deletingAccount, setDeletingAccount] = useState(false);
 
   // Notification preferences (placeholder for future implementation)
   const [emailNotifications, setEmailNotifications] = useState(true);
@@ -152,7 +165,10 @@ export default function Profile() {
 
       // Also update user metadata
       await supabase.auth.updateUser({
-        data: { full_name: profileData.full_name },
+        data: {
+          full_name: profileData.full_name,
+          avatar_url: profileData.avatar_url || null,
+        },
       });
 
       toast.success("Profile updated successfully!");
@@ -167,6 +183,25 @@ export default function Profile() {
   const handleSignOut = async () => {
     await signOut();
     navigate("/");
+  };
+
+  const handleDeleteAccount = async () => {
+    if (!user || deleteConfirmation !== user.email) return;
+
+    setDeletingAccount(true);
+    try {
+      const { error } = await supabase.functions.invoke("delete-account");
+      if (error) throw error;
+
+      await signOut();
+      toast.success("Your PawPal account and associated data have been deleted.");
+      navigate("/", { replace: true });
+    } catch (error: any) {
+      console.error("Account deletion failed:", error);
+      toast.error(error.message || "We couldn't delete your account. Please try again.");
+    } finally {
+      setDeletingAccount(false);
+    }
   };
 
   if (loading || !user) {
@@ -418,6 +453,57 @@ export default function Profile() {
                   <LogOut size={16} />
                   Sign Out
                 </Button>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl bg-destructive/5">
+                <div>
+                  <p className="font-medium">Delete account</p>
+                  <p className="text-sm text-muted-foreground">
+                    Permanently delete your profile, pets, care history, reminders, and chats.
+                  </p>
+                </div>
+                <AlertDialog onOpenChange={(open) => !open && setDeleteConfirmation("")}>
+                  <AlertDialogTrigger asChild>
+                    <Button variant="destructive">
+                      <Trash2 size={16} />
+                      Delete Account
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Delete your PawPal account?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This permanently removes your account and all associated pet-care data. This action cannot be undone.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <div className="space-y-2">
+                      <Label htmlFor="delete-confirmation">
+                        Type <span className="font-semibold">{user.email}</span> to confirm
+                      </Label>
+                      <Input
+                        id="delete-confirmation"
+                        type="email"
+                        value={deleteConfirmation}
+                        onChange={(event) => setDeleteConfirmation(event.target.value)}
+                        placeholder={user.email}
+                        autoComplete="off"
+                      />
+                    </div>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel disabled={deletingAccount}>Cancel</AlertDialogCancel>
+                      <AlertDialogAction
+                        className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                        disabled={deleteConfirmation !== user.email || deletingAccount}
+                        onClick={(event) => {
+                          event.preventDefault();
+                          void handleDeleteAccount();
+                        }}
+                      >
+                        {deletingAccount ? "Deleting..." : "Permanently Delete"}
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
               </div>
 
             </CardContent>
