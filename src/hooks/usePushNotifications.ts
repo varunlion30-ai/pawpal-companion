@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useTranslation } from 'react-i18next';
+import { supabase } from '@/integrations/supabase/client';
 
 interface NotificationPreferences {
   emailNotifications: boolean;
@@ -31,17 +32,11 @@ interface HealthRecord {
   next_due?: string;
 }
 
-function getPreferences(): NotificationPreferences {
-  const saved = localStorage.getItem('pawpal-notification-preferences');
-  return saved ? JSON.parse(saved) : {
-    emailNotifications: true,
-    pushNotifications: true,
-    feedingReminders: true,
-    medicationReminders: true,
-    vetAppointments: true,
-    healthUpdates: true,
-    weeklyDigest: false,
-  };
+function getPreferences(metadata?: Record<string, unknown>): NotificationPreferences {
+  const saved = metadata?.notification_preferences;
+  return saved && typeof saved === 'object'
+    ? { emailNotifications: true, pushNotifications: true, feedingReminders: true, medicationReminders: true, vetAppointments: true, healthUpdates: true, weeklyDigest: false, ...(saved as Partial<NotificationPreferences>) }
+    : { emailNotifications: true, pushNotifications: true, feedingReminders: true, medicationReminders: true, vetAppointments: true, healthUpdates: true, weeklyDigest: false };
 }
 
 const reminderTypeToPreference: Record<string, keyof NotificationPreferences> = {
@@ -110,68 +105,34 @@ export function usePushNotifications() {
     }
   }, [isSupported, toast, t]);
 
-  const showNotification = useCallback(
-    async (title: string, options?: NotificationOptions) => {
-      if (permission !== 'granted') return;
+  const showNotification = useCallback(async (title: string, options?: NotificationOptions) => {
+    if (permission !== 'granted') return;
+    const { data } = await supabase.auth.getUser();
+    if (!getPreferences(data.user?.user_metadata).pushNotifications) return;
+    if (registration) await registration.showNotification(title, { icon: '/favicon.ico', badge: '/favicon.ico', ...options });
+    else new Notification(title, options);
+  }, [permission, registration]);
 
-      const prefs = getPreferences();
-      if (!prefs.pushNotifications) return;
-
-      if (registration) {
-        await registration.showNotification(title, {
-          icon: '/favicon.ico',
-          badge: '/favicon.ico',
-          ...options,
-        });
-      } else {
-        new Notification(title, options);
-      }
-    },
-    [permission, registration]
-  );
-
-  const scheduleReminderCheck = useCallback(
-    (reminders: Reminder[]) => {
-      if (!registration || permission !== 'granted') return;
-      if (navigator.serviceWorker.controller) {
-        navigator.serviceWorker.controller.postMessage({
-          type: 'CHECK_REMINDERS',
-          reminders,
-        });
-      }
-    },
-    [registration, permission]
-  );
 
   const checkAndNotify = useCallback(
-    (reminders: Reminder[]) => {
+    async (reminders: Reminder[]) => {
       if (permission !== 'granted') return;
-
-      const prefs = getPreferences();
+      const { data } = await supabase.auth.getUser();
+      const prefs = getPreferences(data.user?.user_metadata);
       if (!prefs.pushNotifications) return;
-
       const now = new Date();
       const currentDay = now.getDay();
       const currentTime = now.toTimeString().slice(0, 5);
-
-      reminders.forEach((reminder) => {
-        if (!reminder.is_active) return;
-
-        // Check if this reminder type is enabled in preferences
+      for (const reminder of reminders) {
+        if (!reminder.is_active) continue;
         const prefKey = reminderTypeToPreference[reminder.reminder_type];
-        if (prefKey && !prefs[prefKey]) return;
-
-        const reminderDays = reminder.days_of_week || [0, 1, 2, 3, 4, 5, 6];
-        if (!reminderDays.includes(currentDay)) return;
-
-        if (reminder.reminder_time === currentTime) {
-          showNotification(`🐾 ${reminder.title}`, {
-            body: `Time for ${reminder.pets?.name || 'your pet'}'s ${reminder.reminder_type}!`,
-            tag: `reminder-${reminder.id}`,
-            requireInteraction: true,
-          });
-        }
-      });
+        if (prefKey && !prefs[prefKey]) continue;
+        if (!(reminder.days_of_week || [0,1,2,3,4,5,6]).includes(currentDay) || reminder.reminder_time !== currentTime) continue;
+        const last = reminder.last_triggered_at ? new Date(reminder.last_triggered_at).getTime() : 0;
+        if (now.getTime() - last < 60_000) continue;
+        await showNotification(`🐾 ${reminder.title}`, { body: `Time for ${reminder.pets?.name || 'your pet'}'s ${reminder.reminder_type}!`, tag: `reminder-${reminder.id}`, requireInteraction: true, data: { url: '/reminders' } });
+        await supabase.from('reminders').update({ last_triggered_at: now.toISOString() }).eq('id', reminder.id);
+      }
     },
     [permission, showNotification]
   );
