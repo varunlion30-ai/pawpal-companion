@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PawIcon, PawPrintPattern } from "@/components/icons/PawIcon";
 import { toast } from "sonner";
-import { Eye, EyeOff, Mail, Lock, User, ArrowRight, ArrowLeft } from "lucide-react";
+import { Eye, EyeOff, Mail, Lock, User, ArrowRight, ArrowLeft, ShieldCheck } from "lucide-react";
 import { z } from "zod";
 import { useTranslation } from "react-i18next";
 
@@ -36,6 +36,8 @@ export default function Auth() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<{ email?: string; password?: string; fullName?: string }>({});
+  const [mfaFactorId, setMfaFactorId] = useState<string | null>(null);
+  const [mfaCode, setMfaCode] = useState("");
 
   const { signIn, signUp, user } = useAuth();
   const navigate = useNavigate();
@@ -89,14 +91,20 @@ export default function Auth() {
       } else if (mode === "login") {
         const { error } = await signIn(email, password);
         if (error) {
-          if (error.message.includes("Invalid login")) {
-            toast.error("Invalid email or password");
-          } else {
-            toast.error(error.message);
-          }
+          if (error.message.includes("Invalid login")) toast.error("Invalid email or password");
+          else toast.error(error.message);
         } else {
-          toast.success("Welcome back! 🐾");
-          navigate("/dashboard");
+          const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+          if (assurance?.nextLevel === "aal2" && assurance.currentLevel !== "aal2") {
+            const { data: factors, error: factorError } = await supabase.auth.mfa.listFactors();
+            const factor = factors?.totp?.find(f => f.status === "verified");
+            if (factorError || !factor) throw factorError || new Error("No verified authenticator factor found.");
+            setMfaFactorId(factor.id);
+            toast.info("Enter your authenticator code to finish signing in.");
+          } else {
+            toast.success("Welcome back! 🐾");
+            navigate("/dashboard");
+          }
         }
       } else {
         const { error } = await signUp(email, password, fullName);
@@ -160,6 +168,38 @@ export default function Auth() {
         
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
+          {mfaFactorId ? (
+            <div className="space-y-4">
+              <div className="p-4 rounded-xl bg-muted/50">
+                <div className="flex items-center gap-2 font-medium"><ShieldCheck size={18} /> Two-factor verification</div>
+                <p className="text-sm text-muted-foreground mt-1">Enter the 6-digit code from your authenticator app.</p>
+              </div>
+              <Input
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                value={mfaCode}
+                onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                placeholder="000000"
+                className="text-center text-2xl tracking-widest font-mono"
+                maxLength={6}
+              />
+              <Button type="button" variant="hero" className="w-full" disabled={loading || mfaCode.length !== 6} onClick={async () => {
+                setLoading(true);
+                try {
+                  const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId: mfaFactorId });
+                  if (challengeError) throw challengeError;
+                  const { error: verifyError } = await supabase.auth.mfa.verify({ factorId: mfaFactorId, challengeId: challenge.id, code: mfaCode });
+                  if (verifyError) throw verifyError;
+                  toast.success("Welcome back! 🐾");
+                  navigate("/dashboard");
+                } catch (error: any) {
+                  toast.error(error?.message || "Invalid authenticator code");
+                } finally { setLoading(false); }
+              }}>Verify & Sign In</Button>
+              <button type="button" onClick={() => { setMfaFactorId(null); setMfaCode(""); }} className="text-sm text-primary hover:underline w-full">Back</button>
+            </div>
+          ) : (<>
+
             {mode === "signup" && (
               <div className="space-y-2">
                 <Label htmlFor="fullName">{t("auth.fullName")}</Label>
@@ -255,6 +295,7 @@ export default function Auth() {
                 </span>
               )}
             </Button>
+          </>)}
           </form>
 
           <div className="mt-6 text-center space-y-2">
