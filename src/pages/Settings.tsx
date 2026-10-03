@@ -23,6 +23,7 @@ import {
   Settings as SettingsIcon,
 } from "lucide-react";
 import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
 
 interface NotificationPreferences {
   emailNotifications: boolean;
@@ -39,17 +40,9 @@ export default function Settings() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   
-  const [preferences, setPreferences] = useState<NotificationPreferences>(() => {
-    const saved = localStorage.getItem('pawpal-notification-preferences');
-    return saved ? JSON.parse(saved) : {
-      emailNotifications: true,
-      pushNotifications: true,
-      feedingReminders: true,
-      medicationReminders: true,
-      vetAppointments: true,
-      healthUpdates: true,
-      weeklyDigest: false,
-    };
+  const [preferences, setPreferences] = useState<NotificationPreferences>({
+    emailNotifications: true, pushNotifications: true, feedingReminders: true,
+    medicationReminders: true, vetAppointments: true, healthUpdates: true, weeklyDigest: false,
   });
 
   useEffect(() => {
@@ -58,10 +51,28 @@ export default function Settings() {
     }
   }, [user, loading, navigate]);
 
-  const updatePreference = (key: keyof NotificationPreferences, value: boolean) => {
+  useEffect(() => {
+    if (user?.user_metadata?.notification_preferences) {
+      setPreferences({
+        emailNotifications: true, pushNotifications: true, feedingReminders: true,
+        medicationReminders: true, vetAppointments: true, healthUpdates: true, weeklyDigest: false,
+        ...user.user_metadata.notification_preferences,
+      });
+    }
+  }, [user]);
+
+  const updatePreference = async (key: keyof NotificationPreferences, value: boolean) => {
+    if (!user) return;
     const updated = { ...preferences, [key]: value };
     setPreferences(updated);
-    localStorage.setItem('pawpal-notification-preferences', JSON.stringify(updated));
+    const { error } = await supabase.auth.updateUser({
+      data: { notification_preferences: updated },
+    });
+    if (error) {
+      setPreferences(preferences);
+      toast.error(t('common.error'));
+      return;
+    }
     toast.success(t('settings.preferencesSaved'));
   };
 
