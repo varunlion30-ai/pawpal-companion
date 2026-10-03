@@ -64,42 +64,6 @@ const contactTypeConfig: Record<string, { icon: typeof Phone; label: string; col
   other: { icon: Phone, label: "Other", color: "text-muted-foreground", bg: "bg-muted" },
 };
 
-// Sample nearby services data
-const nearbyServices = [
-  {
-    id: "1",
-    name: "City Animal Hospital",
-    type: "emergency_vet",
-    address: "123 Main St",
-    phone: "(555) 123-4567",
-    hours: "24/7 Emergency",
-  },
-  {
-    id: "2",
-    name: "PetCare Clinic",
-    type: "vet",
-    address: "456 Oak Ave",
-    phone: "(555) 234-5678",
-    hours: "Mon-Sat 8AM-6PM",
-  },
-  {
-    id: "3",
-    name: "Happy Tails Pet Shop",
-    type: "pet_store",
-    address: "789 Elm Blvd",
-    phone: "(555) 345-6789",
-    hours: "Daily 9AM-9PM",
-  },
-  {
-    id: "4",
-    name: "Pampered Paws Grooming",
-    type: "groomer",
-    address: "321 Pine St",
-    phone: "(555) 456-7890",
-    hours: "Tue-Sun 10AM-7PM",
-  },
-];
-
 export default function Emergency() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
@@ -469,46 +433,13 @@ export default function Emergency() {
               <MapboxMap vetLocations={vetLocations} className="h-64" />
             </Card>
 
-            <div className="space-y-3">
-              {nearbyServices.map((service) => {
-                const config = contactTypeConfig[service.type] || contactTypeConfig.other;
-                const Icon = config.icon;
-                return (
-                  <Card key={service.id}>
-                    <CardContent className="p-4">
-                      <div className="flex items-start gap-3">
-                        <div className={`w-10 h-10 rounded-lg ${config.bg} flex items-center justify-center shrink-0`}>
-                          <Icon className={config.color} size={20} />
-                        </div>
-                        <div className="flex-1 min-w-0">
-                          <h3 className="font-semibold truncate">{service.name}</h3>
-                          <a
-                            href={`tel:${service.phone}`}
-                            className="text-sm text-primary hover:underline"
-                          >
-                            {service.phone}
-                          </a>
-                          <p className="text-xs text-muted-foreground flex items-center gap-1 mt-1">
-                            <MapPin size={12} />
-                            {service.address}
-                          </p>
-                          <p className="text-xs text-muted-foreground flex items-center gap-1">
-                            <Clock size={12} />
-                            {service.hours}
-                          </p>
-                        </div>
-                        <Button variant="outline" size="sm" asChild>
-                          <a href={`tel:${service.phone}`}>Call</a>
-                        </Button>
-                      </div>
-                    </CardContent>
-                  </Card>
-                );
-              })}
+            <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-4 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-200">
+              <p className="font-medium">Verified services only</p>
+              <p className="mt-1">PawPal does not use placeholder emergency providers. Services shown on the map come from the configured provider directory.</p>
             </div>
 
             <p className="text-xs text-muted-foreground text-center mt-4">
-              📍 Location-based services require map integration
+              📍 Only configured provider-directory locations are shown here. Always verify hours and phone numbers before relying on them.
             </p>
           </div>
         </div>
