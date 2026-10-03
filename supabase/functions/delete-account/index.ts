@@ -38,7 +38,14 @@ serve(async (req) => {
     };
 
     await removePrefix(user.id);
-    await removePrefix("avatars");
+    const { data: avatarFiles, error: avatarListError } = await adminClient.storage.from("pet-photos").list("avatars", { limit: 1000 });
+    if (avatarListError) throw avatarListError;
+    const avatarPrefix = `${user.id}-`;
+    const avatarPaths = (avatarFiles || []).filter(item => item.name.startsWith(avatarPrefix)).map(item => `avatars/${item.name}`);
+    if (avatarPaths.length) {
+      const { error: avatarRemoveError } = await adminClient.storage.from("pet-photos").remove(avatarPaths);
+      if (avatarRemoveError) throw avatarRemoveError;
+    }
 
     const { error: deleteError } = await adminClient.auth.admin.deleteUser(user.id);
     if (deleteError) throw deleteError;
