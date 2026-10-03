@@ -29,7 +29,6 @@ import {
   Palette,
   History,
 } from "lucide-react";
-import { Switch } from "@/components/ui/switch";
 
 interface ProfileData {
   full_name: string | null;
@@ -49,8 +48,6 @@ export default function Profile() {
   const [dataLoading, setDataLoading] = useState(true);
 
   // Notification preferences (placeholder for future implementation)
-  const [emailNotifications, setEmailNotifications] = useState(true);
-  const [reminderNotifications, setReminderNotifications] = useState(true);
   const [mfaEnabled, setMfaEnabled] = useState(false);
 
   const checkMfaStatus = async () => {
@@ -286,46 +283,13 @@ export default function Profile() {
           {/* Notifications */}
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Bell className="text-mint" size={20} />
-                Notifications
-              </CardTitle>
-              <CardDescription>
-                Manage how you receive updates about your pets
-              </CardDescription>
+              <CardTitle className="flex items-center gap-2"><Bell className="text-mint" size={20} />Notifications</CardTitle>
+              <CardDescription>Notification preferences are managed in Settings and saved to your account.</CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <Label>Email Notifications</Label>
-                  <p className="text-sm text-muted-foreground">
-                    Receive updates and reminders via email
-                  </p>
-                </div>
-                <Switch
-                  checked={emailNotifications}
-                  onCheckedChange={setEmailNotifications}
-                />
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="space-y-0.5">
-                  <Label>Reminder Alerts</Label>
-                  <p className="text-sm text-muted-foreground">
-                    Get notified about upcoming pet care tasks
-                  </p>
-                </div>
-                <Switch
-                  checked={reminderNotifications}
-                  onCheckedChange={setReminderNotifications}
-                />
-              </div>
-              <p className="text-xs text-muted-foreground pt-2">
-                Note: Push notifications are available on the Reminders page!
-              </p>
-            </CardContent>
+            <CardContent><Button variant="outline" onClick={() => navigate("/settings")}>Open Notification Settings</Button></CardContent>
           </Card>
 
-          {/* Appearance */}
+          {/* Appearance */
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
