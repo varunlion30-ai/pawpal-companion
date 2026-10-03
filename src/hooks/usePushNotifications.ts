@@ -20,6 +20,7 @@ interface Reminder {
   reminder_time: string;
   days_of_week: number[] | null;
   is_active: boolean | null;
+  last_triggered_at: string | null;
   pets?: { name: string } | null;
 }
 
@@ -138,10 +139,10 @@ export function usePushNotifications() {
   );
 
   const checkHealthRecords = useCallback(
-    (records: HealthRecord[]) => {
+    async (records: HealthRecord[]) => {
       if (permission !== 'granted') return;
-
-      const prefs = getPreferences();
+      const { data } = await supabase.auth.getUser();
+      const prefs = getPreferences(data.user?.user_metadata);
       if (!prefs.pushNotifications || !prefs.healthUpdates) return;
 
       const now = new Date();
@@ -171,10 +172,10 @@ export function usePushNotifications() {
   );
 
   const notifyReminderDue = useCallback(
-    (reminder: Reminder) => {
+    async (reminder: Reminder) => {
       if (permission !== 'granted') return;
-
-      const prefs = getPreferences();
+      const { data } = await supabase.auth.getUser();
+      const prefs = getPreferences(data.user?.user_metadata);
       if (!prefs.pushNotifications) return;
 
       const prefKey = reminderTypeToPreference[reminder.reminder_type];
@@ -194,7 +195,6 @@ export function usePushNotifications() {
     isSupported,
     requestPermission,
     showNotification,
-    scheduleReminderCheck,
     checkAndNotify,
     checkHealthRecords,
     notifyReminderDue,
