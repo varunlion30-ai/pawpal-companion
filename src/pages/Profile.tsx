@@ -164,6 +164,20 @@ export default function Profile() {
     }
   };
 
+  const handleDeleteAccount = async () => {
+    if (!window.confirm("Delete your PawPal account and all associated data? This cannot be undone.")) return;
+    try {
+      const { error } = await supabase.functions.invoke("delete-account", { method: "POST" });
+      if (error) throw error;
+      await signOut();
+      toast.success("Your account has been deleted.");
+      navigate("/");
+    } catch (error: any) {
+      console.error("Account deletion error:", error);
+      toast.error(error?.message || "Failed to delete account.");
+    }
+  };
+
   const handleSignOut = async () => {
     await signOut();
     navigate("/");
@@ -417,6 +431,18 @@ export default function Profile() {
                 <Button variant="outline" onClick={handleSignOut}>
                   <LogOut size={16} />
                   Sign Out
+                </Button>
+              </div>
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl bg-destructive/5 border border-destructive/20">
+                <div>
+                  <p className="font-medium text-destructive">Delete Account</p>
+                  <p className="text-sm text-muted-foreground">
+                    Permanently delete your account, profile, pet data, conversations and uploaded photos.
+                  </p>
+                </div>
+                <Button variant="destructive" onClick={handleDeleteAccount}>
+                  <Trash2 size={16} />
+                  Delete Account
                 </Button>
               </div>
 
