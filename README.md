@@ -13,7 +13,7 @@ For a local demo, complete the setup below and open the Vite URL (normally [http
 
 - Node.js 22 LTS and npm 10+
 - A Supabase project and [Supabase CLI](https://supabase.com/docs/guides/cli)
-- A Lovable AI gateway key for the assistant
+- An AI gateway key for the PawPal assistant
 - An optional Mapbox public token for the interactive map
 
 ## Local setup
@@ -26,7 +26,7 @@ npm ci
 npm run dev
 ```
 
-Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local`. Do **not** put Lovable, Mapbox, service-role, or other private keys in a `VITE_` variable.
+Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local`. Do **not** put AI gateway, Mapbox, service-role, or other private keys in a `VITE_` variable.
 
 ## Supabase setup
 
@@ -42,7 +42,7 @@ Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` in `.env.local`. Do 
 4. Configure function secrets (these are server-only):
 
    ```bash
-   supabase secrets set LOVABLE_API_KEY=your-lovable-key
+   supabase secrets set <your-ai-secret-name>=your-ai-gateway-key
    supabase secrets set MAPBOX_PUBLIC_TOKEN=your-mapbox-public-token
    supabase secrets set SUPABASE_SERVICE_ROLE_KEY=your-service-role-key
    ```
