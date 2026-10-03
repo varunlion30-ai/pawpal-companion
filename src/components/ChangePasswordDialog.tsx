@@ -26,6 +26,7 @@ const passwordSchema = z.object({
 
 export function ChangePasswordDialog() {
   const [open, setOpen] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -36,9 +37,14 @@ export function ChangePasswordDialog() {
     e.preventDefault();
     
     try {
+      if (!currentPassword) throw new Error("Current password is required");
       passwordSchema.parse({ newPassword, confirmPassword });
       setErrors({});
     } catch (error) {
+      if (error instanceof Error && !(error instanceof z.ZodError)) {
+        setErrors({ newPassword: error.message });
+        return;
+      }
       if (error instanceof z.ZodError) {
         const fieldErrors: typeof errors = {};
         error.errors.forEach((err) => {
@@ -53,6 +59,13 @@ export function ChangePasswordDialog() {
 
     setLoading(true);
     try {
+      const { data: sessionData } = await supabase.auth.getSession();
+      const email = sessionData.session?.user?.email;
+      if (!email) throw new Error("Unable to verify your account.");
+
+      const { error: reauthError } = await supabase.auth.signInWithPassword({ email, password: currentPassword });
+      if (reauthError) throw new Error("Current password is incorrect.");
+
       const { error } = await supabase.auth.updateUser({
         password: newPassword,
       });
@@ -61,6 +74,7 @@ export function ChangePasswordDialog() {
 
       toast.success("Password updated successfully!");
       setOpen(false);
+      setCurrentPassword("");
       setNewPassword("");
       setConfirmPassword("");
     } catch (error: any) {
@@ -86,6 +100,10 @@ export function ChangePasswordDialog() {
           </DialogDescription>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="space-y-2">
+            <Label htmlFor="current-password">Current Password</Label>
+            <Input id="current-password" type="password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} placeholder="Enter current password" />
+          </div>
           <div className="space-y-2">
             <Label htmlFor="new-password">New Password</Label>
             <div className="relative">
