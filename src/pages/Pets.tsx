@@ -137,7 +137,7 @@ export default function Pets() {
         .order("created_at", { ascending: false });
 
       if (error) throw error;
-      if (data) setPets(data);
+      if (data) setPets(data.map((p) => ({ ...p, gender: p.gender ?? "unknown" })));
     } catch (error) {
       console.error("Error fetching pets:", error);
       toast.error(t('common.error'));

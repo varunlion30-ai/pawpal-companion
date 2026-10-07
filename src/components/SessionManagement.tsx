@@ -53,7 +53,7 @@ export function SessionManagement() {
       // Get current session info
       const currentSessionData: Session = {
         id: "current",
-        created_at: currentSession.created_at,
+        created_at: new Date().toISOString(),
         updated_at: currentSession.expires_at ? new Date(currentSession.expires_at * 1000).toISOString() : new Date().toISOString(),
         user_agent: navigator.userAgent,
         ip: "IP address unavailable in browser",

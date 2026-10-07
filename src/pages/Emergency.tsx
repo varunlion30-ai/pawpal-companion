@@ -69,7 +69,7 @@ export default function Emergency() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [contacts, setContacts] = useState<EmergencyContact[]>([]);
-  const [vetLocations, setVetLocations] = useState<{ id: string; name: string; address: string | null; phone: string | null; latitude: number | null; longitude: number | null; is_emergency: boolean; rating: number | null; }[]>([]);
+  const [vetLocations, setVetLocations] = useState<{ id: string; name: string; address: string | null; phone: string | null; latitude: number | null; longitude: number | null; is_emergency: boolean | null; rating: number | null; }[]>([]);
   const [dataLoading, setDataLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingContact, setEditingContact] = useState<EmergencyContact | null>(null);
@@ -430,7 +430,7 @@ export default function Emergency() {
 
             {/* Interactive Map */}
             <Card className="mb-4 overflow-hidden">
-              <MapboxMap vetLocations={vetLocations} className="h-64" />
+              <MapboxMap vetLocations={vetLocations.map((v) => ({ ...v, is_emergency: v.is_emergency ?? false }))} className="h-64" />
             </Card>
 
             <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-4 text-sm text-amber-800 dark:border-amber-800 dark:bg-amber-950/20 dark:text-amber-200">
