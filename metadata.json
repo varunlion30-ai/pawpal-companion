@@ -1,0 +1,6 @@
+{
+  "name": "PawPal Companion",
+  "description": "Pet care, reminders, health tracking and adoption companion.",
+  "permissions": [],
+  "capabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

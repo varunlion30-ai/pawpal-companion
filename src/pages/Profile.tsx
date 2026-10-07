@@ -289,7 +289,7 @@ export default function Profile() {
             <CardContent><Button variant="outline" onClick={() => navigate("/settings")}>Open Notification Settings</Button></CardContent>
           </Card>
 
-          {/* Appearance */
+          {/* Appearance */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
