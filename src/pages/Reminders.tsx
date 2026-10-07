@@ -67,6 +67,7 @@ interface Reminder {
   days_of_week: number[] | null;
   is_active: boolean | null;
   pet_id: string;
+  last_triggered_at: string | null;
   pets: { name: string } | null;
 }
 
