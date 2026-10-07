@@ -19,6 +19,7 @@ import Admin from "./pages/Admin";
 import Nutrition from "./pages/Nutrition";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
+import InstallPrompt from "./components/InstallPrompt";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +29,7 @@ const App = () => (
       <AuthProvider>
         <TooltipProvider>
         <Toaster />
+        <InstallPrompt />
         <Sonner />
         <BrowserRouter>
           <Routes>
