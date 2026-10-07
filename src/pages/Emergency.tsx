@@ -69,7 +69,7 @@ export default function Emergency() {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [contacts, setContacts] = useState<EmergencyContact[]>([]);
-  const [vetLocations, setVetLocations] = useState<{ id: string; name: string; address: string | null; phone: string | null; latitude: number | null; longitude: number | null; is_emergency: boolean; rating: number | null; }[]>([]);
+  const [vetLocations, setVetLocations] = useState<{ id: string; name: string; address: string | null; phone: string | null; latitude: number | null; longitude: number | null; is_emergency: boolean | null; rating: number | null; }[]>([]);
   const [dataLoading, setDataLoading] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingContact, setEditingContact] = useState<EmergencyContact | null>(null);

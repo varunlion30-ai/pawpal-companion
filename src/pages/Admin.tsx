@@ -111,7 +111,7 @@ export default function Admin() {
       const { data, error } = await supabase
         .from("user_roles")
         .select("role")
-        .eq("user_id", user?.id)
+        .eq("user_id", user?.id ?? "")
         .eq("role", "admin")
         .maybeSingle();
 
@@ -135,7 +135,7 @@ export default function Admin() {
         .from("adoption_pets")
         .select("*")
         .order("created_at", { ascending: false });
-      if (petsData) setAdoptionPets(petsData);
+      if (petsData) setAdoptionPets(petsData.map((p) => ({ ...p, is_available: p.is_available ?? true })));
 
       // Fetch user profiles
       const { data: usersData } = await supabase

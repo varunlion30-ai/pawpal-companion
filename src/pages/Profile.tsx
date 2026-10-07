@@ -83,7 +83,7 @@ export default function Profile() {
       const { data, error } = await supabase
         .from("profiles")
         .select("full_name, location, avatar_url")
-        .eq("user_id", user?.id)
+        .eq("user_id", user?.id ?? "")
         .maybeSingle();
 
       if (error) throw error;
