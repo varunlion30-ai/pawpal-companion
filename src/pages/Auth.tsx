@@ -46,6 +46,8 @@ export default function Auth() {
     try {
       if (mode === "forgot") {
         resetSchema.parse({ email });
+      } else if (mode === "reset") {
+        z.object({ password: z.string().min(6, "Password must be at least 6 characters") }).parse({ password });
       } else {
         authSchema.parse({ email, password, fullName: mode === "login" ? undefined : fullName });
       }
@@ -82,6 +84,13 @@ export default function Auth() {
         
         toast.success("Password reset email sent! Check your inbox.");
         setMode("login");
+      } else if (mode === "reset") {
+        const { error } = await supabase.auth.updateUser({ password });
+        if (error) throw error;
+        toast.success("Password updated. You can now sign in.");
+        await supabase.auth.signOut();
+        setPassword("");
+        setMode("login");
       } else if (mode === "login") {
         const { error } = await signIn(email, password);
         if (error) {
@@ -109,8 +118,14 @@ export default function Auth() {
             toast.error(error.message);
           }
         } else {
-          toast.success("Account created! Welcome to PawPal 🐾");
-          navigate("/dashboard");
+          const { data: sessionData } = await supabase.auth.getSession();
+          if (sessionData.session) {
+            toast.success("Account created! Welcome to PawPal 🐾");
+            navigate("/dashboard");
+          } else {
+            toast.success("Account created. Check your email to confirm your address, then sign in.");
+            setMode("login");
+          }
         }
       }
     } catch (error: any) {
