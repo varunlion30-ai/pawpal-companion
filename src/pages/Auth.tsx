@@ -22,13 +22,13 @@ const resetSchema = z.object({
   email: z.string().email("Please enter a valid email"),
 });
 
-type AuthMode = "login" | "signup" | "forgot";
+type AuthMode = "login" | "signup" | "forgot" | "reset";
 
 export default function Auth() {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const [mode, setMode] = useState<AuthMode>(
-    searchParams.get("mode") === "signup" ? "signup" : "login"
+    searchParams.get("mode") === "signup" ? "signup" : searchParams.get("mode") === "reset" ? "reset" : "login"
   );
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -123,7 +123,7 @@ export default function Auth() {
   const getTitle = () => {
     switch (mode) {
       case "signup": return t("auth.joinPawPal");
-      case "forgot": return t("auth.resetPassword");
+      case "forgot": return t("auth.resetPassword");\n      case "reset": return "Choose a new password";
       default: return t("auth.welcomeBack");
     }
   };
@@ -131,7 +131,7 @@ export default function Auth() {
   const getDescription = () => {
     switch (mode) {
       case "signup": return t("auth.signUpDesc");
-      case "forgot": return t("auth.resetDesc");
+      case "forgot": return t("auth.resetDesc");\n      case "reset": return "Enter and save your new password.";
       default: return t("auth.signInDesc");
     }
   };
@@ -239,7 +239,7 @@ export default function Auth() {
                   <Input
                     id="password"
                     type={showPassword ? "text" : "password"}
-                    placeholder="••••••••"
+                    placeholder={mode === "reset" ? "New password" : "••••••••"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="pl-10 pr-10"
@@ -280,11 +280,11 @@ export default function Auth() {
               {loading ? (
                 <span className="flex items-center gap-2">
                   <span className="animate-spin">🐾</span>
-                  {mode === "forgot" ? t("auth.sending") : mode === "login" ? t("auth.signingIn") : t("auth.creatingAccount")}
+                  {mode === "forgot" ? t("auth.sending") : mode === "reset" ? "Updating password…" : mode === "login" ? t("auth.signingIn") : t("auth.creatingAccount")}
                 </span>
               ) : (
                 <span className="flex items-center gap-2">
-                  {mode === "forgot" ? t("auth.sendResetLink") : mode === "login" ? t("auth.signIn") : t("auth.createAccount")}
+                  {mode === "forgot" ? t("auth.sendResetLink") : mode === "reset" ? "Update password" : mode === "login" ? t("auth.signIn") : t("auth.createAccount")}
                   <ArrowRight size={18} />
                 </span>
               )}
@@ -293,7 +293,7 @@ export default function Auth() {
           </form>
 
           <div className="mt-6 text-center space-y-2">
-            {mode === "forgot" ? (
+            {mode === "forgot" || mode === "reset" ? (
               <button
                 type="button"
                 onClick={() => setMode("login")}
