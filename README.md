@@ -1,6 +1,6 @@
 # PawPal Companion
 
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![License: Proprietary](https://img.shields.io/badge/license-Proprietary-red.svg)](LICENSE)
 [![CI](https://github.com/varunlion30-ai/pawpal-companion/actions/workflows/ci.yml/badge.svg)](https://github.com/varunlion30-ai/pawpal-companion/actions)
 
 PawPal Companion is a full‑stack pet companion web app scaffolded with TypeScript, Vite, Tailwind CSS, and Supabase. It includes an AI Pet Assistant, reminders & health tracking, nearby services (Mapbox), adoption flows, profile/auth, and admin pages.
@@ -63,12 +63,11 @@ Security & maintenance
 - Review Supabase RLS and storage rules for uploads.
 
 Contributing
-- Open issues or PRs to discuss changes.
-- Follow code style and run linting before submitting PRs.
-- Add tests for new features where applicable.
+- This is a proprietary project. Do not submit copied, modified, or redistributed versions without prior written permission.
+- External contributions require prior agreement from the project owner.
 
 License
-This project is licensed under the MIT License — see the LICENSE file for details.
+This project is proprietary and all rights are reserved by the copyright holder. No license or permission to use, copy, modify, or redistribute the source code is granted by default. See the [LICENSE](LICENSE) file for details. For permission requests, contact the repository owner through the GitHub profile linked above.
 
 Contact
 Owner: varunlion30-ai (https://github.com/varunlion30-ai)
