@@ -85,6 +85,22 @@ Availability and behavior may vary with your deployment configuration and connec
 | `npm run build:dev` | Create a development-mode build |
 | `npm run preview` | Preview the built application locally |
 
+## Android APK
+
+The Android wrapper is configured with Capacitor. GitHub Actions can build a **debug APK** for testing.
+
+### Configure APK builds
+
+1. Open the repository's **Settings → Secrets and variables → Actions**.
+2. Add these repository secrets:
+   - `VITE_SUPABASE_URL` — your Supabase project URL.
+   - `VITE_SUPABASE_PUBLISHABLE_KEY` — your Supabase publishable/anon key.
+   - `VITE_MAPBOX_PUBLIC_TOKEN` — optional; required for configured Mapbox features.
+3. Open **Actions → Build Android APK → Run workflow** (or push a commit to `main`).
+4. When the workflow succeeds, open the run and download the `pawpal-companion-debug-apk` artifact. Extract the ZIP to get `app-debug.apk`.
+
+The workflow intentionally fails early if the required Supabase settings are missing, rather than creating an APK whose authentication client is unconfigured. Do not add service-role keys or private provider keys as `VITE_` variables. A debug APK is for testing and is not a signed release build for Play Store distribution.
+
 ## Supabase and deployment notes
 
 - Configure the required Supabase project URL and publishable key in the frontend environment.
