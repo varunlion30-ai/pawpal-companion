@@ -138,7 +138,8 @@ export default function Auth() {
   const getTitle = () => {
     switch (mode) {
       case "signup": return t("auth.joinPawPal");
-      case "forgot": return t("auth.resetPassword");\n      case "reset": return "Choose a new password";
+      case "forgot": return t("auth.resetPassword");
+      case "reset": return "Choose a new password";
       default: return t("auth.welcomeBack");
     }
   };
@@ -146,7 +147,8 @@ export default function Auth() {
   const getDescription = () => {
     switch (mode) {
       case "signup": return t("auth.signUpDesc");
-      case "forgot": return t("auth.resetDesc");\n      case "reset": return "Enter and save your new password.";
+      case "forgot": return t("auth.resetDesc");
+      case "reset": return "Enter and save your new password.";
       default: return t("auth.signInDesc");
     }
   };
