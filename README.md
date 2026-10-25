@@ -3,71 +3,115 @@
 [![License: Proprietary](https://img.shields.io/badge/license-Proprietary-red.svg)](LICENSE)
 [![CI](https://github.com/varunlion30-ai/pawpal-companion/actions/workflows/ci.yml/badge.svg)](https://github.com/varunlion30-ai/pawpal-companion/actions)
 
-PawPal Companion is a full‑stack pet companion web app scaffolded with TypeScript, Vite, Tailwind CSS, and Supabase. It includes an AI Pet Assistant, reminders & health tracking, nearby services (Mapbox), adoption flows, profile/auth, and admin pages.
+PawPal Companion is a pet-care web application built with React, TypeScript, Vite, Tailwind CSS, and Supabase. It brings pet information, reminders, AI-assisted guidance, adoption listings, and service discovery into one interface.
 
-Features
-- AI Pet Assistant (Lovable AI edge function)
-- Reminders & notifications
-- Health: weight tracking & BMI
-- Emergency / Nearby Services (Mapbox integration)
-- Adoption listings with breed info
-- Profile settings, photo upload, and auth flows
-- Admin routing and scaffolding
-- Supabase for auth, storage, and data
+> **Project status:** This repository is actively developed. Some features depend on external services and correct Supabase configuration. Review and test the full deployment—including authentication, database policies, storage permissions, and edge functions—before using it with real users or sensitive data.
 
-Tech stack
-- Frontend: TypeScript, Vite, React, Tailwind CSS, shadcn-style components
-- Backend & services: Supabase (auth, storage, DB), edge function(s) for AI gateway
-- Map & location: Mapbox (placeholder integration)
-- Package manager: npm (bun.lock present)
+## Features
 
-Quick start
-1. Clone
+- **AI Pet Assistant** — AI-assisted pet-care conversations through a server-side/edge-function integration.
+- **Reminders and notifications** — tools for managing pet-care reminders and notification preferences.
+- **Pet health tracking** — pet profiles and weight/BMI-related tracking.
+- **Service discovery and maps** — nearby-service interfaces using Mapbox and configured service-location data.
+- **Adoption listings** — interfaces for browsing pet adoption listings.
+- **Accounts and profiles** — authentication, profile settings, and photo-upload flows.
+- **Administration** — admin-facing routes and pages, subject to the configured authorization rules.
+
+Availability and behavior may vary with your deployment configuration and connected services. AI-generated information is not a substitute for veterinary diagnosis or emergency care.
+
+## Technology
+
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS
+- **UI:** Radix-based components and Lucide icons
+- **Authentication and data:** Supabase Auth, Postgres, and Storage
+- **AI integration:** Supabase Edge Functions and the configured AI provider
+- **Maps:** Mapbox
+- **Routing and data fetching:** React Router and TanStack Query
+
+## Requirements
+
+- Node.js 20 or a compatible current LTS release
+- npm
+- A Supabase project
+- A Mapbox public token if using map functionality
+- Provider credentials for AI functionality, if enabled
+
+## Local development
+
+1. Clone the repository and enter the project directory:
+
+   ```bash
    git clone https://github.com/varunlion30-ai/pawpal-companion.git
    cd pawpal-companion
+   ```
 
-2. Install
+2. Install dependencies:
+
+   ```bash
    npm install
-   (or use bun install / pnpm install if preferred)
+   ```
 
-3. Environment
-Create a .env file (do NOT commit it). Example (.env.example):
+3. Create a local environment file from the example:
 
-VITE_MAPBOX_PUBLIC_TOKEN=pk.your_mapbox_token
-SUPABASE_URL=https://your-project.supabase.co
-SUPABASE_ANON_KEY=public-anon-key
-SUPABASE_SERVICE_ROLE_KEY=service-role-key
-LOVABLE_API_KEY=sk.your_lovable_key
-VITE_SOME_OTHER_KEY=...
+   ```bash
+   cp .env.example .env
+   ```
 
-Notes:
-- Use VITE_ prefix for variables that must be exposed to the client (e.g., VITE_MAPBOX_PUBLIC_TOKEN).
-- Keep secrets (service role keys, private API keys) out of client-exposed variables and store them only in server/edge environment variables or GitHub/host provider secrets.
+4. Set the frontend variables in `.env`:
 
-4. Run (dev)
+   ```dotenv
+   VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
+   VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
+   VITE_MAPBOX_PUBLIC_TOKEN=YOUR_MAPBOX_PUBLIC_TOKEN
+   ```
+
+   Replace the example values with credentials for your own services. The Supabase URL and publishable/anon key are used by the browser client; use Supabase Row Level Security (RLS) and correct policies to protect data.
+
+5. Start the development server:
+
+   ```bash
    npm run dev
-   Open the URL printed by Vite (usually http://localhost:5173)
+   ```
 
-Scripts
-- npm run dev — start dev server
-- npm run build — build for production
-- npm run preview — preview the production build
+   Open the local URL printed by Vite in the terminal.
 
-Deployment
-- Deploy static frontend and ensure any edge functions are deployed to your provider.
-- Set required environment variables in your deployment environment (Supabase, Mapbox, AI keys).
+## Available scripts
 
-Security & maintenance
-- Do NOT commit .env or secrets. If secrets were committed, remove them from the repo history and rotate keys.
-- Run dependency audits: npm audit / GitHub Dependabot / Snyk.
-- Review Supabase RLS and storage rules for uploads.
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the local development server |
+| `npm run lint` | Run ESLint |
+| `npm run build` | Create a production build |
+| `npm run build:dev` | Create a development-mode build |
+| `npm run preview` | Preview the built application locally |
 
-Contributing
-- This is a proprietary project. Do not submit copied, modified, or redistributed versions without prior written permission.
-- External contributions require prior agreement from the project owner.
+## Supabase and deployment notes
 
-License
-This project is proprietary and all rights are reserved by the copyright holder. No license or permission to use, copy, modify, or redistribute the source code is granted by default. See the [LICENSE](LICENSE) file for details. For permission requests, contact the repository owner through the GitHub profile linked above.
+- Configure the required Supabase project URL and publishable key in the frontend environment.
+- Configure Edge Functions separately in Supabase with the server-side secrets they require.
+- Variables such as `SUPABASE_SERVICE_ROLE_KEY` and private AI-provider keys must **never** use a `VITE_` prefix or be bundled into the browser application.
+- Review and apply the required database migrations, RLS policies, storage-bucket settings, and Edge Functions for your environment.
+- Configure allowed redirect URLs and email settings in Supabase Auth before testing sign-up, email confirmation, password recovery, and sign-in in a deployed environment.
+- Configure the hosting provider to supply the frontend environment variables at build time. Deploy Edge Functions separately where required.
 
-Contact
-Owner: varunlion30-ai (https://github.com/varunlion30-ai)
+The GitHub Actions workflow runs dependency installation, linting, and a production build on pushes and pull requests targeting `main`. Passing CI does not verify live Supabase authentication or third-party service connectivity.
+
+## Security
+
+- Never commit `.env` files, service-role keys, private provider credentials, or other secrets.
+- If a real secret has been exposed, rotate it with the relevant provider; removing a file from the latest revision does not erase it from Git history.
+- Keep Supabase RLS enabled and verify that policies enforce ownership and authorization on every relevant table and storage object.
+- Validate uploads and user input on the server as well as in the client.
+- Test account deletion, authentication recovery, and authorization paths against the deployed backend before production use.
+
+## Contributions
+
+PawPal Companion is proprietary software. Do not copy, modify, redistribute, or submit derivative versions without prior written permission from the copyright holder. Any contribution or collaboration must be agreed with the project owner in advance.
+
+## License
+
+All rights are reserved by the copyright holder. No license to use, copy, modify, or redistribute this software is granted by default, except where applicable law expressly permits such use. See [LICENSE](LICENSE) for details and permission requests.
+
+## Contact
+
+For permission requests or project-related inquiries, contact the repository owner through [GitHub](https://github.com/varunlion30-ai).
