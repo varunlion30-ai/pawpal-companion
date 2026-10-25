@@ -228,6 +228,7 @@ export default function Auth() {
               </div>
             )}
             
+            {mode !== "reset" && (
             <div className="space-y-2">
               <Label htmlFor="email">{t("auth.email")}</Label>
               <div className="relative">
@@ -245,6 +246,7 @@ export default function Auth() {
                 <p className="text-xs text-destructive">{errors.email}</p>
               )}
             </div>
+            )}
 
             {mode !== "forgot" && (
               <div className="space-y-2">
