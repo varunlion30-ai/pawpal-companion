@@ -101,6 +101,34 @@ The Android wrapper is configured with Capacitor. GitHub Actions can build a **d
 
 The workflow intentionally fails early if the required Supabase settings are missing, rather than creating an APK whose authentication client is unconfigured. Do not add service-role keys or private provider keys as `VITE_` variables. A debug APK is for testing and is not a signed release build for Play Store distribution.
 
+## Android APK
+
+The Android app is packaged from the same React/Vite application using Capacitor.
+
+### Build an APK with GitHub Actions
+
+1. In the repository, open **Settings → Secrets and variables → Actions → New repository secret**.
+2. Add these repository secrets using the values from your Supabase project:
+   - `VITE_SUPABASE_URL`
+   - `VITE_SUPABASE_PUBLISHABLE_KEY`
+3. Push to `main` or manually run the **Android APK** workflow from the **Actions** tab.
+4. When the workflow succeeds, open its run and download the `pawpal-android-debug-apk` artifact. Extract the ZIP to get `app-debug.apk`.
+
+The workflow builds a **debug APK** for direct testing and installation. It is not a Play Store release build and is not signed with a production release key. Do not distribute it as a production release.
+
+### Build locally
+
+After installing Node.js and Android Studio/Android SDK, run:
+
+```bash
+npm install
+npx cap add android
+npm run android:sync
+npx cap open android
+```
+
+In Android Studio, build the debug APK from **Build → Build Bundle(s) / APK(s) → Build APK(s)**. Ensure the Supabase frontend environment variables are set before running `npm run build`; otherwise authentication and backend-connected features will not work.
+
 ## Supabase and deployment notes
 
 - Configure the required Supabase project URL and publishable key in the frontend environment.
