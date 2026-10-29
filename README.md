@@ -23,57 +23,41 @@ Availability and behavior may vary with your deployment configuration and connec
 
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS
 - **UI:** Radix-based components and Lucide icons
-- **Authentication and data:** Firebase Auth, Postgres, and Storage
-- **AI integration:** Firebase Edge Functions and the configured AI provider
+- **Authentication:** Firebase Authentication
+- **Database:** Cloud Firestore
+- **File uploads:** Cloud Storage for Firebase
+- **Server-side tasks:** Firebase Cloud Functions (2nd gen)
+- **AI integration:** Callable Cloud Function using the configured Lovable AI gateway
 - **Maps:** Mapbox
 - **Routing and data fetching:** React Router and TanStack Query
 
 ## Requirements
 
-- Node.js 20 or a compatible current LTS release
+- Node.js 22
 - npm
-- A Firebase project
-- A Mapbox public token if using map functionality
-- Provider credentials for AI functionality, if enabled
+- A Firebase project with Authentication, Cloud Firestore, Storage, and Functions enabled
+- Mapbox public token if using map functionality
+- Lovable AI gateway key if enabling the AI assistant
 
 ## Local development
 
-1. Clone the repository and enter the project directory:
+1. Clone the repository and install dependencies:
 
    ```bash
    git clone https://github.com/varunlion30-ai/pawpal-companion.git
    cd pawpal-companion
-   ```
-
-2. Install dependencies:
-
-   ```bash
    npm install
    ```
 
-3. Create a local environment file from the example:
+2. Copy `.env.example` to `.env` and fill in the six `VITE_FIREBASE_*` web-app values from Firebase Console → Project settings → Your apps. These values are client configuration, not admin credentials.
 
-   ```bash
-   cp .env.example .env
-   ```
-
-4. Set the frontend variables in `.env`:
-
-   ```dotenv
-   VITE_SUPABASE_URL=https://YOUR_PROJECT.Firebase.co
-   VITE_SUPABASE_PUBLISHABLE_KEY=YOUR_SUPABASE_PUBLISHABLE_KEY
-   VITE_MAPBOX_PUBLIC_TOKEN=YOUR_MAPBOX_PUBLIC_TOKEN
-   ```
-
-   Replace the example values with credentials for your own services. The Firebase URL and publishable/anon key are used by the browser client; use Firebase Row Level Security (RLS) and correct policies to protect data.
-
-5. Start the development server:
+3. Start the development server:
 
    ```bash
    npm run dev
    ```
 
-   Open the local URL printed by Vite in the terminal.
+4. Before production use, deploy `firestore.rules`, `storage.rules`, and Cloud Functions. Configure the server-side `LOVABLE_API_KEY` and `MAPBOX_PUBLIC_TOKEN` secrets with Firebase CLI; do not put these private values in Vite variables.
 
 ## Available scripts
 
@@ -87,54 +71,33 @@ Availability and behavior may vary with your deployment configuration and connec
 
 ## Android APK
 
-The Android wrapper is configured with Capacitor. GitHub Actions can build a **debug APK** for testing.
+GitHub Actions builds a debug APK. Add these repository secrets under **Settings → Secrets and variables → Actions**:
 
-### Configure APK builds
+- `VITE_FIREBASE_API_KEY`
+- `VITE_FIREBASE_AUTH_DOMAIN`
+- `VITE_FIREBASE_PROJECT_ID`
+- `VITE_FIREBASE_STORAGE_BUCKET`
+- `VITE_FIREBASE_MESSAGING_SENDER_ID`
+- `VITE_FIREBASE_APP_ID`
+- `VITE_MAPBOX_PUBLIC_TOKEN` (optional)
 
-1. Open the repository's **Settings → Secrets and variables → Actions**.
-2. Add these repository secrets:
-   - `VITE_SUPABASE_URL` — your Firebase project URL.
-   - `VITE_SUPABASE_PUBLISHABLE_KEY` — your Firebase publishable/anon key.
-   - `VITE_MAPBOX_PUBLIC_TOKEN` — optional; required for configured Mapbox features.
-3. Open **Actions → Build Android APK → Run workflow** (or push a commit to `main`).
-4. When the workflow succeeds, open the run and download the `pawpal-companion-debug-apk` artifact. Extract the ZIP to get `app-debug.apk`.
+Then run **Actions → Build Android APK → Run workflow**. Download the `pawpal-companion-debug-apk` artifact from the successful run. It is a debug build, not a signed Play Store release.
 
-The workflow intentionally fails early if the required Firebase settings are missing, rather than creating an APK whose authentication client is unconfigured. Do not add service-role keys or private provider keys as `VITE_` variables. A debug APK is for testing and is not a signed release build for Play Store distribution.
+## Firebase deployment
 
-## Android APK
+Set these GitHub Actions secrets before deploying Cloud Functions:
 
-The Android app is packaged from the same React/Vite application using Capacitor.
+- `FIREBASE_PROJECT_ID`
+- `FIREBASE_SERVICE_ACCOUNT_JSON` (service account JSON with least-privilege deploy permissions)
+- `LOVABLE_API_KEY`
+- `MAPBOX_PUBLIC_TOKEN`
 
-### Build an APK with GitHub Actions
-
-1. In the repository, open **Settings → Secrets and variables → Actions → New repository secret**.
-2. Add these repository secrets using the values from your Firebase project:
-   - `VITE_SUPABASE_URL`
-   - `VITE_SUPABASE_PUBLISHABLE_KEY`
-3. Push to `main` or manually run the **Android APK** workflow from the **Actions** tab.
-4. When the workflow succeeds, open its run and download the `pawpal-android-debug-apk` artifact. Extract the ZIP to get `app-debug.apk`.
-
-The workflow builds a **debug APK** for direct testing and installation. It is not a Play Store release build and is not signed with a production release key. Do not distribute it as a production release.
-
-### Build locally
-
-After installing Node.js and Android Studio/Android SDK, run:
-
-```bash
-npm install
-npx cap add android
-npm run android:sync
-npx cap open android
-```
-
-In Android Studio, build the debug APK from **Build → Build Bundle(s) / APK(s) → Build APK(s)**. Ensure the Firebase frontend environment variables are set before running `npm run build`; otherwise authentication and backend-connected features will not work.
+The deployment workflow compiles the Cloud Functions, deploys the functions, and applies Firestore and Storage rules. Firebase Authentication providers and email templates must be enabled/configured in the Firebase Console.
 
 ## Firebase and deployment notes
 
-- Configure the required Firebase project URL and publishable key in the frontend environment.
-- Configure Edge Functions separately in Firebase with the server-side secrets they require.
-- Variables such as `SUPABASE_SERVICE_ROLE_KEY` and private AI-provider keys must **never** use a `VITE_` prefix or be bundled into the browser application.
-- Review and apply the required database migrations, RLS policies, storage-bucket settings, and Edge Functions for your environment.
+- Private AI-provider keys and service-account credentials must never use a `VITE_` prefix or be bundled into the browser application.
+- Review Firestore and Storage Security Rules against the deployed schema before production.
 - Configure allowed redirect URLs and email settings in Firebase Auth before testing sign-up, email confirmation, password recovery, and sign-in in a deployed environment.
 - Configure the hosting provider to supply the frontend environment variables at build time. Deploy Edge Functions separately where required.
 
@@ -144,7 +107,7 @@ The GitHub Actions workflow runs dependency installation, linting, and a product
 
 - Never commit `.env` files, service-role keys, private provider credentials, or other secrets.
 - If a real secret has been exposed, rotate it with the relevant provider; removing a file from the latest revision does not erase it from Git history.
-- Keep Firebase RLS enabled and verify that policies enforce ownership and authorization on every relevant table and storage object.
+- Keep Firestore and Storage Security Rules enabled and verify ownership and authorization for every collection and object.
 - Validate uploads and user input on the server as well as in the client.
 - Test account deletion, authentication recovery, and authorization paths against the deployed backend before production use.
 
