@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
+import { firebaseService } from "@/integrations/firebase/client";
 import { Navbar } from "@/components/layout/Navbar";
 import { MapboxMap } from "@/components/MapboxMap";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -98,7 +98,7 @@ export default function Emergency() {
 
   const fetchVetLocations = async () => {
     try {
-      const { data } = await supabase
+      const { data } = await firebaseService
         .from("vet_locations")
         .select("*")
         .order("is_emergency", { ascending: false });
@@ -110,7 +110,7 @@ export default function Emergency() {
 
   const fetchContacts = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await firebaseService
         .from("emergency_contacts")
         .select("*")
         .order("contact_type");
@@ -155,7 +155,7 @@ export default function Emergency() {
 
     try {
       if (editingContact) {
-        const { error } = await supabase
+        const { error } = await firebaseService
           .from("emergency_contacts")
           .update({
             name: formData.name,
@@ -169,7 +169,7 @@ export default function Emergency() {
         if (error) throw error;
         toast({ title: "Contact updated! 📞" });
       } else {
-        const { error } = await supabase.from("emergency_contacts").insert({
+        const { error } = await firebaseService.from("emergency_contacts").insert({
           name: formData.name,
           phone: formData.phone,
           contact_type: formData.contact_type,
@@ -193,7 +193,7 @@ export default function Emergency() {
 
   const deleteContact = async (id: string) => {
     try {
-      const { error } = await supabase.from("emergency_contacts").delete().eq("id", id);
+      const { error } = await firebaseService.from("emergency_contacts").delete().eq("id", id);
       if (error) throw error;
       toast({ title: "Contact deleted" });
       fetchContacts();
