@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
+import { firebaseService } from "@/integrations/firebase/client";
 import { Navbar } from "@/components/layout/Navbar";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -131,7 +131,7 @@ export default function Pets() {
 
   const fetchPets = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await firebaseService
         .from("pets")
         .select("*")
         .order("created_at", { ascending: false });
@@ -208,7 +208,7 @@ export default function Pets() {
       };
 
       if (selectedPet) {
-        const { error } = await supabase
+        const { error } = await firebaseService
           .from("pets")
           .update(petData)
           .eq("id", selectedPet.id);
@@ -216,7 +216,7 @@ export default function Pets() {
         if (error) throw error;
         toast.success(`${name} ${t('common.success')}!`);
       } else {
-        const { error } = await supabase
+        const { error } = await firebaseService
           .from("pets")
           .insert([petData]);
 
@@ -241,7 +241,7 @@ export default function Pets() {
     }
 
     try {
-      const { error } = await supabase
+      const { error } = await firebaseService
         .from("pets")
         .delete()
         .eq("id", pet.id);
@@ -270,7 +270,7 @@ export default function Pets() {
 
     setSaving(true);
     try {
-      const { error } = await supabase
+      const { error } = await firebaseService
         .from("mood_logs")
         .insert([{
           pet_id: selectedPet.id,
@@ -485,13 +485,13 @@ export default function Pets() {
                               const fileExt = file.name.split('.').pop();
                               const fileName = `${user.id}/${Date.now()}.${fileExt}`;
                               
-                              const { error: uploadError } = await supabase.storage
+                              const { error: uploadError } = await firebaseService.storage
                                 .from('pet-photos')
                                 .upload(fileName, file);
                               
                               if (uploadError) throw uploadError;
                               
-                              const { data: { publicUrl } } = supabase.storage
+                              const { data: { publicUrl } } = firebaseService.storage
                                 .from('pet-photos')
                                 .getPublicUrl(fileName);
                               
