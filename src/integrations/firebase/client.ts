@@ -2,7 +2,7 @@ import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
 import {
   createUserWithEmailAndPassword, getAuth, onAuthStateChanged, sendPasswordResetEmail,
   signInWithEmailAndPassword, signOut, updateEmail, updatePassword, updateProfile,
-  type User as FirebaseUser, type UserCredential
+  type User as FirebaseUser
 } from "firebase/auth";
 import {
   addDoc, collection, deleteDoc, doc, getDocs, getFirestore, limit as firestoreLimit,
@@ -93,7 +93,7 @@ export const firebaseService = {
     },
     async signInWithPassword({ email, password }: any) { try { const c = await signInWithEmailAndPassword(auth, email, password); return { data: { user: asUser(c.user), session: await sessionFor(c.user) }, error: null }; } catch (error) { return { data: null, ...errorResult(error) }; } },
     async signOut(_options?: unknown) { try { await signOut(auth); return { error: null }; } catch (error) { return errorResult(error); } },
-    async resetPasswordForEmail(email: string) { try { await sendPasswordResetEmail(auth, email); return { error: null }; } catch (error) { return errorResult(error); } },
+    async resetPasswordForEmail(email: string, _options?: { redirectTo?: string }) { try { await sendPasswordResetEmail(auth, email); return { error: null }; } catch (error) { return errorResult(error); } },
     async updateUser(input: any) {
       try {
         const user = auth.currentUser;
