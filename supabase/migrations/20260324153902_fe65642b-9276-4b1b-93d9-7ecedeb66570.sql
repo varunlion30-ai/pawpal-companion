@@ -1,1 +1,0 @@
-ALTER TABLE public.weight_logs ADD COLUMN IF NOT EXISTS body_condition_score integer;
