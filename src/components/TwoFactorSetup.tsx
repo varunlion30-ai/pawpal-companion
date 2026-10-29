@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { firebaseService } from "@/integrations/firebase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,7 +18,7 @@ export function TwoFactorSetup({ isEnabled, onStatusChange }: TwoFactorSetupProp
   const enroll=async()=>{
     setLoading(true);
     try{
-      const {data,error}=await supabase.auth.mfa.enroll({factorType:"totp",friendlyName:"PawPal Authenticator"});
+      const {data,error}=await firebaseService.auth.mfa.enroll({factorType:"totp",friendlyName:"PawPal Authenticator"});
       if(error)throw error;
       if(data){setQrCode(data.totp.qr_code);setSecret(data.totp.secret);setFactorId(data.id);setStep("verify");}
     }catch(error:any){toast.error(error?.message||"Failed to set up 2FA");}finally{setLoading(false);}
@@ -28,9 +28,9 @@ export function TwoFactorSetup({ isEnabled, onStatusChange }: TwoFactorSetupProp
     if(!/^\d{6}$/.test(verifyCode)){toast.error("Enter the 6-digit code");return;}
     setLoading(true);
     try{
-      const {data,error}=await supabase.auth.mfa.challenge({factorId});
+      const {data,error}=await firebaseService.auth.mfa.challenge({factorId});
       if(error)throw error;
-      const {error:verifyError}=await supabase.auth.mfa.verify({factorId,challengeId:data.id,code:verifyCode});
+      const {error:verifyError}=await firebaseService.auth.mfa.verify({factorId,challengeId:data.id,code:verifyCode});
       if(verifyError)throw verifyError;
       toast.success("Two-factor authentication enabled!");
       setOpen(false);reset();onStatusChange();
@@ -41,14 +41,14 @@ export function TwoFactorSetup({ isEnabled, onStatusChange }: TwoFactorSetupProp
     setLoading(true);
     try{
       if(!/^\d{6}$/.test(disableCode)) throw new Error("Enter the current 6-digit authenticator code.");
-      const {data,error}=await supabase.auth.mfa.listFactors(); if(error)throw error;
+      const {data,error}=await firebaseService.auth.mfa.listFactors(); if(error)throw error;
       const factor=data?.totp?.find(f=>f.status==="verified");
       if(!factor)throw new Error("No verified authenticator found.");
-      const {data:challenge,error:challengeError}=await supabase.auth.mfa.challenge({factorId:factor.id});
+      const {data:challenge,error:challengeError}=await firebaseService.auth.mfa.challenge({factorId:factor.id});
       if(challengeError)throw challengeError;
-      const {error:verifyError}=await supabase.auth.mfa.verify({factorId:factor.id,challengeId:challenge.id,code:disableCode});
+      const {error:verifyError}=await firebaseService.auth.mfa.verify({factorId:factor.id,challengeId:challenge.id,code:disableCode});
       if(verifyError)throw verifyError;
-      const {error:unenrollError}=await supabase.auth.mfa.unenroll({factorId:factor.id});
+      const {error:unenrollError}=await firebaseService.auth.mfa.unenroll({factorId:factor.id});
       if(unenrollError)throw unenrollError;
       setOpen(false);reset();onStatusChange();
     }catch(error:any){toast.error(error?.message||"Failed to disable 2FA");}finally{setLoading(false);}
