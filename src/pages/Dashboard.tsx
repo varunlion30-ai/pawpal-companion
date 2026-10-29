@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
+import { firebaseService } from "@/integrations/firebase/client";
 import { Navbar } from "@/components/layout/Navbar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -87,7 +87,7 @@ export default function Dashboard() {
   const fetchDashboardData = async () => {
     try {
       // Fetch pets
-      const { data: petsData } = await supabase
+      const { data: petsData } = await firebaseService
         .from("pets")
         .select("id, name, species, breed, photo_url")
         .order("created_at", { ascending: false });
@@ -95,7 +95,7 @@ export default function Dashboard() {
       if (petsData) setPets(petsData);
 
       // Fetch reminders
-      const { data: remindersData } = await supabase
+      const { data: remindersData } = await firebaseService
         .from("reminders")
         .select("id, title, reminder_type, reminder_time, pets(name)")
         .eq("is_active", true)
@@ -104,7 +104,7 @@ export default function Dashboard() {
       if (remindersData) setReminders(remindersData as Reminder[]);
 
       // Fetch recent mood logs
-      const { data: moodData } = await supabase
+      const { data: moodData } = await firebaseService
         .from("mood_logs")
         .select("id, mood, log_date, pets(name)")
         .order("log_date", { ascending: false })
@@ -113,7 +113,7 @@ export default function Dashboard() {
       if (moodData) setMoodLogs(moodData as MoodLog[]);
 
       // Fetch upcoming health records
-      const { data: healthData } = await supabase
+      const { data: healthData } = await firebaseService
         .from("health_records")
         .select("id, title, next_due_date, pets(name)")
         .not("next_due_date", "is", null)
