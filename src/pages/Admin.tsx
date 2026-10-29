@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
+import { firebaseService } from "@/integrations/firebase/client";
 import { Navbar } from "@/components/layout/Navbar";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -108,7 +108,7 @@ export default function Admin() {
 
   const checkAdminStatus = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await firebaseService
         .from("user_roles")
         .select("role")
         .eq("user_id", user?.id ?? "")
@@ -131,24 +131,24 @@ export default function Admin() {
   const fetchAllData = async () => {
     try {
       // Fetch adoption pets
-      const { data: petsData } = await supabase
+      const { data: petsData } = await firebaseService
         .from("adoption_pets")
         .select("*")
         .order("created_at", { ascending: false });
       if (petsData) setAdoptionPets(petsData.map((p) => ({ ...p, is_available: p.is_available ?? true })));
 
       // Fetch user profiles
-      const { data: usersData } = await supabase
+      const { data: usersData } = await firebaseService
         .from("profiles")
         .select("*")
         .order("created_at", { ascending: false });
       if (usersData) setUsers(usersData);
 
       // Fetch stats
-      const { count: usersCount } = await supabase.from("profiles").select("*", { count: "exact", head: true });
-      const { count: petsCount } = await supabase.from("pets").select("*", { count: "exact", head: true });
-      const { count: adoptionCount } = await supabase.from("adoption_pets").select("*", { count: "exact", head: true });
-      const { count: healthCount } = await supabase.from("health_records").select("*", { count: "exact", head: true });
+      const { count: usersCount } = await firebaseService.from("profiles").select("*", { count: "exact", head: true });
+      const { count: petsCount } = await firebaseService.from("pets").select("*", { count: "exact", head: true });
+      const { count: adoptionCount } = await firebaseService.from("adoption_pets").select("*", { count: "exact", head: true });
+      const { count: healthCount } = await firebaseService.from("health_records").select("*", { count: "exact", head: true });
 
       setStats({
         totalUsers: usersCount || 0,
@@ -213,14 +213,14 @@ export default function Admin() {
       };
 
       if (selectedPet) {
-        const { error } = await supabase
+        const { error } = await firebaseService
           .from("adoption_pets")
           .update(petData)
           .eq("id", selectedPet.id);
         if (error) throw error;
         toast.success("Pet updated successfully");
       } else {
-        const { error } = await supabase
+        const { error } = await firebaseService
           .from("adoption_pets")
           .insert([petData]);
         if (error) throw error;
@@ -242,7 +242,7 @@ export default function Admin() {
     if (!confirm(`Remove ${pet.name} from adoption listings?`)) return;
 
     try {
-      const { error } = await supabase
+      const { error } = await firebaseService
         .from("adoption_pets")
         .delete()
         .eq("id", pet.id);
