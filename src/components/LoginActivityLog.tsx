@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { firebaseService } from "@/integrations/firebase/client";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -40,7 +40,7 @@ export function LoginActivityLog() {
   const fetchActivities = async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase
+      const { data, error } = await firebaseService
         .from("login_activity")
         .select("*")
         .order("created_at", { ascending: false })
