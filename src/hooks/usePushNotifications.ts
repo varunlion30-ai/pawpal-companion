@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useToast } from '@/hooks/use-toast';
 import { useTranslation } from 'react-i18next';
-import { supabase } from '@/integrations/supabase/client';
+import { firebaseService } from '@/integrations/firebase/client';
 
 interface NotificationPreferences {
   emailNotifications: boolean;
@@ -108,7 +108,7 @@ export function usePushNotifications() {
 
   const showNotification = useCallback(async (title: string, options?: NotificationOptions) => {
     if (permission !== 'granted') return;
-    const { data } = await supabase.auth.getUser();
+    const { data } = await firebaseService.auth.getUser();
     if (!getPreferences(data.user?.user_metadata).pushNotifications) return;
     if (registration) await registration.showNotification(title, { icon: '/favicon.ico', badge: '/favicon.ico', ...options });
     else new Notification(title, options);
@@ -118,7 +118,7 @@ export function usePushNotifications() {
   const checkAndNotify = useCallback(
     async (reminders: Reminder[]) => {
       if (permission !== 'granted') return;
-      const { data } = await supabase.auth.getUser();
+      const { data } = await firebaseService.auth.getUser();
       const prefs = getPreferences(data.user?.user_metadata);
       if (!prefs.pushNotifications) return;
       const now = new Date();
@@ -132,7 +132,7 @@ export function usePushNotifications() {
         const last = reminder.last_triggered_at ? new Date(reminder.last_triggered_at).getTime() : 0;
         if (now.getTime() - last < 60_000) continue;
         await showNotification(`🐾 ${reminder.title}`, { body: `Time for ${reminder.pets?.name || 'your pet'}'s ${reminder.reminder_type}!`, tag: `reminder-${reminder.id}`, requireInteraction: true, data: { url: '/reminders' } });
-        await supabase.from('reminders').update({ last_triggered_at: now.toISOString() }).eq('id', reminder.id);
+        await firebaseService.from('reminders').update({ last_triggered_at: now.toISOString() }).eq('id', reminder.id);
       }
     },
     [permission, showNotification]
@@ -141,7 +141,7 @@ export function usePushNotifications() {
   const checkHealthRecords = useCallback(
     async (records: HealthRecord[]) => {
       if (permission !== 'granted') return;
-      const { data } = await supabase.auth.getUser();
+      const { data } = await firebaseService.auth.getUser();
       const prefs = getPreferences(data.user?.user_metadata);
       if (!prefs.pushNotifications || !prefs.healthUpdates) return;
 
@@ -174,7 +174,7 @@ export function usePushNotifications() {
   const notifyReminderDue = useCallback(
     async (reminder: Reminder) => {
       if (permission !== 'granted') return;
-      const { data } = await supabase.auth.getUser();
+      const { data } = await firebaseService.auth.getUser();
       const prefs = getPreferences(data.user?.user_metadata);
       if (!prefs.pushNotifications) return;
 
