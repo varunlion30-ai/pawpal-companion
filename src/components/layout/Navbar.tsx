@@ -28,7 +28,7 @@ import {
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
-import { supabase } from "@/integrations/supabase/client";
+import { firebaseService } from "@/integrations/firebase/client";
 import { LanguageSelector } from "@/components/LanguageSelector";
 
 const getNavItems = (t: (key: string) => string) => [
@@ -58,7 +58,7 @@ export function Navbar() {
   }, [user]);
 
   const checkAdminStatus = async () => {
-    const { data } = await supabase
+    const { data } = await firebaseService
       .from("user_roles")
       .select("role")
       .eq("user_id", user?.id ?? "")
