@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { firebaseService } from "@/integrations/firebase/client";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -43,7 +43,7 @@ export function SessionManagement() {
   const loadSessions = async () => {
     setLoading(true);
     try {
-      const { data: { session: currentSession } } = await supabase.auth.getSession();
+      const { data: { session: currentSession } } = await firebaseService.auth.getSession();
       
       if (!currentSession) {
         setSessions([]);
@@ -81,7 +81,7 @@ export function SessionManagement() {
     setLoading(true);
     try {
       // Sign out from all sessions
-      const { error } = await supabase.auth.signOut({ scope: "global" });
+      const { error } = await firebaseService.auth.signOut({ scope: "global" });
       if (error) throw error;
       
       toast.success("All sessions have been revoked. Please sign in again.");
