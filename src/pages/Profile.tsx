@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
+import { firebaseService } from "@/integrations/firebase/client";
 import { Navbar } from "@/components/layout/Navbar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -52,7 +52,7 @@ export default function Profile() {
 
   const checkMfaStatus = async () => {
     try {
-      const { data } = await supabase.auth.mfa.listFactors();
+      const { data } = await firebaseService.auth.mfa.listFactors();
       const hasVerifiedTotp = data?.totp?.some(f => f.status === "verified") || false;
       setMfaEnabled(hasVerifiedTotp);
     } catch (error) {
@@ -80,7 +80,7 @@ export default function Profile() {
 
   const fetchProfile = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await firebaseService
         .from("profiles")
         .select("full_name, location, avatar_url")
         .eq("user_id", user?.id ?? "")
@@ -115,7 +115,7 @@ export default function Profile() {
     setSaving(true);
     try {
       // Check if profile exists
-      const { data: existing } = await supabase
+      const { data: existing } = await firebaseService
         .from("profiles")
         .select("id")
         .eq("user_id", user.id)
@@ -123,7 +123,7 @@ export default function Profile() {
 
       if (existing) {
         // Update existing profile
-        const { error } = await supabase
+        const { error } = await firebaseService
           .from("profiles")
           .update({
             full_name: profileData.full_name,
@@ -135,7 +135,7 @@ export default function Profile() {
         if (error) throw error;
       } else {
         // Create new profile
-        const { error } = await supabase.from("profiles").insert({
+        const { error } = await firebaseService.from("profiles").insert({
           user_id: user.id,
           full_name: profileData.full_name,
           location: profileData.location,
@@ -146,7 +146,7 @@ export default function Profile() {
       }
 
       // Also update user metadata
-      await supabase.auth.updateUser({
+      await firebaseService.auth.updateUser({
         data: { full_name: profileData.full_name },
       });
 
@@ -162,7 +162,7 @@ export default function Profile() {
   const handleDeleteAccount = async () => {
     if (!window.confirm("Delete your PawPal account and all associated data? This cannot be undone.")) return;
     try {
-      const { error } = await supabase.functions.invoke("delete-account", { method: "POST" });
+      const { error } = await firebaseService.functions.invoke("delete-account", { method: "POST" });
       if (error) throw error;
       await signOut();
       toast.success("Your account has been deleted.");
