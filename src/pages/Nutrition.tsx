@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
+import { firebaseService } from "@/integrations/firebase/client";
 import { Navbar } from "@/components/layout/Navbar";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -114,7 +114,7 @@ export default function Nutrition() {
 
   const fetchData = async () => {
     try {
-      const { data: petsData } = await supabase
+      const { data: petsData } = await firebaseService
         .from("pets")
         .select("id, name")
         .order("name");
@@ -125,7 +125,7 @@ export default function Nutrition() {
         }
       }
 
-      const { data: nutritionData } = await supabase
+      const { data: nutritionData } = await firebaseService
         .from("nutrition_logs")
         .select("*, pets(name)")
         .order("log_date", { ascending: false })
@@ -133,7 +133,7 @@ export default function Nutrition() {
         .limit(50);
       if (nutritionData) setNutritionLogs(nutritionData as NutritionLog[]);
 
-      const { data: activityData } = await supabase
+      const { data: activityData } = await firebaseService
         .from("activity_logs")
         .select("*, pets(name)")
         .order("log_date", { ascending: false })
@@ -155,7 +155,7 @@ export default function Nutrition() {
 
     setSaving(true);
     try {
-      const { error } = await supabase.from("nutrition_logs").insert([{
+      const { error } = await firebaseService.from("nutrition_logs").insert([{
         pet_id: selectedPetId,
         log_type: logType,
         item_name: itemName.trim(),
@@ -187,7 +187,7 @@ export default function Nutrition() {
 
     setSaving(true);
     try {
-      const { error } = await supabase.from("activity_logs").insert([{
+      const { error } = await firebaseService.from("activity_logs").insert([{
         pet_id: selectedPetId,
         activity_type: activityType,
         toy_name: toyName.trim() || null,
@@ -212,7 +212,7 @@ export default function Nutrition() {
 
   const handleDeleteNutrition = async (id: string) => {
     try {
-      const { error } = await supabase.from("nutrition_logs").delete().eq("id", id);
+      const { error } = await firebaseService.from("nutrition_logs").delete().eq("id", id);
       if (error) throw error;
       toast.success("Log deleted");
       fetchData();
@@ -223,7 +223,7 @@ export default function Nutrition() {
 
   const handleDeleteActivity = async (id: string) => {
     try {
-      const { error } = await supabase.from("activity_logs").delete().eq("id", id);
+      const { error } = await firebaseService.from("activity_logs").delete().eq("id", id);
       if (error) throw error;
       toast.success("Log deleted");
       fetchData();
