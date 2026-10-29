@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
+import { firebaseService } from "@/integrations/firebase/client";
 import { Navbar } from "@/components/layout/Navbar";
 import { WeightTracker } from "@/components/WeightTracker";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -84,14 +84,14 @@ export default function Health() {
 
   const fetchData = async () => {
     try {
-      const { data: petsData } = await supabase
+      const { data: petsData } = await firebaseService
         .from("pets")
         .select("id, name, species")
         .order("name");
 
       if (petsData) setPets(petsData as Pet[]);
 
-      const { data: recordsData } = await supabase
+      const { data: recordsData } = await firebaseService
         .from("health_records")
         .select("*, pets(name)")
         .order("record_date", { ascending: false });
@@ -126,7 +126,7 @@ export default function Health() {
 
     setSaving(true);
     try {
-      const { error } = await supabase
+      const { error } = await firebaseService
         .from("health_records")
         .insert([{
           pet_id: petId,
@@ -157,7 +157,7 @@ export default function Health() {
     if (!confirm("Delete this health record?")) return;
 
     try {
-      const { error } = await supabase
+      const { error } = await firebaseService
         .from("health_records")
         .delete()
         .eq("id", record.id);
