@@ -5,10 +5,10 @@ import {
   type User as FirebaseUser, type UserCredential
 } from "firebase/auth";
 import {
-  addDoc, collection, deleteDoc, doc, getDoc, getDocs, getFirestore, limit as firestoreLimit,
-  orderBy, query, setDoc, updateDoc, where, type DocumentData, type QueryConstraint
+  addDoc, collection, deleteDoc, doc, getDocs, getFirestore, limit as firestoreLimit,
+  orderBy, query, setDoc, updateDoc, where, type QueryConstraint
 } from "firebase/firestore";
-import { getDownloadURL, getStorage, ref, uploadBytes, deleteObject } from "firebase/storage";
+import { getStorage, ref, uploadBytes, deleteObject } from "firebase/storage";
 import { getFunctions, httpsCallable } from "firebase/functions";
 
 const config = {
@@ -92,7 +92,7 @@ export const firebaseService = {
       try { const credential = await createUserWithEmailAndPassword(auth, email, password); if (options?.data?.full_name) await updateProfile(credential.user, { displayName: options.data.full_name }); return { data: { user: asUser(credential.user), session: await sessionFor(credential.user) }, error: null }; } catch (error) { return { data: null, ...errorResult(error) }; }
     },
     async signInWithPassword({ email, password }: any) { try { const c = await signInWithEmailAndPassword(auth, email, password); return { data: { user: asUser(c.user), session: await sessionFor(c.user) }, error: null }; } catch (error) { return { data: null, ...errorResult(error) }; } },
-    async signOut() { try { await signOut(auth); return { error: null }; } catch (error) { return errorResult(error); } },
+    async signOut(_options?: unknown) { try { await signOut(auth); return { error: null }; } catch (error) { return errorResult(error); } },
     async resetPasswordForEmail(email: string) { try { await sendPasswordResetEmail(auth, email); return { error: null }; } catch (error) { return errorResult(error); } },
     async updateUser(input: any) {
       try {
@@ -126,7 +126,7 @@ export const firebaseService = {
   },
   functions: {
     async invoke(name: string, options?: { body?: unknown; method?: string }) {
-      try { const callable = httpsCallable(functions, name); const result = await callable(options?.body ?? {}); return { data: result.data, error: null }; } catch (error) { return { data: null, error: error instanceof Error ? error : new Error(String(error)) }; }
+      try { const callableName = ({ "pet-assistant": "petAssistant", "get-mapbox-token": "getMapboxToken", "delete-account": "deleteAccount" } as Record<string, string>)[name] ?? name; const callable = httpsCallable(functions, callableName); const result = await callable(options?.body ?? {}); return { data: result.data, error: null }; } catch (error) { return { data: null, error: error instanceof Error ? error : new Error(String(error)) }; }
     },
   },
 };
