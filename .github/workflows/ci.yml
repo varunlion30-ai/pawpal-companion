@@ -15,19 +15,19 @@ jobs:
     name: Install, lint, and build
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 20
-
-      - name: Install dependencies
+          node-version: 22
+      - name: Install frontend dependencies
         run: npm install --no-audit --no-fund
-
       - name: Run ESLint
         run: npm run lint
-
       - name: Build production app
+        run: npm run build
+      - name: Install Cloud Functions dependencies
+        working-directory: functions
+        run: npm install --no-audit --no-fund
+      - name: Build Cloud Functions
+        working-directory: functions
         run: npm run build
