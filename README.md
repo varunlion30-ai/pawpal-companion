@@ -97,9 +97,9 @@ The deployment workflow compiles the Cloud Functions, deploys the functions, and
 ## Firebase and deployment notes
 
 - Private AI-provider keys and service-account credentials must never use a `VITE_` prefix or be bundled into the browser application.
-- Review Firestore and Storage Security Rules against the deployed schema before production.
+- Review Firestore and Storage Security Rules against the deployed schema before production. Admin routes require the trusted Firebase Auth custom claim `admin: true`; never grant this claim from client code.
 - Configure allowed redirect URLs and email settings in Firebase Auth before testing sign-up, email confirmation, password recovery, and sign-in in a deployed environment.
-- Configure the hosting provider to supply the frontend environment variables at build time. Deploy Edge Functions separately where required.
+- Configure the hosting provider to supply the frontend environment variables at build time. Deploy Firebase Cloud Functions through the included deployment workflow.
 
 The GitHub Actions workflow runs dependency installation, linting, and a production build on pushes and pull requests targeting `main`. Passing CI does not verify live Firebase authentication or third-party service connectivity.
 
@@ -107,7 +107,7 @@ The GitHub Actions workflow runs dependency installation, linting, and a product
 
 - Never commit `.env` files, service-role keys, private provider credentials, or other secrets.
 - If a real secret has been exposed, rotate it with the relevant provider; removing a file from the latest revision does not erase it from Git history.
-- Keep Firestore and Storage Security Rules enabled and verify ownership and authorization for every collection and object.
+- Keep Firestore and Storage Security Rules enabled and verify ownership and authorization for every collection and object. The `user_roles` collection is read-only to clients; assign administrator claims only with the Firebase Admin SDK.
 - Validate uploads and user input on the server as well as in the client.
 - Test account deletion, authentication recovery, and authorization paths against the deployed backend before production use.
 
