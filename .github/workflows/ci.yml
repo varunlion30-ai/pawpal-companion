@@ -33,3 +33,9 @@ jobs:
           VITE_FIREBASE_APP_ID: demo-app-id
           VITE_MAPBOX_PUBLIC_TOKEN: ${{ secrets.VITE_MAPBOX_PUBLIC_TOKEN }}
         run: npm run build
+
+      - name: Install and compile Firebase Cloud Functions
+        working-directory: functions
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
