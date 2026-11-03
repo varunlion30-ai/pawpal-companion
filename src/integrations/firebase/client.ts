@@ -8,7 +8,7 @@ import {
   addDoc, collection, deleteDoc, doc, getDocs, getFirestore, limit as firestoreLimit,
   orderBy, query, setDoc, updateDoc, where, type QueryConstraint
 } from "firebase/firestore";
-import { getStorage, ref, uploadBytes, deleteObject } from "firebase/storage";
+import { getStorage, ref, uploadBytes, deleteObject, getDownloadURL } from "firebase/storage";
 import { getFunctions, httpsCallable } from "firebase/functions";
 
 const config = {
@@ -44,6 +44,7 @@ class FirestoreQuery {
   eq(field: string, value: unknown) { this.filters.push(where(field, "==", value)); return this; }
   order(field: string, options?: { ascending?: boolean }) { this.filters.push(orderBy(field, options?.ascending === false ? "desc" : "asc")); return this; }
   limit(value: number) { this.filters.push(firestoreLimit(value)); return this; }
+  gte(field: string, value: unknown) { this.filters.push(where(field, ">=", value)); return this; }
   insert(data: any) { this.action = "insert"; this.payload = data; return this; }
   upsert(data: any) { this.action = "upsert"; this.payload = data; return this; }
   update(data: any) { this.action = "update"; this.payload = data; return this; }
@@ -79,6 +80,8 @@ class FirestoreQuery {
     } catch (error) { return { data: null, error: error instanceof Error ? error : new Error(String(error)), count: null }; }
   }
 }
+
+const uploadedDownloadUrls = new Map<string, string>();
 
 export const firebaseService = {
   auth: {
@@ -117,9 +120,9 @@ export const firebaseService = {
     from(bucket: string) {
       return {
         async upload(path: string, file: Blob, options?: { upsert?: boolean }) {
-          try { const objectRef = ref(storage, `${bucket}/${path}`); await uploadBytes(objectRef, file, options?.upsert ? { cacheControl: "3600" } : undefined); return { data: { path }, error: null }; } catch (error) { return { data: null, ...errorResult(error) }; }
+          try { const objectRef = ref(storage, `${bucket}/${path}`); await uploadBytes(objectRef, file, options?.upsert ? { cacheControl: "3600" } : undefined); const downloadUrl = await getDownloadURL(objectRef); uploadedDownloadUrls.set(`${bucket}/${path}`, downloadUrl); return { data: { path, fullPath: `${bucket}/${path}` }, error: null }; } catch (error) { return { data: null, ...errorResult(error) }; }
         },
-        getPublicUrl(path: string) { return { data: { publicUrl: `${config.storageBucket ? `https://firebasestorage.googleapis.com/v0/b/${config.storageBucket}/o/${encodeURIComponent(`${bucket}/${path}`)}?alt=media` : ""}` } }; },
+        getPublicUrl(path: string) { return { data: { publicUrl: uploadedDownloadUrls.get(`${bucket}/${path}`) ?? "" } }; },
         async remove(paths: string[]) { try { await Promise.all(paths.map(path => deleteObject(ref(storage, `${bucket}/${path}`)))); return { data: paths, error: null }; } catch (error) { return { data: null, ...errorResult(error) }; } },
       };
     },
