@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
+import { firebaseService } from "@/integrations/firebase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -76,7 +76,7 @@ export default function Auth() {
 
     try {
       if (mode === "forgot") {
-        const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        const { error } = await firebaseService.auth.resetPasswordForEmail(email, {
           redirectTo: `${window.location.origin}/auth?mode=reset`,
         });
         
@@ -85,10 +85,10 @@ export default function Auth() {
         toast.success("Password reset email sent! Check your inbox.");
         setMode("login");
       } else if (mode === "reset") {
-        const { error } = await supabase.auth.updateUser({ password });
+        const { error } = await firebaseService.auth.updateUser({ password });
         if (error) throw error;
         toast.success("Password updated. You can now sign in.");
-        await supabase.auth.signOut();
+        await firebaseService.auth.signOut();
         setPassword("");
         setMode("login");
       } else if (mode === "login") {
@@ -97,9 +97,9 @@ export default function Auth() {
           if (error.message.includes("Invalid login")) toast.error("Invalid email or password");
           else toast.error(error.message);
         } else {
-          const { data: assurance } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+          const { data: assurance } = await firebaseService.auth.mfa.getAuthenticatorAssuranceLevel();
           if (assurance?.nextLevel === "aal2" && assurance.currentLevel !== "aal2") {
-            const { data: factors, error: factorError } = await supabase.auth.mfa.listFactors();
+            const { data: factors, error: factorError } = await firebaseService.auth.mfa.listFactors();
             const factor = factors?.totp?.find(f => f.status === "verified");
             if (factorError || !factor) throw factorError || new Error("No verified authenticator factor found.");
             setMfaFactorId(factor.id);
@@ -118,7 +118,7 @@ export default function Auth() {
             toast.error(error.message);
           }
         } else {
-          const { data: sessionData } = await supabase.auth.getSession();
+          const { data: sessionData } = await firebaseService.auth.getSession();
           if (sessionData.session) {
             toast.success("Account created! Welcome to PawPal 🐾");
             navigate("/dashboard");
@@ -197,9 +197,9 @@ export default function Auth() {
               <Button type="button" variant="hero" className="w-full" disabled={loading || mfaCode.length !== 6} onClick={async () => {
                 setLoading(true);
                 try {
-                  const { data: challenge, error: challengeError } = await supabase.auth.mfa.challenge({ factorId: mfaFactorId });
+                  const { data: challenge, error: challengeError } = await firebaseService.auth.mfa.challenge({ factorId: mfaFactorId });
                   if (challengeError) throw challengeError;
-                  const { error: verifyError } = await supabase.auth.mfa.verify({ factorId: mfaFactorId, challengeId: challenge.id, code: mfaCode });
+                  const { error: verifyError } = await firebaseService.auth.mfa.verify({ factorId: mfaFactorId, challengeId: challenge.id, code: mfaCode });
                   if (verifyError) throw verifyError;
                   toast.success("Welcome back! 🐾");
                   navigate("/dashboard");

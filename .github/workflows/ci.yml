@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, "migration/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -15,19 +15,27 @@ jobs:
     name: Install, lint, and build
     runs-on: ubuntu-latest
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v4
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: 20
-
+          node-version: 22
       - name: Install dependencies
         run: npm install --no-audit --no-fund
-
       - name: Run ESLint
         run: npm run lint
-
       - name: Build production app
+        env:
+          VITE_FIREBASE_API_KEY: demo-api-key
+          VITE_FIREBASE_AUTH_DOMAIN: demo-pawpal.firebaseapp.com
+          VITE_FIREBASE_PROJECT_ID: demo-pawpal
+          VITE_FIREBASE_STORAGE_BUCKET: demo-pawpal.appspot.com
+          VITE_FIREBASE_MESSAGING_SENDER_ID: "000000000000"
+          VITE_FIREBASE_APP_ID: demo-app-id
+          VITE_MAPBOX_PUBLIC_TOKEN: ${{ secrets.VITE_MAPBOX_PUBLIC_TOKEN }}
         run: npm run build
+
+      - name: Install and compile Firebase Cloud Functions
+        working-directory: functions
+        run: |
+          npm install --no-audit --no-fund
+          npm run build

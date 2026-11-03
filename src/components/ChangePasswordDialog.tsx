@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { firebaseService } from "@/integrations/firebase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -59,14 +59,14 @@ export function ChangePasswordDialog() {
 
     setLoading(true);
     try {
-      const { data: sessionData } = await supabase.auth.getSession();
+      const { data: sessionData } = await firebaseService.auth.getSession();
       const email = sessionData.session?.user?.email;
       if (!email) throw new Error("Unable to verify your account.");
 
-      const { error: reauthError } = await supabase.auth.signInWithPassword({ email, password: currentPassword });
+      const { error: reauthError } = await firebaseService.auth.signInWithPassword({ email, password: currentPassword });
       if (reauthError) throw new Error("Current password is incorrect.");
 
-      const { error } = await supabase.auth.updateUser({
+      const { error } = await firebaseService.auth.updateUser({
         password: newPassword,
       });
 

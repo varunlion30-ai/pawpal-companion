@@ -1,0 +1,49 @@
+name: Deploy Firebase backend
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "functions/**"
+      - "firebase.json"
+      - "firestore.rules"
+      - "firestore.indexes.json"
+      - "storage.rules"
+      - ".github/workflows/firebase-deploy.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build and deploy Firebase services
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install Firebase CLI
+        run: npm install --global firebase-tools
+      - name: Install and compile Cloud Functions
+        working-directory: functions
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+      - name: Deploy Firebase backend
+        env:
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          LOVABLE_API_KEY: ${{ secrets.LOVABLE_API_KEY }}
+          MAPBOX_PUBLIC_TOKEN: ${{ secrets.MAPBOX_PUBLIC_TOKEN }}
+        run: |
+          test -n "$FIREBASE_PROJECT_ID" || (echo "::error::Missing FIREBASE_PROJECT_ID secret" && exit 1)
+          test -n "$LOVABLE_API_KEY" || (echo "::error::Missing LOVABLE_API_KEY secret" && exit 1)
+          test -n "$MAPBOX_PUBLIC_TOKEN" || (echo "::error::Missing MAPBOX_PUBLIC_TOKEN secret" && exit 1)
+          firebase functions:secrets:set LOVABLE_API_KEY --project "$FIREBASE_PROJECT_ID" --data-file <(printf %s "$LOVABLE_API_KEY")
+          firebase functions:secrets:set MAPBOX_PUBLIC_TOKEN --project "$FIREBASE_PROJECT_ID" --data-file <(printf %s "$MAPBOX_PUBLIC_TOKEN")
+          firebase deploy --project "$FIREBASE_PROJECT_ID" --only functions,firestore:rules,storage

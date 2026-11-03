@@ -1,0 +1,61 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // Set this custom claim only from a trusted Admin SDK environment.
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    function ownsResource() {
+      return signedIn() && (
+        resource.data.user_id == request.auth.uid ||
+        resource.data.uid == request.auth.uid
+      );
+    }
+
+    function createsForSelf() {
+      return signedIn() && (
+        request.resource.data.user_id == request.auth.uid ||
+        request.resource.data.uid == request.auth.uid
+      );
+    }
+
+    match /user_metadata/{uid} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+
+    // Role assignments must never be writable by ordinary clients.
+    match /user_roles/{id} {
+      allow read: if signedIn() && resource.data.user_id == request.auth.uid;
+      allow write: if false;
+    }
+
+    match /profiles/{id} {
+      allow read: if ownsResource() || isAdmin();
+      allow create: if createsForSelf() || isAdmin();
+      allow update, delete: if ownsResource() || isAdmin();
+    }
+
+    // Listings and service locations are visible to signed-in users.
+    match /adoption_pets/{id} {
+      allow read: if signedIn();
+      allow create: if createsForSelf();
+      allow update, delete: if ownsResource() || isAdmin();
+    }
+
+    match /vet_locations/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /{collection}/{id} {
+      // Prevent this catch-all from granting client writes to role assignments.
+      allow read, update, delete: if collection != "user_roles" && (ownsResource() || isAdmin());
+      allow create: if collection != "user_roles" && (createsForSelf() || isAdmin());
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { firebaseService } from "@/integrations/firebase/client";
 
 interface Message {
   role: "user" | "assistant";
@@ -23,7 +23,7 @@ export function useAIConversation(userId: string | undefined) {
     if (!userId) return;
     
     const loadConversations = async () => {
-      const { data, error } = await supabase
+      const { data, error } = await firebaseService
         .from("ai_conversations")
         .select("id, title, created_at")
         .eq("user_id", userId)
@@ -50,7 +50,7 @@ export function useAIConversation(userId: string | undefined) {
     }
 
     const loadMessages = async () => {
-      const { data, error } = await supabase
+      const { data, error } = await firebaseService
         .from("ai_messages")
         .select("role, content")
         .eq("conversation_id", currentConversationId)
@@ -69,7 +69,7 @@ export function useAIConversation(userId: string | undefined) {
 
     const title = firstMessage.slice(0, 50) + (firstMessage.length > 50 ? "..." : "");
     
-    const { data, error } = await supabase
+    const { data, error } = await firebaseService
       .from("ai_conversations")
       .insert({ user_id: userId, title })
       .select("id")
@@ -86,21 +86,21 @@ export function useAIConversation(userId: string | undefined) {
   };
 
   const saveMessage = async (conversationId: string, role: "user" | "assistant", content: string) => {
-    await supabase.from("ai_messages").insert({
+    await firebaseService.from("ai_messages").insert({
       conversation_id: conversationId,
       role,
       content,
     });
 
     // Update conversation timestamp
-    await supabase
+    await firebaseService
       .from("ai_conversations")
       .update({ updated_at: new Date().toISOString() })
       .eq("id", conversationId);
   };
 
   const deleteConversation = async (conversationId: string) => {
-    const { error } = await supabase
+    const { error } = await firebaseService
       .from("ai_conversations")
       .delete()
       .eq("id", conversationId);
@@ -116,7 +116,7 @@ export function useAIConversation(userId: string | undefined) {
 
   const deleteAllConversations = async () => {
     if (!userId) return;
-    const { error } = await supabase
+    const { error } = await firebaseService
       .from("ai_conversations")
       .delete()
       .eq("user_id", userId);
@@ -130,7 +130,7 @@ export function useAIConversation(userId: string | undefined) {
 
   const clearConversation = async (conversationId: string) => {
     // Delete all messages from the conversation but keep the conversation
-    const { error } = await supabase
+    const { error } = await firebaseService
       .from("ai_messages")
       .delete()
       .eq("conversation_id", conversationId);

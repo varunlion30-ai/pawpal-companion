@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import mapboxgl from "mapbox-gl";
 import "mapbox-gl/dist/mapbox-gl.css";
-import { supabase } from "@/integrations/supabase/client";
+import { firebaseService } from "@/integrations/firebase/client";
 import { MapPin, Loader2 } from "lucide-react";
 
 interface VetLocation { id:string; name:string; address:string|null; phone:string|null; latitude:number|null; longitude:number|null; is_emergency:boolean; rating:number|null; }
@@ -19,7 +19,7 @@ function popupElement(vet: VetLocation): HTMLElement {
 export function MapboxMap({ vetLocations=[], className="" }: MapboxMapProps) {
   const mapContainer=useRef<HTMLDivElement>(null); const map=useRef<mapboxgl.Map|null>(null);
   const [loading,setLoading]=useState(true); const [error,setError]=useState<string|null>(null); const [userLocation,setUserLocation]=useState<[number,number]|null>(null);
-  useEffect(()=>{ const init=async()=>{ if(!mapContainer.current)return; try{ const {data,error:fetchError}=await supabase.functions.invoke("get-mapbox-token"); if(fetchError||!data?.token){setError("Could not load map. Please check your Mapbox configuration.");setLoading(false);return;} mapboxgl.accessToken=data.token; if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>setUserLocation([p.coords.longitude,p.coords.latitude]),()=>setError("Location permission was denied. Choose a location in your browser to view the map."));} else setError("Geolocation is not available in this browser."); }catch(e){console.error(e);setError("Failed to initialize map");setLoading(false);}}; init(); },[]);
+  useEffect(()=>{ const init=async()=>{ if(!mapContainer.current)return; try{ const {data,error:fetchError}=await firebaseService.functions.invoke("get-mapbox-token"); if(fetchError||!data?.token){setError("Could not load map. Please check your Mapbox configuration.");setLoading(false);return;} mapboxgl.accessToken=data.token; if(navigator.geolocation){navigator.geolocation.getCurrentPosition(p=>setUserLocation([p.coords.longitude,p.coords.latitude]),()=>setError("Location permission was denied. Choose a location in your browser to view the map."));} else setError("Geolocation is not available in this browser."); }catch(e){console.error(e);setError("Failed to initialize map");setLoading(false);}}; init(); },[]);
   useEffect(()=>{ if(!mapContainer.current||!userLocation||map.current)return; try{ map.current=new mapboxgl.Map({container:mapContainer.current,style:"mapbox://styles/mapbox/light-v11",center:userLocation,zoom:12}); map.current.addControl(new mapboxgl.NavigationControl(),"top-right"); map.current.addControl(new mapboxgl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:true,showUserHeading:true}),"top-right");
     new mapboxgl.Marker({color:"#3b82f6"}).setLngLat(userLocation).setPopup(new mapboxgl.Popup().setText("Your Location")).addTo(map.current);
     vetLocations.forEach(vet=>{if(vet.latitude!=null&&vet.longitude!=null)new mapboxgl.Marker({color:vet.is_emergency?"#ef4444":"#22c55e"}).setLngLat([vet.longitude,vet.latitude]).setPopup(new mapboxgl.Popup().setDOMContent(popupElement(vet))).addTo(map.current!);});

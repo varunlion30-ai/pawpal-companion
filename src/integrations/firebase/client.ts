@@ -1,0 +1,135 @@
+import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
+import {
+  createUserWithEmailAndPassword, getAuth, onAuthStateChanged, sendPasswordResetEmail,
+  signInWithEmailAndPassword, signOut, updateEmail, updatePassword, updateProfile,
+  type User as FirebaseUser
+} from "firebase/auth";
+import {
+  addDoc, collection, deleteDoc, doc, getDocs, getFirestore, limit as firestoreLimit,
+  orderBy, query, setDoc, updateDoc, where, type QueryConstraint
+} from "firebase/firestore";
+import { getStorage, ref, uploadBytes, deleteObject, getDownloadURL } from "firebase/storage";
+import { getFunctions, httpsCallable } from "firebase/functions";
+
+const config = {
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+};
+const app: FirebaseApp = getApps()[0] ?? initializeApp(config);
+export const firebaseApp = app;
+export const auth = getAuth(app);
+export const db = getFirestore(app);
+export const storage = getStorage(app);
+export const functions = getFunctions(app, import.meta.env.VITE_FIREBASE_FUNCTIONS_REGION || "us-central1");
+
+type AppUser = FirebaseUser & { user_metadata?: Record<string, unknown> };
+type AppSession = { access_token: string; user: AppUser } | null;
+const asUser = (user: FirebaseUser | null): AppUser | null => user ? Object.assign(user, { user_metadata: { full_name: user.displayName ?? "", avatar_url: user.photoURL ?? "" } }) : null;
+const sessionFor = async (user: FirebaseUser | null): Promise<AppSession> => user ? ({ access_token: await user.getIdToken(), user: asUser(user)! }) : null;
+const errorResult = (error: unknown) => ({ error: error instanceof Error ? error : new Error(String(error)) });
+
+class FirestoreQuery {
+  private filters: QueryConstraint[] = [];
+  private action: "select" | "insert" | "upsert" | "update" | "delete" = "select";
+  private payload: any;
+  private singleResult = false;
+  private maybeSingleResult = false;
+  private countOnly = false;
+  constructor(private table: string) {}
+  select(_columns = "*", options?: { count?: string; head?: boolean }) { this.countOnly = options?.count === "exact"; return this; }
+  eq(field: string, value: unknown) { this.filters.push(where(field, "==", value)); return this; }
+  order(field: string, options?: { ascending?: boolean }) { this.filters.push(orderBy(field, options?.ascending === false ? "desc" : "asc")); return this; }
+  limit(value: number) { this.filters.push(firestoreLimit(value)); return this; }
+  gte(field: string, value: unknown) { this.filters.push(where(field, ">=", value)); return this; }
+  insert(data: any) { this.action = "insert"; this.payload = data; return this; }
+  upsert(data: any) { this.action = "upsert"; this.payload = data; return this; }
+  update(data: any) { this.action = "update"; this.payload = data; return this; }
+  delete() { this.action = "delete"; return this; }
+  single() { this.singleResult = true; return this; }
+  maybeSingle() { this.maybeSingleResult = true; return this; }
+  then(resolve: (value: any) => any, reject?: (reason: any) => any) { return this.execute().then(resolve, reject); }
+  private async execute(): Promise<any> {
+    try {
+      const col = collection(db, this.table);
+      if (this.action === "insert" || this.action === "upsert") {
+        const values = Array.isArray(this.payload) ? this.payload : [this.payload];
+        const inserted: any[] = [];
+        for (const value of values) {
+          const refDoc = await addDoc(col, { ...value, created_at: value.created_at ?? new Date().toISOString() });
+          inserted.push({ id: refDoc.id, ...value });
+        }
+        const data = Array.isArray(this.payload) ? inserted : inserted[0];
+        return { data: this.singleResult && Array.isArray(data) ? data[0] ?? null : data, error: null, count: Array.isArray(data) ? data.length : 1 };
+      }
+      const snap = await getDocs(query(col, ...this.filters));
+      if (this.action === "delete" || this.action === "update") {
+        for (const row of snap.docs) {
+          if (this.action === "delete") await deleteDoc(row.ref);
+          else await updateDoc(row.ref, this.payload);
+        }
+        return { data: null, error: null, count: snap.size };
+      }
+      const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      if (this.countOnly) return { data: null, count: snap.size, error: null };
+      const data = this.singleResult ? rows[0] ?? null : this.maybeSingleResult ? rows[0] ?? null : rows;
+      return { data, error: null, count: rows.length };
+    } catch (error) { return { data: null, error: error instanceof Error ? error : new Error(String(error)), count: null }; }
+  }
+}
+
+const uploadedDownloadUrls = new Map<string, string>();
+
+export const firebaseService = {
+  auth: {
+    onAuthStateChange(callback: (_event: string, session: any) => void) {
+      const unsubscribe = onAuthStateChanged(auth, async user => callback("SIGNED_IN", await sessionFor(user)));
+      return { data: { subscription: { unsubscribe } } };
+    },
+    async getSession() { try { return { data: { session: await sessionFor(auth.currentUser) }, error: null }; } catch (error) { return { data: { session: null }, ...errorResult(error) }; } },
+    async getUser() { return { data: { user: asUser(auth.currentUser) }, error: null }; },
+    async signUp({ email, password, options }: any) {
+      try { const credential = await createUserWithEmailAndPassword(auth, email, password); if (options?.data?.full_name) await updateProfile(credential.user, { displayName: options.data.full_name }); return { data: { user: asUser(credential.user), session: await sessionFor(credential.user) }, error: null }; } catch (error) { return { data: null, ...errorResult(error) }; }
+    },
+    async signInWithPassword({ email, password }: any) { try { const c = await signInWithEmailAndPassword(auth, email, password); return { data: { user: asUser(c.user), session: await sessionFor(c.user) }, error: null }; } catch (error) { return { data: null, ...errorResult(error) }; } },
+    async signOut(_options?: unknown) { try { await signOut(auth); return { error: null }; } catch (error) { return errorResult(error); } },
+    async resetPasswordForEmail(email: string, _options?: { redirectTo?: string }) { try { await sendPasswordResetEmail(auth, email); return { error: null }; } catch (error) { return errorResult(error); } },
+    async updateUser(input: any) {
+      try {
+        const user = auth.currentUser;
+        if (!user) throw new Error("You must be signed in.");
+        if (input.password) await updatePassword(user, input.password);
+        if (input.email) await updateEmail(user, input.email);
+        if (input.data?.full_name) await updateProfile(user, { displayName: input.data.full_name });
+        if (input.data) await setDoc(doc(db, "user_metadata", user.uid), input.data, { merge: true });
+        return { data: { user: asUser(user) }, error: null };
+      } catch (error) { return { data: null, ...errorResult(error) }; }
+    },
+    mfa: {
+      async enroll() { return { data: null, error: new Error("MFA enrollment must be configured using Firebase Authentication's TOTP MFA flow.") }; },
+      async challenge() { return { data: null, error: new Error("Use Firebase TOTP MFA challenge flow.") }; },
+      async verify() { return { data: null, error: new Error("Use Firebase TOTP MFA verification flow.") }; },
+      async listFactors() { return { data: { totp: [] }, error: null }; },
+    },
+  },
+  from(table: string) { return new FirestoreQuery(table); },
+  storage: {
+    from(bucket: string) {
+      return {
+        async upload(path: string, file: Blob, options?: { upsert?: boolean }) {
+          try { const objectRef = ref(storage, `${bucket}/${path}`); await uploadBytes(objectRef, file, options?.upsert ? { cacheControl: "3600" } : undefined); const downloadUrl = await getDownloadURL(objectRef); uploadedDownloadUrls.set(`${bucket}/${path}`, downloadUrl); return { data: { path, fullPath: `${bucket}/${path}` }, error: null }; } catch (error) { return { data: null, ...errorResult(error) }; }
+        },
+        getPublicUrl(path: string) { return { data: { publicUrl: uploadedDownloadUrls.get(`${bucket}/${path}`) ?? "" } }; },
+        async remove(paths: string[]) { try { await Promise.all(paths.map(path => deleteObject(ref(storage, `${bucket}/${path}`)))); return { data: paths, error: null }; } catch (error) { return { data: null, ...errorResult(error) }; } },
+      };
+    },
+  },
+  functions: {
+    async invoke(name: string, options?: { body?: unknown; method?: string }) {
+      try { const callableName = ({ "pet-assistant": "petAssistant", "get-mapbox-token": "getMapboxToken", "delete-account": "deleteAccount" } as Record<string, string>)[name] ?? name; const callable = httpsCallable(functions, callableName); const result = await callable(options?.body ?? {}); return { data: result.data, error: null }; } catch (error) { return { data: null, error: error instanceof Error ? error : new Error(String(error)) }; }
+    },
+  },
+};

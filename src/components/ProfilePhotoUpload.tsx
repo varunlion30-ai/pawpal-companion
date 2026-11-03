@@ -1,5 +1,5 @@
 import { useState, useRef } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { firebaseService } from "@/integrations/firebase/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -58,13 +58,13 @@ export function ProfilePhotoUpload({
       const fileName = `${userId}-${Date.now()}.${fileExt}`;
       const filePath = `avatars/${fileName}`;
 
-      const { error: uploadError } = await supabase.storage
+      const { error: uploadError } = await firebaseService.storage
         .from("pet-photos")
         .upload(filePath, file, { upsert: true });
 
       if (uploadError) throw uploadError;
 
-      const { data: urlData } = supabase.storage
+      const { data: urlData } = firebaseService.storage
         .from("pet-photos")
         .getPublicUrl(filePath);
 
@@ -87,7 +87,7 @@ export function ProfilePhotoUpload({
       const urlParts = currentUrl.split("/pet-photos/");
       if (urlParts.length > 1) {
         const filePath = urlParts[1];
-        await supabase.storage.from("pet-photos").remove([filePath]);
+        await firebaseService.storage.from("pet-photos").remove([filePath]);
       }
       
       onDelete?.();

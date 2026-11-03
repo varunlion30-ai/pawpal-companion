@@ -23,7 +23,7 @@ import {
   Settings as SettingsIcon,
 } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { firebaseService } from "@/integrations/firebase/client";
 
 interface NotificationPreferences {
   emailNotifications: boolean;
@@ -65,7 +65,7 @@ export default function Settings() {
     if (!user) return;
     const updated = { ...preferences, [key]: value };
     setPreferences(updated);
-    const { error } = await supabase.auth.updateUser({
+    const { error } = await firebaseService.auth.updateUser({
       data: { notification_preferences: updated },
     });
     if (error) {

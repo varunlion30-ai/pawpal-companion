@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { firebaseService } from "@/integrations/firebase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -158,7 +158,7 @@ export function WeightTracker({ pets }: WeightTrackerProps) {
   const fetchWeightLogs = async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase
+      const { data, error } = await firebaseService
         .from("weight_logs")
         .select("*")
         .eq("pet_id", selectedPet)
@@ -190,7 +190,7 @@ export function WeightTracker({ pets }: WeightTrackerProps) {
     const bmi = heightCm ? calculateBMI(weightKg, heightCm) : null;
 
     try {
-      const { error } = await supabase.from("weight_logs").insert({
+      const { error } = await firebaseService.from("weight_logs").insert({
         pet_id: selectedPet,
         weight_kg: weightKg,
         height_cm: heightCm,
@@ -218,7 +218,7 @@ export function WeightTracker({ pets }: WeightTrackerProps) {
     if (!confirm(t("weightTracker.deleteConfirm"))) return;
     
     try {
-      const { error } = await supabase.from("weight_logs").delete().eq("id", id);
+      const { error } = await firebaseService.from("weight_logs").delete().eq("id", id);
       if (error) throw error;
       toast.success(t("weightTracker.entryDeleted"));
       fetchWeightLogs();

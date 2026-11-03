@@ -1,7 +1,7 @@
 import { useEffect, useState, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
+import { firebaseService } from "@/integrations/firebase/client";
 import { Navbar } from "@/components/layout/Navbar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -49,9 +49,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Database } from "@/integrations/supabase/types";
 
-type ReminderType = Database["public"]["Enums"]["reminder_type"];
+type ReminderType = "feeding" | "medication" | "vet_visit" | "grooming" | "exercise" | "other";
 
 interface Pet {
   id: string;
@@ -143,8 +142,8 @@ export default function Reminders() {
   const fetchData = async () => {
     try {
       const [petsRes, remindersRes] = await Promise.all([
-        supabase.from("pets").select("id, name").order("name"),
-        supabase.from("reminders").select("*, pets(name)").order("reminder_time"),
+        firebaseService.from("pets").select("id, name").order("name"),
+        firebaseService.from("reminders").select("*, pets(name)").order("reminder_time"),
       ]);
       if (petsRes.data) setPets(petsRes.data);
       if (remindersRes.data) setReminders(remindersRes.data as Reminder[]);
@@ -190,7 +189,7 @@ export default function Reminders() {
 
     try {
       if (editingReminder) {
-        const { error } = await supabase
+        const { error } = await firebaseService
           .from("reminders")
           .update({
             title: formData.title,
@@ -206,7 +205,7 @@ export default function Reminders() {
         if (error) throw error;
         toast({ title: `${t('reminders.editReminder')} 🐾` });
       } else {
-        const { error } = await supabase.from("reminders").insert({
+        const { error } = await firebaseService.from("reminders").insert({
           title: formData.title,
           description: formData.description || null,
           reminder_type: formData.reminder_type,
@@ -232,7 +231,7 @@ export default function Reminders() {
 
   const toggleActive = async (reminder: Reminder) => {
     try {
-      const { error } = await supabase
+      const { error } = await firebaseService
         .from("reminders")
         .update({ is_active: !reminder.is_active })
         .eq("id", reminder.id);
@@ -245,7 +244,7 @@ export default function Reminders() {
 
   const deleteReminder = async (id: string) => {
     try {
-      const { error } = await supabase.from("reminders").delete().eq("id", id);
+      const { error } = await firebaseService.from("reminders").delete().eq("id", id);
       if (error) throw error;
       toast({ title: t('common.delete') });
       fetchData();

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { firebaseService } from "@/integrations/firebase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,7 +44,7 @@ export function ChangeEmailDialog({ currentEmail }: { currentEmail: string }) {
 
     setLoading(true);
     try {
-      const { error } = await supabase.auth.updateUser({
+      const { error } = await firebaseService.auth.updateUser({
         email: newEmail,
       });
 

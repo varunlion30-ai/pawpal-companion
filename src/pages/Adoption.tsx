@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
-import { supabase } from "@/integrations/supabase/client";
+import { firebaseService } from "@/integrations/firebase/client";
 import { Navbar } from "@/components/layout/Navbar";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -32,10 +32,9 @@ import {
   Filter,
   X,
 } from "lucide-react";
-import { Database } from "@/integrations/supabase/types";
 
-type PetSpecies = Database["public"]["Enums"]["pet_species"];
-type PetGender = Database["public"]["Enums"]["pet_gender"];
+type PetSpecies = "dog" | "cat" | "bird" | "rabbit" | "other";
+type PetGender = "male" | "female" | "unknown";
 
 interface AdoptionPet {
   id: string;
@@ -91,7 +90,7 @@ export default function Adoption() {
 
   const fetchPets = async () => {
     try {
-      const { data, error } = await supabase
+      const { data, error } = await firebaseService
         .from("adoption_pets")
         .select("*")
         .eq("is_available", true)
