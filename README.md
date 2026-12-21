@@ -117,7 +117,7 @@ PawPal Companion is proprietary software. Do not copy, modify, redistribute, or 
 
 ## License
 
-All rights are reserved by the copyright holder. No license to use, copy, modify, or redistribute this software is granted by default, except where applicable law expressly permits such use. See [LICENSE](LICENSE) for details and permission requests.
+The original proprietary portions are all rights reserved. See [LICENSE](LICENSE) for restrictions, third-party rights, statutory exceptions, and permission requests. Third-party components remain under their own licenses. Previously granted open-source rights for earlier versions are not revoked by this notice. This is not an open-source license.
 
 ## Contact
 
