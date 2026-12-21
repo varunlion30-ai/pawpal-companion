@@ -491,10 +491,10 @@ export default function Pets() {
                               
                               if (uploadError) throw uploadError;
                               
-                              const { data: { publicUrl } } = firebaseService.storage
+                              const { data: { publicUrl }, error: urlError } = await firebaseService.storage
                                 .from('pet-photos')
                                 .getPublicUrl(fileName);
-                              
+                              if (urlError || !publicUrl) throw urlError || new Error("Could not retrieve uploaded photo URL.");
                               setPhotoUrl(publicUrl);
                               toast.success(t('common.success'));
                             } catch (error: any) {
