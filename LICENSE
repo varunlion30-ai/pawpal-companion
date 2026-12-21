@@ -1,17 +1,56 @@
-Copyright (c) 2026 varunlion30-ai. All rights reserved.
+PawPal Companion — Proprietary Software License
+Copyright (c) 2026 varunlion30-ai and the respective copyright holders.
+All rights reserved.
 
-PawPal Companion and its source code, documentation, designs, and related
-materials are proprietary.
+1. Scope and ownership
+This notice applies to the original proprietary portions of PawPal Companion
+and accompanying documentation (the "Software") owned by the respective
+rights holders. Copyright and other intellectual property rights remain with
+their respective owners. No ownership is transferred by access to this
+repository or receipt of a copy.
 
-No permission is granted to use, copy, modify, merge, publish, distribute,
-sublicense, sell, or create derivative works from this software, in whole or
-in part, without prior written permission from the copyright holder, except
-where applicable law expressly permits such use.
+2. No implied license
+Except as expressly authorized in writing by the relevant rights holder,
+no permission is granted to reproduce, modify, adapt, translate, distribute,
+publicly communicate, sublicense, sell, rent, host as a service, or create
+derivative works of the proprietary Software. No commercial or trademark
+rights are granted. Access to a public repository does not itself grant
+permission beyond rights provided by applicable law and platform terms.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, TO THE MAXIMUM EXTENT PERMITTED BY APPLICABLE LAW. IN NO EVENT SHALL
-THE COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY
-ARISING FROM, OUT OF, OR IN CONNECTION WITH THE SOFTWARE OR ITS USE.
+3. Third-party materials
+Third-party software, assets, and services remain subject to their own
+licenses and terms. Nothing in this notice limits rights granted under
+those licenses. Previously granted licenses, including any applicable
+open-source licenses for earlier versions or components, remain unaffected.
 
-For permission requests, contact the repository owner through:
+4. Statutory rights
+Nothing in this notice excludes rights or exceptions that cannot lawfully
+be excluded, including applicable statutory exceptions for computer programs.
+Any restrictions apply only to the extent permitted by applicable law.
+
+5. Warranty disclaimer
+To the maximum extent permitted by applicable law, the proprietary Software
+is provided "AS IS" and "AS AVAILABLE", without warranties of any kind,
+express or implied, including merchantability, fitness for a particular
+purpose, accuracy, non-infringement, or uninterrupted operation. No warranty
+is made that the Software is suitable for veterinary or emergency use.
+
+6. Limitation of liability
+To the maximum extent permitted by applicable law, the rights holders shall
+not be liable for indirect, incidental, special, consequential, or punitive
+damages arising from the Software or its use. Nothing excludes liability
+that cannot legally be excluded or limited.
+
+7. International application
+This notice is intended to operate subject to applicable national laws and
+international copyright obligations. No provision overrides mandatory law.
+If a provision is unenforceable, the remaining provisions continue to
+apply to the extent permitted by law. No exclusive forum or governing law
+is imposed by this notice.
+
+8. Permission requests
+For written permission, contact the repository owner:
 https://github.com/varunlion30-ai
+
+Separate written agreements may grant additional rights. This notice does
+not itself grant rights in third-party names, marks, or materials.
