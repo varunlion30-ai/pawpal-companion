@@ -54,7 +54,6 @@ export function useAIConversation(userId: string | undefined) {
         .from("ai_messages")
         .select("role, content")
         .eq("conversation_id", currentConversationId)
-        .eq("user_id", userId)
         .order("created_at", { ascending: true });
 
       if (!error && data) {
@@ -139,8 +138,7 @@ export function useAIConversation(userId: string | undefined) {
     const { error } = await firebaseService
       .from("ai_messages")
       .delete()
-      .eq("conversation_id", conversationId)
-      .eq("user_id", userId);
+      .eq("conversation_id", conversationId);
 
     if (!error) {
       setMessages([]);
