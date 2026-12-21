@@ -92,7 +92,7 @@ export const deleteAccount = onCall({ timeoutSeconds: 120 }, async (request) => 
   }
   const collections = [
     "profiles", "pets", "reminders", "health_records", "weight_logs", "nutrition_logs",
-    "activity_logs", "adoption_pets", "emergency_contacts", "ai_messages",
+    "activity_logs", "mood_logs", "adoption_pets", "emergency_contacts", "user_roles", "ai_messages",
     "ai_conversations", "login_activity", "notification_preferences"
   ];
   for (const collectionName of collections) {
