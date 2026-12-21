@@ -1,61 +1,60 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function signedIn() {
-      return request.auth != null;
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+    function owned(data) {
+      return signedIn() && (data.get('user_id', '') == request.auth.uid ||
+        data.get('uid', '') == request.auth.uid);
     }
-
-    // Set this custom claim only from a trusted Admin SDK environment.
-    function isAdmin() {
-      return signedIn() && request.auth.token.admin == true;
+    function validOwner(data) {
+      return owned(data) &&
+        (!('user_id' in data) || data.user_id == request.auth.uid) &&
+        (!('uid' in data) || data.uid == request.auth.uid);
     }
-
-    function ownsResource() {
-      return signedIn() && (
-        resource.data.user_id == request.auth.uid ||
-        resource.data.uid == request.auth.uid
-      );
+    function ownerUnchanged() {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['user_id', 'uid']);
     }
-
-    function createsForSelf() {
-      return signedIn() && (
-        request.resource.data.user_id == request.auth.uid ||
-        request.resource.data.uid == request.auth.uid
-      );
-    }
-
     match /user_metadata/{uid} {
       allow read, write: if signedIn() && request.auth.uid == uid;
     }
-
-    // Role assignments must never be writable by ordinary clients.
     match /user_roles/{id} {
-      allow read: if signedIn() && resource.data.user_id == request.auth.uid;
+      allow read: if owned(resource.data);
       allow write: if false;
     }
-
     match /profiles/{id} {
-      allow read: if ownsResource() || isAdmin();
-      allow create: if createsForSelf() || isAdmin();
-      allow update, delete: if ownsResource() || isAdmin();
+      allow read: if owned(resource.data) || isAdmin();
+      allow create: if validOwner(request.resource.data) || isAdmin();
+      allow update: if isAdmin() || (owned(resource.data) && ownerUnchanged());
+      allow delete: if owned(resource.data) || isAdmin();
     }
-
-    // Listings and service locations are visible to signed-in users.
     match /adoption_pets/{id} {
       allow read: if signedIn();
-      allow create: if createsForSelf();
-      allow update, delete: if ownsResource() || isAdmin();
+      allow create: if validOwner(request.resource.data);
+      allow update: if isAdmin() || (owned(resource.data) && ownerUnchanged());
+      allow delete: if owned(resource.data) || isAdmin();
     }
-
     match /vet_locations/{id} {
       allow read: if signedIn();
       allow write: if isAdmin();
     }
-
+    // Legacy messages may lack user_id; authorize through their parent conversation.
+    match /ai_messages/{id} {
+      function parentOwned(data) {
+        return data.get('conversation_id', '') is string &&
+          owned(get(/databases/$(database)/documents/ai_conversations/$(data.conversation_id)).data);
+      }
+      allow read, delete: if parentOwned(resource.data);
+      allow create: if validOwner(request.resource.data) && parentOwned(request.resource.data);
+      allow update: if parentOwned(resource.data) && ownerUnchanged() &&
+        request.resource.data.conversation_id == resource.data.conversation_id;
+    }
+    match /assistant_limits/{id} { allow read, write: if false; }
     match /{collection}/{id} {
-      // Prevent this catch-all from granting client writes to role assignments.
-      allow read, update, delete: if collection != "user_roles" && (ownsResource() || isAdmin());
-      allow create: if collection != "user_roles" && (createsForSelf() || isAdmin());
+      allow read: if !(collection in ['user_roles','user_metadata','profiles','adoption_pets','vet_locations','assistant_limits','ai_messages']) && (owned(resource.data) || isAdmin());
+      allow create: if !(collection in ['user_roles','user_metadata','profiles','adoption_pets','vet_locations','assistant_limits','ai_messages']) && (validOwner(request.resource.data) || isAdmin());
+      allow update: if !(collection in ['user_roles','user_metadata','profiles','adoption_pets','vet_locations','assistant_limits','ai_messages']) && (isAdmin() || (owned(resource.data) && ownerUnchanged()));
+      allow delete: if !(collection in ['user_roles','user_metadata','profiles','adoption_pets','vet_locations','assistant_limits','ai_messages']) && (owned(resource.data) || isAdmin());
     }
   }
 }

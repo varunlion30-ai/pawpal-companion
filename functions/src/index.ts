@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
-import { getFirestore, FieldPath } from "firebase-admin/firestore";
+import { getFirestore } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
 import { defineSecret } from "firebase-functions/params";
 import { HttpsError, onCall } from "firebase-functions/v2/https";
@@ -26,6 +26,16 @@ export const getMapboxToken = onCall({ secrets: [mapboxToken], enforceAppCheck: 
 
 export const petAssistant = onCall({ secrets: [lovableApiKey], timeoutSeconds: 120, memory: "256MiB" }, async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "Authentication required.");
+  // Limit paid upstream calls per authenticated user, across function instances.
+  const limitRef = db.collection("assistant_limits").doc(request.auth.uid);
+  await db.runTransaction(async (tx) => {
+    const snap = await tx.get(limitRef);
+    const now = Date.now();
+    const start = snap.data()?.windowStart ?? 0;
+    const count = now - start < 60000 ? (snap.data()?.count ?? 0) : 0;
+    if (count >= 10) throw new HttpsError("resource-exhausted", "Please wait a minute before trying again.");
+    tx.set(limitRef, { windowStart: count === 0 ? now : start, count: count + 1 });
+  });
   const messages = Array.isArray(request.data?.messages) ? request.data.messages : [];
   if (messages.length < 1 || messages.length > 30) throw new HttpsError("invalid-argument", "Invalid message count.");
   const safeMessages = messages.map((m: any) => ({
@@ -55,26 +65,45 @@ export const petAssistant = onCall({ secrets: [lovableApiKey], timeoutSeconds: 1
   return { text };
 });
 
+// Delete in bounded batches; failures propagate so the caller can retry.
+async function deleteQuery(query: FirebaseFirestore.Query) {
+  while (true) {
+    const snapshot = await query.limit(400).get();
+    if (snapshot.empty) return;
+    const batch = db.batch();
+    snapshot.docs.forEach((item) => batch.delete(item.ref));
+    await batch.commit();
+  }
+}
+
 export const deleteAccount = onCall({ timeoutSeconds: 120 }, async (request) => {
   const uid = request.auth?.uid;
   if (!uid) throw new HttpsError("unauthenticated", "Authentication required.");
+  const authTime = request.auth?.token.auth_time;
+  if (typeof authTime !== "number" || Date.now() / 1000 - authTime > 300) {
+    throw new HttpsError("failed-precondition", "Sign in again before deleting your account.");
+  }
+  // Older messages have no owner field. Delete them by their owned conversation.
+  for (const field of ["user_id", "uid"]) {
+    const conversations = await db.collection("ai_conversations").where(field, "==", uid).get();
+    for (const conversation of conversations.docs) {
+      await deleteQuery(db.collection("ai_messages").where("conversation_id", "==", conversation.id));
+    }
+  }
   const collections = [
     "profiles", "pets", "reminders", "health_records", "weight_logs", "nutrition_logs",
     "activity_logs", "adoption_pets", "emergency_contacts", "ai_messages",
-    "ai_conversations", "login_activity", "notification_preferences", "user_metadata",
+    "ai_conversations", "login_activity", "notification_preferences"
   ];
   for (const collectionName of collections) {
-    const field = collectionName === "user_metadata" ? FieldPath.documentId() : "user_id";
-    const value = collectionName === "user_metadata" ? uid : uid;
-    const snapshot = await db.collection(collectionName).where(field as any, "==", value).get().catch(() => null);
-    if (snapshot) {
-      const batch = db.batch();
-      snapshot.docs.forEach((item) => batch.delete(item.ref));
-      await batch.commit();
+    for (const field of ["user_id", "uid"]) {
+      await deleteQuery(db.collection(collectionName).where(field, "==", uid));
     }
   }
+  await db.collection("user_metadata").doc(uid).delete();
+  await db.collection("assistant_limits").doc(uid).delete();
   const bucket = getStorage().bucket();
-  await bucket.deleteFiles({ prefix: `pet-photos/${uid}/`, force: true }).catch(() => undefined);
+  await bucket.deleteFiles({ prefix: `pet-photos/${uid}/`, force: true });
   await getAuth().deleteUser(uid);
   return { success: true };
 });

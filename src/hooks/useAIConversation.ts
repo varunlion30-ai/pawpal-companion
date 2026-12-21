@@ -62,7 +62,7 @@ export function useAIConversation(userId: string | undefined) {
     };
 
     loadMessages();
-  }, [currentConversationId]);
+  }, [currentConversationId, userId]);
 
   const createConversation = async (firstMessage: string): Promise<string | null> => {
     if (!userId) return null;
@@ -86,17 +86,22 @@ export function useAIConversation(userId: string | undefined) {
   };
 
   const saveMessage = async (conversationId: string, role: "user" | "assistant", content: string) => {
-    await firebaseService.from("ai_messages").insert({
+    if (!userId) return;
+    const { error } = await firebaseService.from("ai_messages").insert({
       conversation_id: conversationId,
+      user_id: userId,
       role,
       content,
     });
+
+    if (error) throw error;
 
     // Update conversation timestamp
     await firebaseService
       .from("ai_conversations")
       .update({ updated_at: new Date().toISOString() })
-      .eq("id", conversationId);
+      .eq("id", conversationId)
+      .eq("user_id", userId);
   };
 
   const deleteConversation = async (conversationId: string) => {
