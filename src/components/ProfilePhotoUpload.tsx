@@ -56,7 +56,7 @@ export function ProfilePhotoUpload({
     try {
       const fileExt = file.name.split(".").pop();
       const fileName = `${userId}-${Date.now()}.${fileExt}`;
-      const filePath = `avatars/${fileName}`;
+      const filePath = `${userId}/avatars/${fileName}`;
 
       const { error: uploadError } = await firebaseService.storage
         .from("pet-photos")
@@ -64,9 +64,10 @@ export function ProfilePhotoUpload({
 
       if (uploadError) throw uploadError;
 
-      const { data: urlData } = firebaseService.storage
+      const { data: urlData, error: urlError } = await firebaseService.storage
         .from("pet-photos")
         .getPublicUrl(filePath);
+      if (urlError || !urlData.publicUrl) throw urlError || new Error("Could not retrieve uploaded photo URL.");
 
       onUploadComplete(urlData.publicUrl);
       toast.success("Photo uploaded successfully!");
@@ -83,11 +84,20 @@ export function ProfilePhotoUpload({
     
     setDeleting(true);
     try {
-      // Extract file path from URL
-      const urlParts = currentUrl.split("/pet-photos/");
-      if (urlParts.length > 1) {
-        const filePath = urlParts[1];
-        await firebaseService.storage.from("pet-photos").remove([filePath]);
+      // Only delete objects hosted in this app's Firebase Storage bucket.
+      const photoUrl = new URL(currentUrl);
+      if (photoUrl.hostname === "firebasestorage.googleapis.com") {
+        const encodedObjectPath = photoUrl.pathname.split("/o/")[1];
+        if (encodedObjectPath) {
+          const fullObjectPath = decodeURIComponent(encodedObjectPath);
+          const bucketPrefix = "pet-photos/";
+          if (fullObjectPath.startsWith(bucketPrefix)) {
+            const filePath = fullObjectPath.slice(bucketPrefix.length);
+            if (!filePath.startsWith(`${userId}/`)) throw new Error("Photo does not belong to this account.");
+            const { error } = await firebaseService.storage.from("pet-photos").remove([filePath]);
+            if (error) throw error;
+          }
+        }
       }
       
       onDelete?.();
