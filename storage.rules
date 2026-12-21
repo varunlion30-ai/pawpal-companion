@@ -6,9 +6,16 @@ service firebase.storage {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
 
-    // Pet and profile photos remain private to their owner.
+    // Pet and current profile photos remain private to their owner.
     match /pet-photos/{userId}/{allPaths=**} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Legacy profile photos were stored at avatars/<uid>-<timestamp>.
+    // Allow only that UID to remove their own legacy object.
+    match /pet-photos/avatars/{fileName} {
+      allow delete: if request.auth != null &&
+        fileName.matches('^' + request.auth.uid + '-.*');
     }
   }
 }
