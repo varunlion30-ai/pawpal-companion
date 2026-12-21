@@ -38,12 +38,23 @@ service cloud.firestore {
       allow read: if signedIn();
       allow write: if isAdmin();
     }
+    // Legacy messages may lack user_id; authorize through their parent conversation.
+    match /ai_messages/{id} {
+      function parentOwned(data) {
+        return data.get('conversation_id', '') is string &&
+          owned(get(/databases/$(database)/documents/ai_conversations/$(data.conversation_id)).data);
+      }
+      allow read, delete: if parentOwned(resource.data);
+      allow create: if validOwner(request.resource.data) && parentOwned(request.resource.data);
+      allow update: if parentOwned(resource.data) && ownerUnchanged() &&
+        request.resource.data.conversation_id == resource.data.conversation_id;
+    }
     match /assistant_limits/{id} { allow read, write: if false; }
     match /{collection}/{id} {
-      allow read: if !(collection in ['user_roles','user_metadata','profiles','adoption_pets','vet_locations','assistant_limits']) && (owned(resource.data) || isAdmin());
-      allow create: if !(collection in ['user_roles','user_metadata','profiles','adoption_pets','vet_locations','assistant_limits']) && (validOwner(request.resource.data) || isAdmin());
-      allow update: if !(collection in ['user_roles','user_metadata','profiles','adoption_pets','vet_locations','assistant_limits']) && (isAdmin() || (owned(resource.data) && ownerUnchanged()));
-      allow delete: if !(collection in ['user_roles','user_metadata','profiles','adoption_pets','vet_locations','assistant_limits']) && (owned(resource.data) || isAdmin());
+      allow read: if !(collection in ['user_roles','user_metadata','profiles','adoption_pets','vet_locations','assistant_limits','ai_messages']) && (owned(resource.data) || isAdmin());
+      allow create: if !(collection in ['user_roles','user_metadata','profiles','adoption_pets','vet_locations','assistant_limits','ai_messages']) && (validOwner(request.resource.data) || isAdmin());
+      allow update: if !(collection in ['user_roles','user_metadata','profiles','adoption_pets','vet_locations','assistant_limits','ai_messages']) && (isAdmin() || (owned(resource.data) && ownerUnchanged()));
+      allow delete: if !(collection in ['user_roles','user_metadata','profiles','adoption_pets','vet_locations','assistant_limits','ai_messages']) && (owned(resource.data) || isAdmin());
     }
   }
 }
