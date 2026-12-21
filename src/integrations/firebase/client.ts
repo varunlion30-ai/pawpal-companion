@@ -28,7 +28,7 @@ export const functions = getFunctions(app, import.meta.env.VITE_FIREBASE_FUNCTIO
 
 type AppUser = FirebaseUser & { user_metadata?: Record<string, unknown> };
 type AppSession = { access_token: string; user: AppUser } | null;
-const asUser = (user: FirebaseUser | null): AppUser | null => user ? Object.assign(user, { user_metadata: { full_name: user.displayName ?? "", avatar_url: user.photoURL ?? "" } }) : null;
+const asUser = (user: FirebaseUser | null): AppUser | null => user ? Object.assign(user, { id: user.uid, user_metadata: { full_name: user.displayName ?? "", avatar_url: user.photoURL ?? "" } }) : null;
 const sessionFor = async (user: FirebaseUser | null): Promise<AppSession> => {
   if (!user) return null;
   const appUser = asUser(user)!;
