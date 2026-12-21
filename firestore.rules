@@ -44,7 +44,7 @@ service cloud.firestore {
         return data.get('conversation_id', '') is string &&
           owned(get(/databases/$(database)/documents/ai_conversations/$(data.conversation_id)).data);
       }
-      allow read, delete: if parentOwned(resource.data);
+      allow read, delete: if owned(resource.data) || parentOwned(resource.data);
       allow create: if validOwner(request.resource.data) && parentOwned(request.resource.data);
       allow update: if parentOwned(resource.data) && ownerUnchanged() &&
         request.resource.data.conversation_id == resource.data.conversation_id;
