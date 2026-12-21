@@ -93,7 +93,9 @@ export function ProfilePhotoUpload({
           const bucketPrefix = "pet-photos/";
           if (fullObjectPath.startsWith(bucketPrefix)) {
             const filePath = fullObjectPath.slice(bucketPrefix.length);
-            if (!filePath.startsWith(`${userId}/`)) throw new Error("Photo does not belong to this account.");
+            const isCurrentUserPath = filePath.startsWith(`${userId}/`);
+            const isLegacyUserAvatar = filePath.startsWith(`avatars/${userId}-`);
+            if (!isCurrentUserPath && !isLegacyUserAvatar) throw new Error("Photo does not belong to this account.");
             const { error } = await firebaseService.storage.from("pet-photos").remove([filePath]);
             if (error) throw error;
           }
