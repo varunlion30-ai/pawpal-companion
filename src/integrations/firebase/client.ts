@@ -45,9 +45,28 @@ class FirestoreQuery {
   private singleResult = false;
   private maybeSingleResult = false;
   private countOnly = false;
+  private equalityFields = new Set<string>();
   constructor(private table: string) {}
   select(_columns = "*", options?: { count?: string; head?: boolean }) { this.countOnly = options?.count === "exact"; return this; }
-  eq(field: string, value: unknown) { this.filters.push(where(field, "==", value)); return this; }
+  eq(field: string, value: unknown) {
+    this.equalityFields.add(field);
+    this.filters.push(where(field, "==", value));
+    return this;
+  }
+  private queryConstraints(): QueryConstraint[] {
+    const constraints = [...this.filters];
+    const uid = auth.currentUser?.uid;
+    const publicCollection = this.action === "select" && (this.table === "adoption_pets" || this.table === "vet_locations");
+    if (uid && !publicCollection && this.table !== "vet_locations" && !this.equalityFields.has("user_id") && !this.equalityFields.has("uid")) {
+      constraints.push(where("user_id", "==", uid));
+    }
+    return constraints;
+  }
+  private ownedPayload(value: Record<string, any>) {
+    const uid = auth.currentUser?.uid;
+    if (!uid || this.table === "vet_locations" || value.user_id || value.uid) return value;
+    return { ...value, user_id: uid };
+  }
   order(field: string, options?: { ascending?: boolean }) { this.filters.push(orderBy(field, options?.ascending === false ? "desc" : "asc")); return this; }
   limit(value: number) { this.filters.push(firestoreLimit(value)); return this; }
   gte(field: string, value: unknown) { this.filters.push(where(field, ">=", value)); return this; }
@@ -64,14 +83,24 @@ class FirestoreQuery {
       if (this.action === "insert" || this.action === "upsert") {
         const values = Array.isArray(this.payload) ? this.payload : [this.payload];
         const inserted: any[] = [];
-        for (const value of values) {
-          const refDoc = await addDoc(col, { ...value, created_at: value.created_at ?? new Date().toISOString() });
-          inserted.push({ id: refDoc.id, ...value });
+        for (const original of values) {
+          const value = this.ownedPayload(original);
+          const documentData = { ...value, created_at: value.created_at ?? new Date().toISOString() };
+          let documentId: string;
+          if (this.action === "upsert" && value.id) {
+            const refDoc = doc(col, String(value.id));
+            await setDoc(refDoc, documentData, { merge: true });
+            documentId = refDoc.id;
+          } else {
+            const refDoc = await addDoc(col, documentData);
+            documentId = refDoc.id;
+          }
+          inserted.push({ id: documentId, ...value });
         }
         const data = Array.isArray(this.payload) ? inserted : inserted[0];
         return { data: this.singleResult && Array.isArray(data) ? data[0] ?? null : data, error: null, count: Array.isArray(data) ? data.length : 1 };
       }
-      const snap = await getDocs(query(col, ...this.filters));
+      const snap = await getDocs(query(col, ...this.queryConstraints()));
       if (this.action === "delete" || this.action === "update") {
         for (const row of snap.docs) {
           if (this.action === "delete") await deleteDoc(row.ref);
@@ -93,7 +122,7 @@ export const firebaseService = {
   auth: {
     onAuthStateChange(callback: (_event: string, session: any) => void) {
       const unsubscribe = onAuthStateChanged(auth, async user => {
-        try { callback("SIGNED_IN", await sessionFor(user)); }
+        try { callback(user ? "SIGNED_IN" : "SIGNED_OUT", await sessionFor(user)); }
         catch { callback("SIGNED_OUT", null); }
       });
       return { data: { subscription: { unsubscribe } } };
@@ -132,7 +161,15 @@ export const firebaseService = {
         async upload(path: string, file: Blob, options?: { upsert?: boolean }) {
           try { const objectRef = ref(storage, `${bucket}/${path}`); await uploadBytes(objectRef, file, options?.upsert ? { cacheControl: "3600" } : undefined); const downloadUrl = await getDownloadURL(objectRef); uploadedDownloadUrls.set(`${bucket}/${path}`, downloadUrl); return { data: { path, fullPath: `${bucket}/${path}` }, error: null }; } catch (error) { return { data: null, ...errorResult(error) }; }
         },
-        getPublicUrl(path: string) { return { data: { publicUrl: uploadedDownloadUrls.get(`${bucket}/${path}`) ?? "" } }; },
+        async getPublicUrl(path: string) {
+          try {
+            const publicUrl = await getDownloadURL(ref(storage, `${bucket}/${path}`));
+            uploadedDownloadUrls.set(`${bucket}/${path}`, publicUrl);
+            return { data: { publicUrl }, error: null };
+          } catch (error) {
+            return { data: { publicUrl: "" }, ...errorResult(error) };
+          }
+        },
         async remove(paths: string[]) { try { await Promise.all(paths.map(path => deleteObject(ref(storage, `${bucket}/${path}`)))); return { data: paths, error: null }; } catch (error) { return { data: null, ...errorResult(error) }; } },
       };
     },
