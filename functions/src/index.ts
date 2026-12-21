@@ -90,9 +90,30 @@ export const deleteAccount = onCall({ timeoutSeconds: 120 }, async (request) => 
       await deleteQuery(db.collection("ai_messages").where("conversation_id", "==", conversation.id));
     }
   }
+  const bucket = getStorage().bucket();
+  // Older profile uploads used pet-photos/avatars/<uid>-<timestamp> and were
+  // outside the UID-prefixed directory removed below. Clean the avatar still
+  // referenced by this user's profile before deleting the profile document.
+  const profiles = await db.collection("profiles").where("user_id", "==", uid).get();
+  for (const profile of profiles.docs) {
+    const avatarUrl = profile.data().avatar_url;
+    if (typeof avatarUrl !== "string") continue;
+    try {
+      const parsed = new URL(avatarUrl);
+      if (parsed.hostname !== "firebasestorage.googleapis.com") continue;
+      const encodedPath = parsed.pathname.split("/o/")[1];
+      if (!encodedPath) continue;
+      const objectPath = decodeURIComponent(encodedPath);
+      if (objectPath.startsWith("pet-photos/avatars/")) {
+        await bucket.file(objectPath).delete({ ignoreNotFound: true });
+      }
+    } catch (error) {
+      console.warn("Could not clean up a legacy profile photo.", error);
+    }
+  }
   const collections = [
     "profiles", "pets", "reminders", "health_records", "weight_logs", "nutrition_logs",
-    "activity_logs", "adoption_pets", "emergency_contacts", "ai_messages",
+    "activity_logs", "mood_logs", "adoption_pets", "emergency_contacts", "user_roles", "ai_messages",
     "ai_conversations", "login_activity", "notification_preferences"
   ];
   for (const collectionName of collections) {
@@ -102,7 +123,6 @@ export const deleteAccount = onCall({ timeoutSeconds: 120 }, async (request) => 
   }
   await db.collection("user_metadata").doc(uid).delete();
   await db.collection("assistant_limits").doc(uid).delete();
-  const bucket = getStorage().bucket();
   await bucket.deleteFiles({ prefix: `pet-photos/${uid}/`, force: true });
   await getAuth().deleteUser(uid);
   return { success: true };

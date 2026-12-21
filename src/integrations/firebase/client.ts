@@ -45,9 +45,31 @@ class FirestoreQuery {
   private singleResult = false;
   private maybeSingleResult = false;
   private countOnly = false;
+  private equalityFields = new Set<string>();
   constructor(private table: string) {}
   select(_columns = "*", options?: { count?: string; head?: boolean }) { this.countOnly = options?.count === "exact"; return this; }
-  eq(field: string, value: unknown) { this.filters.push(where(field, "==", value)); return this; }
+  eq(field: string, value: unknown) {
+    this.equalityFields.add(field);
+    this.filters.push(where(field, "==", value));
+    return this;
+  }
+  private async queryConstraints(): Promise<QueryConstraint[]> {
+    const constraints = [...this.filters];
+    const currentUser = auth.currentUser;
+    const uid = currentUser?.uid;
+    const claims = currentUser ? await currentUser.getIdTokenResult() : null;
+    const isAdmin = claims?.claims.admin === true;
+    const publicCollection = this.action === "select" && (this.table === "adoption_pets" || this.table === "vet_locations");
+    if (uid && !isAdmin && !publicCollection && this.table !== "vet_locations" && !this.equalityFields.has("user_id") && !this.equalityFields.has("uid")) {
+      constraints.push(where("user_id", "==", uid));
+    }
+    return constraints;
+  }
+  private ownedPayload(value: Record<string, any>) {
+    const uid = auth.currentUser?.uid;
+    if (!uid || this.table === "vet_locations" || value.user_id || value.uid) return value;
+    return { ...value, user_id: uid };
+  }
   order(field: string, options?: { ascending?: boolean }) { this.filters.push(orderBy(field, options?.ascending === false ? "desc" : "asc")); return this; }
   limit(value: number) { this.filters.push(firestoreLimit(value)); return this; }
   gte(field: string, value: unknown) { this.filters.push(where(field, ">=", value)); return this; }
@@ -64,14 +86,24 @@ class FirestoreQuery {
       if (this.action === "insert" || this.action === "upsert") {
         const values = Array.isArray(this.payload) ? this.payload : [this.payload];
         const inserted: any[] = [];
-        for (const value of values) {
-          const refDoc = await addDoc(col, { ...value, created_at: value.created_at ?? new Date().toISOString() });
-          inserted.push({ id: refDoc.id, ...value });
+        for (const original of values) {
+          const value = this.ownedPayload(original);
+          const documentData = { ...value, created_at: value.created_at ?? new Date().toISOString() };
+          let documentId: string;
+          if (this.action === "upsert" && value.id) {
+            const refDoc = doc(col, String(value.id));
+            await setDoc(refDoc, documentData, { merge: true });
+            documentId = refDoc.id;
+          } else {
+            const refDoc = await addDoc(col, documentData);
+            documentId = refDoc.id;
+          }
+          inserted.push({ id: documentId, ...value });
         }
         const data = Array.isArray(this.payload) ? inserted : inserted[0];
         return { data: this.singleResult && Array.isArray(data) ? data[0] ?? null : data, error: null, count: Array.isArray(data) ? data.length : 1 };
       }
-      const snap = await getDocs(query(col, ...this.filters));
+      const snap = await getDocs(query(col, ...(await this.queryConstraints())));
       if (this.action === "delete" || this.action === "update") {
         for (const row of snap.docs) {
           if (this.action === "delete") await deleteDoc(row.ref);
@@ -79,7 +111,21 @@ class FirestoreQuery {
         }
         return { data: null, error: null, count: snap.size };
       }
-      const rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      let rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      // Recreate the small pet-name relations expected by screens that formerly
+      // relied on SQL joins. Only attach pets owned by the signed-in user.
+      if (["reminders", "health_records", "nutrition_logs", "activity_logs", "mood_logs"].includes(this.table)) {
+        const petIds = [...new Set(rows.map(row => row.pet_id).filter((id): id is string => typeof id === "string"))];
+        const petSnapshots = await Promise.all(petIds.map(id => getDoc(doc(db, "pets", id))));
+        const petNames = new Map<string, string>();
+        petSnapshots.forEach(snapshot => {
+          const pet = snapshot.data();
+          if (snapshot.exists() && pet?.user_id === auth.currentUser?.uid && typeof pet.name === "string") {
+            petNames.set(snapshot.id, pet.name);
+          }
+        });
+        rows = rows.map(row => ({ ...row, pets: petNames.has(row.pet_id) ? { name: petNames.get(row.pet_id) } : null }));
+      }
       if (this.countOnly) return { data: null, count: snap.size, error: null };
       const data = this.singleResult ? rows[0] ?? null : this.maybeSingleResult ? rows[0] ?? null : rows;
       return { data, error: null, count: rows.length };
@@ -93,7 +139,7 @@ export const firebaseService = {
   auth: {
     onAuthStateChange(callback: (_event: string, session: any) => void) {
       const unsubscribe = onAuthStateChanged(auth, async user => {
-        try { callback("SIGNED_IN", await sessionFor(user)); }
+        try { callback(user ? "SIGNED_IN" : "SIGNED_OUT", await sessionFor(user)); }
         catch { callback("SIGNED_OUT", null); }
       });
       return { data: { subscription: { unsubscribe } } };
@@ -132,7 +178,15 @@ export const firebaseService = {
         async upload(path: string, file: Blob, options?: { upsert?: boolean }) {
           try { const objectRef = ref(storage, `${bucket}/${path}`); await uploadBytes(objectRef, file, options?.upsert ? { cacheControl: "3600" } : undefined); const downloadUrl = await getDownloadURL(objectRef); uploadedDownloadUrls.set(`${bucket}/${path}`, downloadUrl); return { data: { path, fullPath: `${bucket}/${path}` }, error: null }; } catch (error) { return { data: null, ...errorResult(error) }; }
         },
-        getPublicUrl(path: string) { return { data: { publicUrl: uploadedDownloadUrls.get(`${bucket}/${path}`) ?? "" } }; },
+        async getPublicUrl(path: string) {
+          try {
+            const publicUrl = await getDownloadURL(ref(storage, `${bucket}/${path}`));
+            uploadedDownloadUrls.set(`${bucket}/${path}`, publicUrl);
+            return { data: { publicUrl }, error: null };
+          } catch (error) {
+            return { data: { publicUrl: "" }, ...errorResult(error) };
+          }
+        },
         async remove(paths: string[]) { try { await Promise.all(paths.map(path => deleteObject(ref(storage, `${bucket}/${path}`)))); return { data: paths, error: null }; } catch (error) { return { data: null, ...errorResult(error) }; } },
       };
     },

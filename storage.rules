@@ -1,12 +1,21 @@
 rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
+    // User-owned files must be stored under the authenticated user's UID.
     match /{userId}/{allPaths=**} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
     }
+
+    // Pet and current profile photos remain private to their owner.
     match /pet-photos/{userId}/{allPaths=**} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == userId;
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Legacy profile photos were stored at avatars/<uid>-<timestamp>.
+    // Allow only that UID to remove their own legacy object.
+    match /pet-photos/avatars/{fileName} {
+      allow delete: if request.auth != null &&
+        fileName.matches('^' + request.auth.uid + '-.*');
     }
   }
 }
