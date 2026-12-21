@@ -5,7 +5,7 @@ import {
   type User as FirebaseUser
 } from "firebase/auth";
 import {
-  addDoc, collection, deleteDoc, doc, getDocs, getFirestore, limit as firestoreLimit,
+  addDoc, collection, deleteDoc, doc, getDocs, getDoc, getFirestore, limit as firestoreLimit,
   orderBy, query, setDoc, updateDoc, where, type QueryConstraint
 } from "firebase/firestore";
 import { getStorage, ref, uploadBytes, deleteObject, getDownloadURL } from "firebase/storage";
@@ -29,7 +29,13 @@ export const functions = getFunctions(app, import.meta.env.VITE_FIREBASE_FUNCTIO
 type AppUser = FirebaseUser & { user_metadata?: Record<string, unknown> };
 type AppSession = { access_token: string; user: AppUser } | null;
 const asUser = (user: FirebaseUser | null): AppUser | null => user ? Object.assign(user, { user_metadata: { full_name: user.displayName ?? "", avatar_url: user.photoURL ?? "" } }) : null;
-const sessionFor = async (user: FirebaseUser | null): Promise<AppSession> => user ? ({ access_token: await user.getIdToken(), user: asUser(user)! }) : null;
+const sessionFor = async (user: FirebaseUser | null): Promise<AppSession> => {
+  if (!user) return null;
+  const appUser = asUser(user)!;
+  const metadata = await getDoc(doc(db, "user_metadata", user.uid));
+  appUser.user_metadata = { ...appUser.user_metadata, ...(metadata.data() ?? {}) };
+  return { access_token: await user.getIdToken(), user: appUser };
+};
 const errorResult = (error: unknown) => ({ error: error instanceof Error ? error : new Error(String(error)) });
 
 class FirestoreQuery {
@@ -86,7 +92,10 @@ const uploadedDownloadUrls = new Map<string, string>();
 export const firebaseService = {
   auth: {
     onAuthStateChange(callback: (_event: string, session: any) => void) {
-      const unsubscribe = onAuthStateChanged(auth, async user => callback("SIGNED_IN", await sessionFor(user)));
+      const unsubscribe = onAuthStateChanged(auth, async user => {
+        try { callback("SIGNED_IN", await sessionFor(user)); }
+        catch { callback("SIGNED_OUT", null); }
+      });
       return { data: { subscription: { unsubscribe } } };
     },
     async getSession() { try { return { data: { session: await sessionFor(auth.currentUser) }, error: null }; } catch (error) { return { data: { session: null }, ...errorResult(error) }; } },
@@ -105,7 +114,8 @@ export const firebaseService = {
         if (input.email) await updateEmail(user, input.email);
         if (input.data?.full_name) await updateProfile(user, { displayName: input.data.full_name });
         if (input.data) await setDoc(doc(db, "user_metadata", user.uid), input.data, { merge: true });
-        return { data: { user: asUser(user) }, error: null };
+        const session = await sessionFor(user);
+        return { data: { user: session?.user }, error: null };
       } catch (error) { return { data: null, ...errorResult(error) }; }
     },
     mfa: {
