@@ -20,7 +20,9 @@ jobs:
         with:
           node-version: 24
       - name: Install dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
+      - name: Type check
+        run: npm run typecheck
       - name: Run ESLint
         run: npm run lint
       - name: Build production app
@@ -37,5 +39,5 @@ jobs:
       - name: Install and compile Firebase Cloud Functions
         working-directory: functions
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npm run build

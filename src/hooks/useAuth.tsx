@@ -2,7 +2,7 @@ import { useState, useEffect, createContext, useContext, type ReactNode } from "
 import type { User as FirebaseUser } from "firebase/auth";
 import { firebaseService } from "@/integrations/firebase/client";
 
-type PawPalUser = FirebaseUser & { user_metadata?: Record<string, unknown> };
+type PawPalUser = FirebaseUser & { id: string; user_metadata?: Record<string, any> };
 type PawPalSession = { access_token: string; user: PawPalUser } | null;
 
 interface AuthContextType {

@@ -244,7 +244,7 @@ export default function Assistant() {
 
   const streamChat = async (userMessages: Message[], conversationId: string) => {
     const { data, error } = await firebaseService.functions.invoke("pet-assistant", {
-      body: { messages: userMessages, language: i18n.language },
+      body: { messages: userMessages.slice(-30), language: i18n.language },
     });
     if (error) throw error;
     const assistantContent = typeof (data as any)?.text === "string" ? (data as any).text : "";

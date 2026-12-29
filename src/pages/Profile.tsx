@@ -12,10 +12,8 @@ import { toast } from "sonner";
 import { ProfilePhotoUpload } from "@/components/ProfilePhotoUpload";
 import { ChangePasswordDialog } from "@/components/ChangePasswordDialog";
 import { ChangeEmailDialog } from "@/components/ChangeEmailDialog";
-import { TwoFactorSetup } from "@/components/TwoFactorSetup";
 import { ThemeToggle } from "@/components/ThemeToggle";
 
-import { SessionManagement } from "@/components/SessionManagement";
 import { LoginActivityLog } from "@/components/LoginActivityLog";
 import {
   User,
@@ -46,25 +44,6 @@ export default function Profile() {
   });
   const [saving, setSaving] = useState(false);
   const [dataLoading, setDataLoading] = useState(true);
-
-  // Notification preferences (placeholder for future implementation)
-  const [mfaEnabled, setMfaEnabled] = useState(false);
-
-  const checkMfaStatus = async () => {
-    try {
-      const { data } = await firebaseService.auth.mfa.listFactors();
-      const hasVerifiedTotp = data?.totp?.some(f => f.status === "verified") || false;
-      setMfaEnabled(hasVerifiedTotp);
-    } catch (error) {
-      console.error("Error checking MFA status:", error);
-    }
-  };
-
-  useEffect(() => {
-    if (user) {
-      checkMfaStatus();
-    }
-  }, [user]);
 
   useEffect(() => {
     if (!loading && !user) {
@@ -325,24 +304,6 @@ export default function Profile() {
                   </p>
                 </div>
                 <ChangePasswordDialog />
-              </div>
-              <div className="flex items-center justify-between p-4 rounded-xl bg-muted/50">
-                <div>
-                  <p className="font-medium">Two-Factor Authentication</p>
-                  <p className="text-sm text-muted-foreground">
-                    Add an extra layer of security with 2FA
-                  </p>
-                </div>
-                <TwoFactorSetup isEnabled={mfaEnabled} onStatusChange={checkMfaStatus} />
-              </div>
-              <div className="flex items-center justify-between p-4 rounded-xl bg-muted/50">
-                <div>
-                  <p className="font-medium">Active Sessions</p>
-                  <p className="text-sm text-muted-foreground">
-                    View and manage your active login sessions
-                  </p>
-                </div>
-                <SessionManagement />
               </div>
               <div className="flex items-center justify-between p-4 rounded-xl bg-muted/50">
                 <div>

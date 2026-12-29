@@ -47,7 +47,7 @@ export function ChangePasswordDialog() {
       }
       if (error instanceof z.ZodError) {
         const fieldErrors: typeof errors = {};
-        error.errors.forEach((err) => {
+        error.issues.forEach((err) => {
           if (err.path[0]) {
             fieldErrors[err.path[0] as keyof typeof errors] = err.message;
           }

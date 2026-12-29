@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -5,21 +6,22 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import { ThemeProvider } from "next-themes";
-import Index from "./pages/Index";
-import Auth from "./pages/Auth";
-import Dashboard from "./pages/Dashboard";
-import Pets from "./pages/Pets";
-import Health from "./pages/Health";
-import Reminders from "./pages/Reminders";
-import Assistant from "./pages/Assistant";
-import Emergency from "./pages/Emergency";
-import Adoption from "./pages/Adoption";
-import Profile from "./pages/Profile";
-import Admin from "./pages/Admin";
-import Nutrition from "./pages/Nutrition";
-import Settings from "./pages/Settings";
-import NotFound from "./pages/NotFound";
 import InstallPrompt from "./components/InstallPrompt";
+
+const Index = lazy(() => import("./pages/Index"));
+const Auth = lazy(() => import("./pages/Auth"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Pets = lazy(() => import("./pages/Pets"));
+const Health = lazy(() => import("./pages/Health"));
+const Reminders = lazy(() => import("./pages/Reminders"));
+const Assistant = lazy(() => import("./pages/Assistant"));
+const Emergency = lazy(() => import("./pages/Emergency"));
+const Adoption = lazy(() => import("./pages/Adoption"));
+const Profile = lazy(() => import("./pages/Profile"));
+const Admin = lazy(() => import("./pages/Admin"));
+const Nutrition = lazy(() => import("./pages/Nutrition"));
+const Settings = lazy(() => import("./pages/Settings"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 const queryClient = new QueryClient();
 
@@ -32,6 +34,7 @@ const App = () => (
         <InstallPrompt />
         <Sonner />
         <BrowserRouter>
+          <Suspense fallback={<div className="min-h-screen" />}>
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
@@ -49,6 +52,7 @@ const App = () => (
             <Route path="/admin" element={<Admin />} />
             <Route path="*" element={<NotFound />} />
           </Routes>
+          </Suspense>
         </BrowserRouter>
         </TooltipProvider>
       </AuthProvider>

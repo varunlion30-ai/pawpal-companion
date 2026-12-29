@@ -50,7 +50,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-type ReminderType = "feeding" | "medication" | "vet_visit" | "grooming" | "exercise" | "other";
+type ReminderType = "feeding" | "medication" | "vet_visit" | "grooming" | "exercise" | "walk" | "other";
 
 interface Pet {
   id: string;
@@ -72,6 +72,7 @@ interface Reminder {
 
 const reminderTypeConfig: Record<ReminderType, { icon: typeof Clock; labelKey: string; color: string; bg: string }> = {
   feeding: { icon: Utensils, labelKey: "reminders.feeding", color: "text-primary", bg: "bg-coral-light" },
+  exercise: { icon: Footprints, labelKey: "reminders.walk", color: "text-mint", bg: "bg-mint-light" },
   walk: { icon: Footprints, labelKey: "reminders.walk", color: "text-mint", bg: "bg-mint-light" },
   medication: { icon: Pill, labelKey: "reminders.medication", color: "text-lavender", bg: "bg-lavender-light" },
   grooming: { icon: Scissors, labelKey: "reminders.grooming", color: "text-sky", bg: "bg-sky-light" },
