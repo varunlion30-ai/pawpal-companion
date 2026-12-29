@@ -1,11 +1,11 @@
 import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
 import {
-  createUserWithEmailAndPassword, getAuth, onAuthStateChanged, sendPasswordResetEmail,
-  signInWithEmailAndPassword, signOut, updateEmail, updatePassword, updateProfile,
+  createUserWithEmailAndPassword, getAuth, onAuthStateChanged, sendPasswordResetEmail, verifyBeforeUpdateEmail,
+  signInWithEmailAndPassword, signOut, updatePassword, updateProfile,
   type User as FirebaseUser
 } from "firebase/auth";
 import {
-  addDoc, collection, deleteDoc, doc, getDocs, getDoc, getFirestore, limit as firestoreLimit,
+  addDoc, collection, deleteDoc, doc, documentId, getDocs, getDoc, getFirestore, limit as firestoreLimit,
   orderBy, query, setDoc, updateDoc, where, type QueryConstraint
 } from "firebase/firestore";
 import { getStorage, ref, uploadBytes, deleteObject, getDownloadURL } from "firebase/storage";
@@ -26,7 +26,7 @@ export const db = getFirestore(app);
 export const storage = getStorage(app);
 export const functions = getFunctions(app, import.meta.env.VITE_FIREBASE_FUNCTIONS_REGION || "us-central1");
 
-type AppUser = FirebaseUser & { user_metadata?: Record<string, unknown> };
+type AppUser = FirebaseUser & { id: string; user_metadata?: Record<string, any> };
 type AppSession = { access_token: string; user: AppUser } | null;
 const asUser = (user: FirebaseUser | null): AppUser | null => user ? Object.assign(user, { id: user.uid, user_metadata: { full_name: user.displayName ?? "", avatar_url: user.photoURL ?? "" } }) : null;
 const sessionFor = async (user: FirebaseUser | null): Promise<AppSession> => {
@@ -50,7 +50,7 @@ class FirestoreQuery {
   select(_columns = "*", options?: { count?: string; head?: boolean }) { this.countOnly = options?.count === "exact"; return this; }
   eq(field: string, value: unknown) {
     this.equalityFields.add(field);
-    this.filters.push(where(field, "==", value));
+    this.filters.push(where(field === "id" ? documentId() : field, "==", value));
     return this;
   }
   private async queryConstraints(): Promise<QueryConstraint[]> {
@@ -60,7 +60,9 @@ class FirestoreQuery {
     const claims = currentUser ? await currentUser.getIdTokenResult() : null;
     const isAdmin = claims?.claims.admin === true;
     const publicCollection = this.action === "select" && (this.table === "adoption_pets" || this.table === "vet_locations");
-    if (uid && !isAdmin && !publicCollection && this.table !== "vet_locations" && !this.equalityFields.has("user_id") && !this.equalityFields.has("uid")) {
+    // Admins see everything only on admin views; their own pet pages stay their own.
+    const adminView = isAdmin && (this.countOnly || this.table === "profiles" || this.table === "adoption_pets");
+    if (uid && !adminView && !publicCollection && this.table !== "vet_locations" && !this.equalityFields.has("user_id") && !this.equalityFields.has("uid")) {
       constraints.push(where("user_id", "==", uid));
     }
     return constraints;
@@ -106,12 +108,16 @@ class FirestoreQuery {
       const snap = await getDocs(query(col, ...(await this.queryConstraints())));
       if (this.action === "delete" || this.action === "update") {
         for (const row of snap.docs) {
+          if (this.action === "delete" && this.table === "ai_conversations") {
+            const messages = await getDocs(query(collection(db, "ai_messages"), where("conversation_id", "==", row.id), where("user_id", "==", auth.currentUser?.uid)));
+            await Promise.all(messages.docs.map(message => deleteDoc(message.ref)));
+          }
           if (this.action === "delete") await deleteDoc(row.ref);
           else await updateDoc(row.ref, this.payload);
         }
         return { data: null, error: null, count: snap.size };
       }
-      let rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      let rows: Array<Record<string, any>> = snap.docs.map(d => ({ ...d.data(), id: d.id }));
       // Recreate the small pet-name relations expected by screens that formerly
       // relied on SQL joins. Only attach pets owned by the signed-in user.
       if (["reminders", "health_records", "nutrition_logs", "activity_logs", "mood_logs"].includes(this.table)) {
@@ -120,7 +126,7 @@ class FirestoreQuery {
         const petNames = new Map<string, string>();
         petSnapshots.forEach(snapshot => {
           const pet = snapshot.data();
-          if (snapshot.exists() && pet?.user_id === auth.currentUser?.uid && typeof pet.name === "string") {
+          if (pet && pet.user_id === auth.currentUser?.uid && typeof pet.name === "string") {
             petNames.set(snapshot.id, pet.name);
           }
         });
@@ -157,18 +163,12 @@ export const firebaseService = {
         const user = auth.currentUser;
         if (!user) throw new Error("You must be signed in.");
         if (input.password) await updatePassword(user, input.password);
-        if (input.email) await updateEmail(user, input.email);
+        if (input.email) await verifyBeforeUpdateEmail(user, input.email);
         if (input.data?.full_name) await updateProfile(user, { displayName: input.data.full_name });
         if (input.data) await setDoc(doc(db, "user_metadata", user.uid), input.data, { merge: true });
         const session = await sessionFor(user);
         return { data: { user: session?.user }, error: null };
       } catch (error) { return { data: null, ...errorResult(error) }; }
-    },
-    mfa: {
-      async enroll() { return { data: null, error: new Error("MFA enrollment must be configured using Firebase Authentication's TOTP MFA flow.") }; },
-      async challenge() { return { data: null, error: new Error("Use Firebase TOTP MFA challenge flow.") }; },
-      async verify() { return { data: null, error: new Error("Use Firebase TOTP MFA verification flow.") }; },
-      async listFactors() { return { data: { totp: [] }, error: null }; },
     },
   },
   from(table: string) { return new FirestoreQuery(table); },
@@ -193,7 +193,7 @@ export const firebaseService = {
   },
   functions: {
     async invoke(name: string, options?: { body?: unknown; method?: string }) {
-      try { const callableName = ({ "pet-assistant": "petAssistant", "get-mapbox-token": "getMapboxToken", "delete-account": "deleteAccount" } as Record<string, string>)[name] ?? name; const callable = httpsCallable(functions, callableName); const result = await callable(options?.body ?? {}); return { data: result.data, error: null }; } catch (error) { return { data: null, error: error instanceof Error ? error : new Error(String(error)) }; }
+      try { const callableName = ({ "pet-assistant": "petAssistant", "get-mapbox-token": "getMapboxToken", "delete-account": "deleteAccount" } as Record<string, string>)[name] ?? name; const callable = httpsCallable<unknown, any>(functions, callableName); const result = await callable(options?.body ?? {}); return { data: result.data, error: null }; } catch (error) { return { data: null, error: error instanceof Error ? error : new Error(String(error)) }; }
     },
   },
 };

@@ -116,7 +116,6 @@ export default function Dashboard() {
       const { data: healthData } = await firebaseService
         .from("health_records")
         .select("id, title, next_due_date, pets(name)")
-        .not("next_due_date", "is", null)
         .gte("next_due_date", format(new Date(), "yyyy-MM-dd"))
         .order("next_due_date", { ascending: true })
         .limit(5);

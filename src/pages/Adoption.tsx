@@ -33,7 +33,7 @@ import {
   X,
 } from "lucide-react";
 
-type PetSpecies = "dog" | "cat" | "bird" | "rabbit" | "other";
+type PetSpecies = "dog" | "cat" | "bird" | "rabbit" | "fish" | "hamster" | "other";
 type PetGender = "male" | "female" | "unknown";
 
 interface AdoptionPet {

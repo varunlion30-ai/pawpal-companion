@@ -135,7 +135,7 @@ export default function Admin() {
         .from("adoption_pets")
         .select("*")
         .order("created_at", { ascending: false });
-      if (petsData) setAdoptionPets(petsData.map((p) => ({ ...p, is_available: p.is_available ?? true })));
+      if (petsData) setAdoptionPets(petsData.map((p: AdoptionPet) => ({ ...p, is_available: p.is_available ?? true })));
 
       // Fetch user profiles
       const { data: usersData } = await firebaseService
