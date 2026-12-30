@@ -79,7 +79,6 @@ GitHub Actions builds a debug APK. Add these repository secrets under **Settings
 - `VITE_FIREBASE_STORAGE_BUCKET`
 - `VITE_FIREBASE_MESSAGING_SENDER_ID`
 - `VITE_FIREBASE_APP_ID`
-- `VITE_MAPBOX_PUBLIC_TOKEN` (optional)
 
 Then run **Actions → Build Android APK → Run workflow**. Download the `pawpal-companion-debug-apk` artifact from the successful run. It is a debug build, not a signed Play Store release.
 
