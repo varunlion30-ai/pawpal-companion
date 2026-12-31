@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { firebaseService } from "@/integrations/firebase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -149,13 +149,7 @@ export function WeightTracker({ pets }: WeightTrackerProps) {
   const [logDate, setLogDate] = useState(format(new Date(), "yyyy-MM-dd"));
   const [notes, setNotes] = useState("");
 
-  useEffect(() => {
-    if (selectedPet) {
-      fetchWeightLogs();
-    }
-  }, [selectedPet]);
-
-  const fetchWeightLogs = async () => {
+  const fetchWeightLogs = useCallback(async () => {
     setLoading(true);
     try {
       const { data, error } = await firebaseService
@@ -172,7 +166,13 @@ export function WeightTracker({ pets }: WeightTrackerProps) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedPet, t]);
+
+  useEffect(() => {
+    if (selectedPet) {
+      fetchWeightLogs();
+    }
+  }, [selectedPet, fetchWeightLogs]);
 
   const calculateBMI = (weightKg: number, heightCm: number): number => {
     const heightM = heightCm / 100;

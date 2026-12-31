@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { firebaseService } from "@/integrations/firebase/client";
@@ -64,7 +64,6 @@ export default function Adoption() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const [pets, setPets] = useState<AdoptionPet[]>([]);
-  const [filteredPets, setFilteredPets] = useState<AdoptionPet[]>([]);
   const [dataLoading, setDataLoading] = useState(true);
   const [selectedPet, setSelectedPet] = useState<AdoptionPet | null>(null);
 
@@ -84,10 +83,6 @@ export default function Adoption() {
     fetchPets();
   }, []);
 
-  useEffect(() => {
-    filterPets();
-  }, [pets, searchQuery, speciesFilter, genderFilter]);
-
   const fetchPets = async () => {
     try {
       const { data, error } = await firebaseService
@@ -105,7 +100,7 @@ export default function Adoption() {
     }
   };
 
-  const filterPets = () => {
+  const filteredPets = useMemo(() => {
     let filtered = [...pets];
 
     if (searchQuery) {
@@ -126,8 +121,8 @@ export default function Adoption() {
       filtered = filtered.filter((pet) => pet.gender === genderFilter);
     }
 
-    setFilteredPets(filtered);
-  };
+    return filtered;
+  }, [pets, searchQuery, speciesFilter, genderFilter]);
 
   const clearFilters = () => {
     setSearchQuery("");

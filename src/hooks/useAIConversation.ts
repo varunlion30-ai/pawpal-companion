@@ -32,8 +32,8 @@ export function useAIConversation(userId: string | undefined) {
       if (!error && data) {
         setConversations(data);
         // Auto-select the most recent conversation
-        if (data.length > 0 && !currentConversationId) {
-          setCurrentConversationId(data[0].id);
+        if (data.length > 0) {
+          setCurrentConversationId((current) => current ?? data[0].id);
         }
       }
       setLoading(false);
