@@ -33,7 +33,7 @@ Availability and behavior may vary with your deployment configuration and connec
 
 ## Requirements
 
-- Node.js 24.12
+- Node.js 24.12 or newer
 - npm
 - A Firebase project with Authentication, Cloud Firestore, Storage, and Functions enabled
 - Mapbox public token if using map functionality

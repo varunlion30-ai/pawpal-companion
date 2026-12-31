@@ -1,5 +1,0 @@
-git checkout -b fix-lint-warnings
-git apply --index pawpal-fixes.patch
-rm pawpal-fixes.patch
-git commit -m "Fix lint warnings, update Node version"
-git push -u origin fix-lint-warnings

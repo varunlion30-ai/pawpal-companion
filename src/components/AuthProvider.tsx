@@ -1,19 +1,6 @@
-import { useState, useEffect, createContext, useContext, type ReactNode } from "react";
-import type { User as FirebaseUser } from "firebase/auth";
+import { useState, useEffect, type ReactNode } from "react";
 import { firebaseService } from "@/integrations/firebase/client";
-
-type PawPalUser = FirebaseUser & { id: string; user_metadata?: Record<string, any> };
-type PawPalSession = { access_token: string; user: PawPalUser } | null;
-
-interface AuthContextType {
-  user: PawPalUser | null;
-  session: PawPalSession;
-  loading: boolean;
-  signUp: (email: string, password: string, fullName?: string) => Promise<{ error: Error | null }>;
-  signIn: (email: string, password: string) => Promise<{ error: Error | null }>;
-  signOut: () => Promise<void>;
-}
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+import { AuthContext, type PawPalUser, type PawPalSession } from "@/hooks/useAuth";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<PawPalUser | null>(null);
@@ -50,9 +37,4 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return <AuthContext.Provider value={{ user, session, loading, signUp, signIn, signOut: signOutUser }}>{children}</AuthContext.Provider>;
-}
-export function useAuth() {
-  const context = useContext(AuthContext);
-  if (context === undefined) throw new Error("useAuth must be used within an AuthProvider");
-  return context;
 }

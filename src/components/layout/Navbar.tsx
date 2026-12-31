@@ -26,7 +26,7 @@ import {
   Shield,
   Apple,
 } from "lucide-react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { cn } from "@/lib/utils";
 import { firebaseService } from "@/integrations/firebase/client";
 import { LanguageSelector } from "@/components/LanguageSelector";
@@ -51,13 +51,7 @@ export function Navbar() {
   const [isAdmin, setIsAdmin] = useState(false);
   const navItems = getNavItems(t);
 
-  useEffect(() => {
-    if (user) {
-      checkAdminStatus();
-    }
-  }, [user]);
-
-  const checkAdminStatus = async () => {
+  const checkAdminStatus = useCallback(async () => {
     const { data } = await firebaseService
       .from("user_roles")
       .select("role")
@@ -65,7 +59,13 @@ export function Navbar() {
       .eq("role", "admin")
       .maybeSingle();
     setIsAdmin(!!data);
-  };
+  }, [user]);
+
+  useEffect(() => {
+    if (user) {
+      checkAdminStatus();
+    }
+  }, [user, checkAdminStatus]);
 
   const handleSignOut = async () => {
     await signOut();

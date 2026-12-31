@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { firebaseService } from "@/integrations/firebase/client";
@@ -106,13 +106,7 @@ export default function Nutrition() {
     }
   }, [user, loading, navigate]);
 
-  useEffect(() => {
-    if (user) {
-      fetchData();
-    }
-  }, [user]);
-
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     try {
       const { data: petsData } = await firebaseService
         .from("pets")
@@ -120,8 +114,8 @@ export default function Nutrition() {
         .order("name");
       if (petsData) {
         setPets(petsData);
-        if (petsData.length > 0 && !selectedPetId) {
-          setSelectedPetId(petsData[0].id);
+        if (petsData.length > 0) {
+          setSelectedPetId((current) => current || petsData[0].id);
         }
       }
 
@@ -145,7 +139,13 @@ export default function Nutrition() {
     } finally {
       setDataLoading(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (user) {
+      fetchData();
+    }
+  }, [user, fetchData]);
 
   const handleAddNutrition = async () => {
     if (!selectedPetId || !itemName.trim()) {

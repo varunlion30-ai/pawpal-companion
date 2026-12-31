@@ -123,13 +123,7 @@ export default function Pets() {
     }
   }, [user, loading, navigate]);
 
-  useEffect(() => {
-    if (user) {
-      fetchPets();
-    }
-  }, [user]);
-
-  const fetchPets = async () => {
+  const fetchPets = useCallback(async () => {
     try {
       const { data, error } = await firebaseService
         .from("pets")
@@ -144,7 +138,13 @@ export default function Pets() {
     } finally {
       setDataLoading(false);
     }
-  };
+  }, [t]);
+
+  useEffect(() => {
+    if (user) {
+      fetchPets();
+    }
+  }, [user, fetchPets]);
 
   const resetForm = () => {
     setName("");

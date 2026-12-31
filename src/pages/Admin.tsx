@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "@/hooks/useAuth";
 import { firebaseService } from "@/integrations/firebase/client";
@@ -100,35 +100,7 @@ export default function Admin() {
     }
   }, [user, loading, navigate]);
 
-  useEffect(() => {
-    if (user) {
-      checkAdminStatus();
-    }
-  }, [user]);
-
-  const checkAdminStatus = async () => {
-    try {
-      const { data, error } = await firebaseService
-        .from("user_roles")
-        .select("role")
-        .eq("user_id", user?.id ?? "")
-        .eq("role", "admin")
-        .maybeSingle();
-
-      if (error) throw error;
-      setIsAdmin(!!data);
-      
-      if (data) {
-        fetchAllData();
-      }
-    } catch (error) {
-      console.error("Error checking admin status:", error);
-    } finally {
-      setCheckingAdmin(false);
-    }
-  };
-
-  const fetchAllData = async () => {
+  const fetchAllData = useCallback(async () => {
     try {
       // Fetch adoption pets
       const { data: petsData } = await firebaseService
@@ -159,7 +131,35 @@ export default function Admin() {
     } catch (error) {
       console.error("Error fetching data:", error);
     }
-  };
+  }, []);
+
+  const checkAdminStatus = useCallback(async () => {
+    try {
+      const { data, error } = await firebaseService
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user?.id ?? "")
+        .eq("role", "admin")
+        .maybeSingle();
+
+      if (error) throw error;
+      setIsAdmin(!!data);
+
+      if (data) {
+        fetchAllData();
+      }
+    } catch (error) {
+      console.error("Error checking admin status:", error);
+    } finally {
+      setCheckingAdmin(false);
+    }
+  }, [user, fetchAllData]);
+
+  useEffect(() => {
+    if (user) {
+      checkAdminStatus();
+    }
+  }, [user, checkAdminStatus]);
 
   const resetForm = () => {
     setName("");
