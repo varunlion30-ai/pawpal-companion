@@ -10,12 +10,15 @@ import {
 } from "firebase/firestore";
 import { getStorage, ref, uploadBytes, deleteObject, getDownloadURL } from "firebase/storage";
 import { getFunctions, httpsCallable } from "firebase/functions";
+import { getAnalytics, isSupported, type Analytics } from "firebase/analytics";
 
 const requiredEnv = (name: keyof ImportMetaEnv) => {
   const value = import.meta.env[name];
   if (!value) throw new Error(`Missing required environment variable: ${name}`);
   return value;
 };
+
+const optionalEnv = (name: keyof ImportMetaEnv) => import.meta.env[name] || undefined;
 
 const config = {
   apiKey: requiredEnv("VITE_FIREBASE_API_KEY"),
@@ -24,6 +27,7 @@ const config = {
   storageBucket: requiredEnv("VITE_FIREBASE_STORAGE_BUCKET"),
   messagingSenderId: requiredEnv("VITE_FIREBASE_MESSAGING_SENDER_ID"),
   appId: requiredEnv("VITE_FIREBASE_APP_ID"),
+  measurementId: optionalEnv("VITE_FIREBASE_MEASUREMENT_ID"),
 };
 const app: FirebaseApp = getApps()[0] ?? initializeApp(config);
 export const firebaseApp = app;
@@ -31,6 +35,10 @@ export const auth = getAuth(app);
 export const db = getFirestore(app);
 export const storage = getStorage(app);
 export const functions = getFunctions(app, import.meta.env.VITE_FIREBASE_FUNCTIONS_REGION || "us-central1");
+export const analytics: Promise<Analytics | null> =
+  typeof window === "undefined"
+    ? Promise.resolve(null)
+    : isSupported().then((supported) => supported ? getAnalytics(app) : null).catch(() => null);
 
 type AppUser = FirebaseUser & { id: string; user_metadata?: Record<string, any> };
 type AppSession = { access_token: string; user: AppUser } | null;
