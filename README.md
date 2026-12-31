@@ -82,6 +82,32 @@ GitHub Actions builds a debug APK. Add these repository secrets under **Settings
 
 Then run **Actions → Build Android APK → Run workflow**. Download the `pawpal-companion-debug-apk` artifact from the successful run. It is a debug build, not a signed Play Store release.
 
+## Google Play internal testing
+
+The **Publish Android app to Google Play** workflow creates a signed App Bundle and uploads it to the internal testing track. It does not publish to production.
+
+Before running it:
+
+1. Create an Android upload keystore and keep a secure backup:
+
+   ```bash
+   keytool -genkeypair -v -keystore pawpal-upload.jks -alias pawpal-upload -keyalg RSA -keysize 2048 -validity 10000
+   ```
+
+2. Add these GitHub Actions repository secrets:
+   - `ANDROID_KEYSTORE_BASE64` — output of `base64 < pawpal-upload.jks | tr -d '\n'`
+   - `ANDROID_KEYSTORE_PASSWORD`
+   - `ANDROID_KEY_ALIAS`
+   - `ANDROID_KEY_PASSWORD`
+   - `PLAY_SERVICE_ACCOUNT_JSON` — Google Play service-account JSON with access to this app
+   - The six `VITE_FIREBASE_*` secrets listed in the Android APK section
+
+   Never commit or send the keystore or private key in chat. Keep the keystore and passwords backed up securely; losing the upload key can block future updates.
+
+3. Run **Actions → Publish Android app to Google Play → Run workflow**. Enter a version code higher than every code already uploaded to Play Console and a numeric version name such as `1.0.0`.
+
+4. Add tester email addresses to the internal testing track in Play Console. After Google Play finishes processing the release, testers can install it from the track’s opt-in link.
+
 ## Firebase deployment
 
 Set these GitHub Actions secrets before deploying Cloud Functions:
